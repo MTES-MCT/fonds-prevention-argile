@@ -32,8 +32,8 @@ export default function ComprendreLeRgaPage() {
 
   return (
     <>
-      {/* Même beige que le fond aplati des illustrations, qui se fondent ainsi dans la page. */}
-      <div className="bg-(--background-alt-beige-gris-galet)">
+      {/* Crème du papier des illustrations, absent des jetons DSFR : elles se fondent ainsi dans la page. */}
+      <div className="bg-[#fcfbf2]">
         <section className="fr-container fr-py-8w">
           <div className="fr-grid-row">
             <div className={COLONNE_TEXTE}>
@@ -93,7 +93,7 @@ export default function ComprendreLeRgaPage() {
         </EtapeInfographie>
       </div>
 
-      <section className="fr-container-fluid fr-py-10w bg-(--background-contrast-grey)">
+      <section className="fr-container-fluid fr-py-10w bg-(--background-alt-blue-france)">
         <div className="fr-container">
           <div className="fr-grid-row">
             <div className={COLONNE_TEXTE}>

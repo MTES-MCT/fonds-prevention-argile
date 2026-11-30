@@ -82,7 +82,7 @@ export default function EtapeInfographie({
         )}
 
         <figure className="m-0">
-          <div className="relative overflow-hidden rounded-2xl border border-solid border-(--border-plain-grey)">
+          <div className="relative overflow-hidden rounded-2xl md:rounded-3xl border border-solid border-(--border-plain-grey)">
             <Image
               alt={image.alt}
               className="block w-full h-auto"
@@ -94,14 +94,14 @@ export default function EtapeInfographie({
             />
             {separateur && (
               <span
-                className="absolute inset-y-0 left-1/2 w-1 -translate-x-1/2 bg-(--border-plain-info)"
+                className="absolute inset-y-0 left-1/2 w-1 md:w-2 -translate-x-1/2 bg-(--border-plain-info)"
                 aria-hidden="true"
               />
             )}
             {reperes.map((repere) => (
               <span
                 key={repere.numero}
-                className={`${PASTILLE_REPERE} absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-sm md:w-10 md:h-10 md:text-xl`}
+                className={`${PASTILLE_REPERE} absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-sm md:w-12 md:h-12 md:text-2xl`}
                 style={{ left: `${repere.x}%`, top: `${repere.y}%` }}
                 aria-hidden="true">
                 {repere.numero}

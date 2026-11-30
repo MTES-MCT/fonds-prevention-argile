@@ -20,7 +20,7 @@
       "<strong>Cela peut provoquer des désordres :</strong> fissures, mais aussi fenêtre ou porte qui ne ferme plus, rupture de canalisation, terrasse qui s'affaisse…"
     ],
     "image": {
-      "src": "/images/comprendre-le-rga/sol.webp",
+      "src": "/images/comprendre-le-rga/le-sol.webp",
       "alt": "Une maison fissurée posée sur un sol argileux : à gauche, sous le soleil, le sol se craquelle ; à droite, sous la pluie, il se gorge d'eau.",
       "width": 1600,
       "height": 1141
@@ -63,7 +63,7 @@
       "Profondeur des fondations, présence d'un sous-sol partiel, d'un garage ou d'une véranda : la structure de cette maison la rend particulièrement vulnérable au retrait-gonflement des argiles."
     ],
     "image": {
-      "src": "/images/comprendre-le-rga/maison.webp",
+      "src": "/images/comprendre-le-rga/la-maison.webp",
       "alt": "Une maison vue en coupe : le corps principal repose sur un sous-sol partiel aux fondations profondes, l'extension sur des fondations peu profondes, et ses murs se fissurent.",
       "width": 1600,
       "height": 903
@@ -104,7 +104,7 @@
     "lead": "L'environnement immédiat de la maison peut influencer l'humidité contenue dans le sol, et donc sa vulnérabilité au retrait-gonflement des argiles.",
     "paragraphs": [],
     "image": {
-      "src": "/images/comprendre-le-rga/environnement.webp",
+      "src": "/images/comprendre-le-rga/environnement-proche.webp",
       "alt": "Une maison entourée de deux arbres : à gauche, l'eau de pluie stagne au pied du mur et les racines atteignent les fondations ; à droite, un trottoir protège le sol et un écran anti-racines isole l'arbre.",
       "width": 1600,
       "height": 903
@@ -112,8 +112,8 @@
     "reperes": [
       {
         "numero": 1,
-        "x": 27.8,
-        "y": 66.1
+        "x": 30.3,
+        "y": 63.6
       },
       {
         "numero": 2,
@@ -122,8 +122,8 @@
       },
       {
         "numero": 3,
-        "x": 69.4,
-        "y": 56
+        "x": 66.8,
+        "y": 56.3
       },
       {
         "numero": 4,
