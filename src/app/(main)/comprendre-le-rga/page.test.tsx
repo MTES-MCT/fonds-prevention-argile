@@ -32,13 +32,14 @@ describe("page « Ma maison est-elle vulnérable au RGA ? »", () => {
     expect(screen.getByRole("heading", { level: 2, name: /^3\.\s*L'environnement proche$/ })).toBeInTheDocument();
   });
 
-  it("mène au simulateur de vulnérabilité en haut et en bas de page", () => {
+  it("mène au simulateur de vulnérabilité par l'encart du haut de page et le bouton du bas", () => {
     render(<ComprendreLeRgaPage />);
 
-    const boutons = screen.getAllByRole("link", { name: /Estimer la vulnérabilité de mon logement/ });
-
-    expect(boutons).toHaveLength(2);
-    boutons.forEach((bouton) => expect(bouton).toHaveAttribute("href", "/vulnerabilite-rga"));
+    expect(screen.getByRole("link", { name: "c'est par ici" })).toHaveAttribute("href", "/vulnerabilite-rga");
+    expect(screen.getByRole("link", { name: /Estimer la vulnérabilité de mon logement/ })).toHaveAttribute(
+      "href",
+      "/vulnerabilite-rga"
+    );
   });
 
   it("renvoie vers le dossier de Géorisques, dans un nouvel onglet", () => {
@@ -62,12 +63,6 @@ describe("page « Ma maison est-elle vulnérable au RGA ? »", () => {
     expect(reperes).toHaveLength(9);
     expect(reperes[0]).toBe("1Quand l'argile sèche, elle peut se rétracter.");
     expect(reperes.at(-1)).toMatch(/^5Empêcher les racines/);
-  });
-
-  it("rappelle que ces informations ne remplacent pas un diagnostic", () => {
-    render(<ComprendreLeRgaPage />);
-
-    expect(screen.getByText(/Elles ne remplacent pas un diagnostic de vulnérabilité/)).toBeInTheDocument();
   });
 
   it("répond 404 quand le simulateur de vulnérabilité est désactivé, comme en production", () => {

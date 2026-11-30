@@ -48,11 +48,16 @@ export default function ComprendreLeRgaPage() {
                 </span>{" "}
                 {hero.subtitle.apres}
               </p>
-              <Link className="fr-btn fr-icon-arrow-right-line fr-btn--icon-right" href={VULNERABILITE_RGA_URL}>
-                {cta.label}
-              </Link>
-              <p className="fr-text--sm fr-mt-1w fr-mb-3w">{cta.mention}</p>
-              <p className="fr-info-text fr-mb-0">{hero.avertissement}</p>
+              <div className="fr-alert fr-alert--info fr-alert--sm w-fit bg-(--background-default-grey)">
+                <p>
+                  {hero.encart.question}
+                  <br />
+                  {hero.encart.text}{" "}
+                  <Link href={VULNERABILITE_RGA_URL} target="_blank" rel="noopener noreferrer">
+                    {hero.encart.lien}
+                  </Link>
+                </p>
+              </div>
             </div>
           </div>
         </section>

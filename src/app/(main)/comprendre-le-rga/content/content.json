@@ -6,7 +6,11 @@
       "accent": "3 temps",
       "apres": "pourquoi de plus en plus de maisons sont exposées au retrait-gonflement des argiles."
     },
-    "avertissement": "Ces informations sont générales et indicatives. Elles ne remplacent pas un diagnostic de vulnérabilité réalisé par un professionnel."
+    "encart": {
+      "question": "Vous souhaitez tester directement la vulnérabilité de votre maison ?",
+      "text": "Nous avons aussi mis en place un simulateur,",
+      "lien": "c'est par ici"
+    }
   },
   "cta": {
     "label": "Estimer la vulnérabilité de mon logement",
