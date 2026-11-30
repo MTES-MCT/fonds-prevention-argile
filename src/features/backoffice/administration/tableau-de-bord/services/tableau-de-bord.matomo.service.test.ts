@@ -11,6 +11,11 @@ import { MATOMO_EVENTS } from "@/shared/constants/matomo.constants";
 
 const CALCULE_LE = "2026-11-16T16:42:00.000Z";
 
+// Milieu de mois et de semaine : la fenêtre a des bords à combler, donc plusieurs sous-périodes.
+const MILIEU_DE_MOIS = new Date(2026, 8, 8, 14, 30);
+// Dernier jour du mois : les 365 jours de « 12m » tombent pile sur douze mois entiers.
+const FIN_DE_MOIS = new Date(2026, 10, 30, 14, 30);
+
 vi.mock("@/shared/database/client", () => ({
   db: { select: vi.fn() },
 }));
@@ -147,7 +152,7 @@ function joursAttendus(debut: string, fin: string): string[] {
 describe("getMatomoSimulationsStats — fenêtre réellement interrogée sur Matomo", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 8, 8, 14, 30));
+    vi.setSystemTime(MILIEU_DE_MOIS);
     vi.clearAllMocks();
     vi.spyOn(console, "error").mockImplementation(() => {});
     mockComptesCrees(5);
@@ -235,13 +240,18 @@ describe("getTopDepartementsMatomo — une seule unité par colonne, filtre touj
   }
 
   beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(MILIEU_DE_MOIS);
     vi.clearAllMocks();
     env.dimensionDepartement = "7";
     vi.spyOn(console, "warn").mockImplementation(() => {});
     mockParcoursIndre();
   });
 
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
 
   it("lève quand la dimension département n'est pas configurée, au lieu de fabriquer des zéros", async () => {
     env.dimensionDepartement = undefined;
@@ -299,6 +309,21 @@ describe("getTopDepartementsMatomo — une seule unité par colonne, filtre touj
       simulations: 3 * appels.length,
       simulationsEligibles: appels.length,
     });
+  });
+
+  it("ne fait qu'un appel `month`, sans `range`, quand la fenêtre tombe pile sur des mois entiers", async () => {
+    vi.setSystemTime(FIN_DE_MOIS);
+    vi.mocked(fetchMatomoSimulationsGroupedByDimension).mockResolvedValue(
+      new Map([["63", { total: 3, eligible: 1, nonEligible: 2 }]])
+    );
+
+    const top = await getTopDepartementsMatomo("12m");
+
+    const appels = vi.mocked(fetchMatomoSimulationsGroupedByDimension).mock.calls;
+    expect(appels.map(([, options]) => options)).toEqual([
+      expect.objectContaining({ period: "month", date: "2025-12-01,2026-11-30" }),
+    ]);
+    expect(top.find((d) => d.codeDepartement === "63")).toMatchObject({ simulations: 3, simulationsEligibles: 1 });
   });
 
   it("applique le filtre département même quand Matomo ne renvoie rien", async () => {
