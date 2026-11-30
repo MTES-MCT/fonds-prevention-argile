@@ -8,6 +8,10 @@
     },
     "avertissement": "Ces informations sont générales et indicatives. Elles ne remplacent pas un diagnostic de vulnérabilité réalisé par un professionnel."
   },
+  "cta": {
+    "label": "Estimer la vulnérabilité de mon logement",
+    "mention": "Résultat en 5 minutes - Sans inscription"
+  },
   "sol": {
     "title": "Le sol",
     "lead": "Comme une éponge, l'argile réagit aux variations d'eau.",
@@ -168,9 +172,7 @@
   },
   "agir": {
     "title": "Vous souhaitez connaître la vulnérabilité de votre maison et agir avant qu'il ne soit trop tard ?",
-    "text": "Faites réaliser un diagnostic de vulnérabilité, et obtenez des aides (sous conditions).",
-    "cta_label": "Estimer la vulnérabilité de mon logement",
-    "mention": "Résultat en 5 minutes - Sans inscription"
+    "text": "Faites réaliser un diagnostic de vulnérabilité, et obtenez des aides (sous conditions)."
   },
   "en_savoir_plus": {
     "text": "Pour aller plus loin :",

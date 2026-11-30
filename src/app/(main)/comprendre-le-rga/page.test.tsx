@@ -32,13 +32,13 @@ describe("page « Ma maison est-elle vulnérable au RGA ? »", () => {
     expect(screen.getByRole("heading", { level: 2, name: /^3\.\s*L'environnement proche$/ })).toBeInTheDocument();
   });
 
-  it("mène au simulateur de vulnérabilité par un seul bouton, en bas de page", () => {
+  it("mène au simulateur de vulnérabilité en haut et en bas de page", () => {
     render(<ComprendreLeRgaPage />);
 
     const boutons = screen.getAllByRole("link", { name: /Estimer la vulnérabilité de mon logement/ });
 
-    expect(boutons).toHaveLength(1);
-    expect(boutons[0]).toHaveAttribute("href", "/vulnerabilite-rga");
+    expect(boutons).toHaveLength(2);
+    boutons.forEach((bouton) => expect(bouton).toHaveAttribute("href", "/vulnerabilite-rga"));
   });
 
   it("renvoie vers le dossier de Géorisques, dans un nouvel onglet", () => {

@@ -28,7 +28,7 @@ export default function ComprendreLeRgaPage() {
   // Toute la page mène au simulateur de vulnérabilité, hors production (ADR-0030).
   if (!isVulnerabiliteRgaActive()) notFound();
 
-  const { hero, sol, maison, environnement, agir, en_savoir_plus } = content;
+  const { hero, cta, sol, maison, environnement, agir, en_savoir_plus } = content;
 
   return (
     <>
@@ -41,13 +41,17 @@ export default function ComprendreLeRgaPage() {
                 {hero.title[0]} <br className="hidden md:inline" />
                 {hero.title[1]}
               </h1>
-              <p className="fr-text--lead font-medium fr-mb-3w">
+              <p className="fr-text--lead font-medium fr-mb-4w">
                 {hero.subtitle.avant}{" "}
                 <span className="px-1 whitespace-nowrap bg-(--background-action-high-blue-france) text-(--text-inverted-blue-france)">
                   {hero.subtitle.accent}
                 </span>{" "}
                 {hero.subtitle.apres}
               </p>
+              <Link className="fr-btn fr-icon-arrow-right-line fr-btn--icon-right" href={VULNERABILITE_RGA_URL}>
+                {cta.label}
+              </Link>
+              <p className="fr-text--sm fr-mt-1w fr-mb-3w">{cta.mention}</p>
               <p className="fr-info-text fr-mb-0">{hero.avertissement}</p>
             </div>
           </div>
@@ -96,9 +100,9 @@ export default function ComprendreLeRgaPage() {
               <h2 className="fr-h4">{agir.title}</h2>
               <p className="fr-text--lg">{agir.text}</p>
               <Link className="fr-btn fr-icon-arrow-right-line fr-btn--icon-right" href={VULNERABILITE_RGA_URL}>
-                {agir.cta_label}
+                {cta.label}
               </Link>
-              <p className="fr-text--sm fr-mt-1w fr-mb-0">{agir.mention}</p>
+              <p className="fr-text--sm fr-mt-1w fr-mb-0">{cta.mention}</p>
               <p className="fr-mt-6w fr-mb-0">
                 {en_savoir_plus.text}{" "}
                 <a
