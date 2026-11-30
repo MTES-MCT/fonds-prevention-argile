@@ -22,12 +22,34 @@
       "height": 1141
     },
     "reperes": [
-      { "numero": 1, "x": 24.6, "y": 14.1 },
-      { "numero": 2, "x": 75.3, "y": 14.1 }
+      {
+        "numero": 1,
+        "x": 24.6,
+        "y": 14.1
+      },
+      {
+        "numero": 2,
+        "x": 75.3,
+        "y": 14.1
+      }
     ],
     "legendes": [
-      { "items": [{ "numero": 1, "text": "Quand l'argile sèche, elle peut se rétracter." }] },
-      { "items": [{ "numero": 2, "text": "Quand elle se réhydrate, elle peut gonfler." }] }
+      {
+        "items": [
+          {
+            "numero": 1,
+            "text": "Quand l'argile sèche, elle peut se rétracter."
+          }
+        ]
+      },
+      {
+        "items": [
+          {
+            "numero": 2,
+            "text": "Quand elle se réhydrate, elle peut gonfler."
+          }
+        ]
+      }
     ]
   },
   "maison": {
@@ -43,8 +65,16 @@
       "height": 903
     },
     "reperes": [
-      { "numero": 1, "x": 18.2, "y": 85 },
-      { "numero": 2, "x": 73.4, "y": 77.4 }
+      {
+        "numero": 1,
+        "x": 18.2,
+        "y": 85
+      },
+      {
+        "numero": 2,
+        "x": 73.4,
+        "y": 77.4
+      }
     ],
     "legendes": [
       {
@@ -76,17 +106,40 @@
       "height": 903
     },
     "reperes": [
-      { "numero": 1, "x": 27.8, "y": 66.1 },
-      { "numero": 2, "x": 21.6, "y": 89.6 },
-      { "numero": 3, "x": 69.4, "y": 56 },
-      { "numero": 4, "x": 64.7, "y": 80.3 },
-      { "numero": 5, "x": 77.5, "y": 89.6 }
+      {
+        "numero": 1,
+        "x": 27.8,
+        "y": 66.1
+      },
+      {
+        "numero": 2,
+        "x": 21.6,
+        "y": 89.6
+      },
+      {
+        "numero": 3,
+        "x": 69.4,
+        "y": 56
+      },
+      {
+        "numero": 4,
+        "x": 64.7,
+        "y": 80.3
+      },
+      {
+        "numero": 5,
+        "x": 77.5,
+        "y": 89.6
+      }
     ],
     "legendes": [
       {
         "titre": "Ce qui peut fragiliser votre maison :",
         "items": [
-          { "numero": 1, "text": "Une mauvaise gestion des eaux pluviales." },
+          {
+            "numero": 1,
+            "text": "Une mauvaise gestion des eaux pluviales."
+          },
           {
             "numero": 2,
             "text": "Les arbres modifient l'humidité du sol en pompant l'eau du sol sous la maison. Le sol sous la maison est un endroit plus humide, car mieux protégé de l'évaporation."
@@ -118,5 +171,10 @@
     "text": "Faites réaliser un diagnostic de vulnérabilité, et obtenez des aides (sous conditions).",
     "cta_label": "Estimer la vulnérabilité de mon logement",
     "mention": "Résultat en 5 minutes - Sans inscription"
+  },
+  "en_savoir_plus": {
+    "text": "Pour aller plus loin :",
+    "label": "le dossier « Retrait-gonflement des argiles » de Géorisques",
+    "url": "https://www.georisques.gouv.fr/consulter-les-dossiers-thematiques/retrait-gonflement-des-argiles?utm_source=fonds-prevention-argile"
   }
 }

@@ -28,7 +28,7 @@ export default function ComprendreLeRgaPage() {
   // Toute la page mène au simulateur de vulnérabilité, hors production (ADR-0030).
   if (!isVulnerabiliteRgaActive()) notFound();
 
-  const { hero, sol, maison, environnement, agir } = content;
+  const { hero, sol, maison, environnement, agir, en_savoir_plus } = content;
 
   return (
     <>
@@ -99,6 +99,16 @@ export default function ComprendreLeRgaPage() {
                 {agir.cta_label}
               </Link>
               <p className="fr-text--sm fr-mt-1w fr-mb-0">{agir.mention}</p>
+              <p className="fr-mt-6w fr-mb-0">
+                {en_savoir_plus.text}{" "}
+                <a
+                  className="fr-link fr-icon-external-link-line fr-link--icon-right"
+                  href={en_savoir_plus.url}
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  {en_savoir_plus.label}
+                </a>
+              </p>
             </div>
           </div>
         </div>

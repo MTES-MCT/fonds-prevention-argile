@@ -35,11 +35,23 @@ describe("page « Ma maison est-elle vulnérable au RGA ? »", () => {
   it("mène au simulateur de vulnérabilité par un seul bouton, en bas de page", () => {
     render(<ComprendreLeRgaPage />);
 
-    const liens = screen.getAllByRole("link");
+    const boutons = screen.getAllByRole("link", { name: /Estimer la vulnérabilité de mon logement/ });
 
-    expect(liens).toHaveLength(1);
-    expect(liens[0]).toHaveAccessibleName(/Estimer la vulnérabilité de mon logement/);
-    expect(liens[0]).toHaveAttribute("href", "/vulnerabilite-rga");
+    expect(boutons).toHaveLength(1);
+    expect(boutons[0]).toHaveAttribute("href", "/vulnerabilite-rga");
+  });
+
+  it("renvoie vers le dossier de Géorisques, dans un nouvel onglet", () => {
+    render(<ComprendreLeRgaPage />);
+
+    const lien = screen.getByRole("link", { name: /Géorisques/ });
+
+    expect(lien).toHaveAttribute(
+      "href",
+      expect.stringContaining("georisques.gouv.fr/consulter-les-dossiers-thematiques/retrait-gonflement-des-argiles")
+    );
+    expect(lien).toHaveAttribute("target", "_blank");
+    expect(lien).toHaveAttribute("rel", "noopener noreferrer");
   });
 
   it("repère chaque légende par le numéro posé sur l'image", () => {
