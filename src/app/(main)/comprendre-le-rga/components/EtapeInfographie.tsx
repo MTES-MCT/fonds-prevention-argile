@@ -1,165 +1,138 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 
-interface Legende {
-  icon?: string;
-  titre?: string;
-  text?: string;
-  items?: { repere: string; text: string }[];
+import { richTextParser } from "@/shared/utils";
+
+interface Repere {
+  numero: number;
+  /** Position sur l'image, en pourcentage de sa largeur et de sa hauteur. */
+  x: number;
+  y: number;
 }
 
-/** Courbe de Bézier en pixels de l'image, du bas de l'image vers ce qu'une légende décrit. */
-interface Fleche {
-  de: number[];
-  c1: number[];
-  c2: number[];
-  vers: number[];
-  /** Lettre reprise devant la légende quand une colonne en compte plusieurs. */
-  repere?: string;
+interface Legende {
+  titre?: string;
+  items: { numero: number; text: string }[];
 }
 
 interface Props {
   numero: number;
   titre: string;
   chapeau: string;
+  paragraphes: string[];
   image: { src: string; alt: string; width: number; height: number };
-  /** Légendes posées sous l'image, dans l'ordre de ses moitiés gauche puis droite. */
-  legendes?: Legende[];
-  fleches?: Fleche[];
-  /** Barre verticale qui partage l'image et ses légendes en deux. */
+  reperes: Repere[];
+  /** Légendes sous l'image, colonne de gauche puis colonne de droite. */
+  legendes: Legende[];
+  /** Barre verticale qui partage l'image en deux. */
   separateur?: boolean;
-  className?: string;
-  imageADroite?: boolean;
-  children: ReactNode;
+  /** Rendu sous les légendes, dans la colonne de texte. */
+  children?: ReactNode;
 }
 
-const PASTILLE = "bg-(--background-action-high-blue-france) text-(--text-inverted-blue-france)";
-
-function Repere({ lettre }: { lettre: string }) {
-  return (
-    <span
-      className={`flex shrink-0 items-center justify-center w-5 h-5 rounded-full fr-text--xs fr-text--bold fr-mb-0 ${PASTILLE}`}>
-      {lettre}
-    </span>
-  );
-}
+const COLONNE_TEXTE = "fr-col-12 fr-col-lg-8 fr-col-offset-lg-2";
+const PASTILLE = "flex shrink-0 items-center justify-center rounded-full font-bold leading-none";
+const PASTILLE_REPERE = `${PASTILLE} bg-(--background-flat-info) text-(--text-inverted-info)`;
 
 export default function EtapeInfographie({
   numero,
   titre,
   chapeau,
+  paragraphes,
   image,
+  reperes,
   legendes,
-  fleches = [],
   separateur = false,
-  className = "",
-  imageADroite = false,
   children,
 }: Props) {
-  const pointeId = `pointe-fleche-${numero}`;
-
   return (
-    <section className={`fr-container-fluid fr-py-8w ${className}`}>
-      <div className="fr-container">
-        <div className="fr-grid-row fr-grid-row--gutters items-center">
-          {/* Texte d'abord dans le DOM : le titre précède l'image au lecteur d'écran et sur mobile. */}
-          <div className="fr-col-12 fr-col-md-6 text-center">
-            <div className="flex items-center justify-center gap-3 fr-mb-2w">
+    <section>
+      <div className="fr-container-fluid fr-py-5w bg-(--background-contrast-blue-france)">
+        <div className="fr-container">
+          <div className="fr-grid-row">
+            <div className={`${COLONNE_TEXTE} flex items-start gap-3`}>
               <span
-                className={`flex shrink-0 items-center justify-center w-10 h-10 rounded-full fr-text--lg fr-text--bold fr-mb-0 ${PASTILLE}`}
+                className={`${PASTILLE} w-8 h-8 mt-1 md:mt-2 text-lg bg-(--background-action-high-blue-france) text-(--text-inverted-blue-france)`}
                 aria-hidden="true">
                 {numero}
               </span>
-              <h2 className="fr-mb-0">
-                <span className="fr-sr-only">{numero}. </span>
-                {titre}
-              </h2>
-            </div>
-            <p className="fr-text--lead">{chapeau}</p>
-            {children}
-          </div>
-
-          <div className={`fr-col-12 fr-col-md-6 ${imageADroite ? "" : "md:order-first"}`}>
-            <figure className="relative m-0">
-              <div className="relative">
-                <Image
-                  alt={image.alt}
-                  className="block w-full h-auto"
-                  height={image.height}
-                  quality={85}
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  src={image.src}
-                  width={image.width}
-                />
-                {fleches.length > 0 && (
-                  <svg
-                    className="absolute inset-0 w-full h-full text-(--text-action-high-blue-france)"
-                    viewBox={`0 0 ${image.width} ${image.height}`}
-                    aria-hidden="true">
-                    <defs>
-                      <marker id={pointeId} markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto">
-                        <path d="M0 0 L5 2.5 L0 5 Z" fill="currentColor" />
-                      </marker>
-                    </defs>
-                    {fleches.map(({ de, c1, c2, vers }) => (
-                      <path
-                        key={`${de.join(" ")}-${vers.join(" ")}`}
-                        d={`M ${de.join(" ")} C ${c1.join(" ")}, ${c2.join(" ")}, ${vers.join(" ")}`}
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="6"
-                        strokeLinecap="round"
-                        markerEnd={`url(#${pointeId})`}
-                      />
-                    ))}
-                  </svg>
-                )}
-                {fleches.map(
-                  ({ repere, de }) =>
-                    repere && (
-                      <span
-                        key={repere}
-                        className="absolute -translate-x-1/2 -translate-y-1/2"
-                        style={{ left: `${(de[0] / image.width) * 100}%`, top: `${(de[1] / image.height) * 100}%` }}
-                        aria-hidden="true">
-                        <Repere lettre={repere} />
-                      </span>
-                    )
-                )}
+              <div>
+                <h2 className="fr-h1 fr-mb-1v uppercase italic">
+                  <span className="fr-sr-only">{numero}. </span>
+                  {titre}
+                </h2>
+                <p className="fr-text--lead fr-text--bold fr-mb-0">{chapeau}</p>
               </div>
-              {legendes && (
-                <figcaption className="grid grid-cols-2 border border-t-0 border-solid border-(--border-default-grey) bg-(--background-default-grey)">
-                  {legendes.map((legende) => (
-                    <div key={legende.titre ?? legende.text} className="fr-p-2w text-left">
-                      <p className="fr-text--sm fr-mb-0">
-                        {legende.icon && <span className={`${legende.icon} fr-icon--sm fr-mr-1v`} aria-hidden="true" />}
-                        {legende.titre && <span className="fr-text--bold">{legende.titre}</span>}
-                        {legende.titre && legende.text && <br />}
-                        {legende.text}
-                      </p>
-                      {legende.items && (
-                        <ul className="fr-raw-list fr-mt-1w">
-                          {legende.items.map((item) => (
-                            <li key={item.repere} className="flex items-start gap-2 fr-text--sm fr-mb-1w">
-                              <Repere lettre={item.repere} />
-                              <span>{item.text}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  ))}
-                </figcaption>
-              )}
-              {separateur && (
-                <span
-                  className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-(--border-action-high-blue-france)"
-                  aria-hidden="true"
-                />
-              )}
-            </figure>
+            </div>
           </div>
         </div>
+      </div>
+
+      <div className="fr-container fr-pt-6w fr-pb-8w">
+        {paragraphes.length > 0 && (
+          <div className="fr-grid-row fr-mb-4w">
+            <div className={COLONNE_TEXTE}>
+              {paragraphes.map((paragraphe, index) => (
+                <p key={paragraphe} className={`fr-text--lead ${index === paragraphes.length - 1 ? "fr-mb-0" : ""}`}>
+                  {richTextParser(paragraphe)}
+                </p>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <figure className="m-0">
+          <div className="relative overflow-hidden rounded-2xl border border-solid border-(--border-plain-grey)">
+            <Image
+              alt={image.alt}
+              className="block w-full h-auto"
+              height={image.height}
+              quality={85}
+              sizes="(max-width: 1248px) 100vw, 1200px"
+              src={image.src}
+              width={image.width}
+            />
+            {separateur && (
+              <span
+                className="absolute inset-y-0 left-1/2 w-1 -translate-x-1/2 bg-(--border-plain-info)"
+                aria-hidden="true"
+              />
+            )}
+            {reperes.map((repere) => (
+              <span
+                key={repere.numero}
+                className={`${PASTILLE_REPERE} absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-sm md:w-10 md:h-10 md:text-xl`}
+                style={{ left: `${repere.x}%`, top: `${repere.y}%` }}
+                aria-hidden="true">
+                {repere.numero}
+              </span>
+            ))}
+          </div>
+
+          <figcaption className="fr-grid-row fr-grid-row--gutters fr-mt-1w">
+            {legendes.map((legende) => (
+              <div key={legende.items[0].numero} className="fr-col-12 fr-col-md-6">
+                {legende.titre && <p className="fr-text--lg fr-text--bold fr-mb-2w">{legende.titre}</p>}
+                <ul className="fr-raw-list">
+                  {legende.items.map((item) => (
+                    <li
+                      key={item.numero}
+                      className="flex items-start gap-2 fr-mb-2w fr-text--lg fr-text--bold text-(--text-default-info)">
+                      <span className={`${PASTILLE_REPERE} w-5 h-5 mt-1 text-xs`}>{item.numero}</span>
+                      <span>{item.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </figcaption>
+        </figure>
+
+        {children && (
+          <div className="fr-grid-row fr-mt-4w">
+            <div className={COLONNE_TEXTE}>{children}</div>
+          </div>
+        )}
       </div>
     </section>
   );

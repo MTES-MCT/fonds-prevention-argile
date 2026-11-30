@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import VulnerabiliteSection from "@/app/(main)/(home)/components/VulnerabiliteSection";
 import { isVulnerabiliteRgaActive } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-disponibilite";
 import { VULNERABILITE_RGA_URL } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-routes";
-import { richTextParser } from "@/shared/utils";
 
 import EtapeInfographie from "./components/EtapeInfographie";
 import content from "./content/content.json";
@@ -25,6 +22,8 @@ export const metadata: Metadata = {
   },
 };
 
+const COLONNE_TEXTE = "fr-col-12 fr-col-lg-8 fr-col-offset-lg-2";
+
 export default function ComprendreLeRgaPage() {
   // Toute la page mène au simulateur de vulnérabilité, hors production (ADR-0030).
   if (!isVulnerabiliteRgaActive()) notFound();
@@ -33,103 +32,77 @@ export default function ComprendreLeRgaPage() {
 
   return (
     <>
-      <section className="fr-container-fluid fr-pb-4w">
-        <div className="fr-container">
-          <nav role="navigation" className="fr-breadcrumb" aria-label="vous êtes ici :">
-            <button
-              className="fr-breadcrumb__button"
-              aria-expanded="false"
-              aria-controls="breadcrumb-comprendre-le-rga">
-              Voir le fil d'Ariane
-            </button>
-            <div className="fr-collapse" id="breadcrumb-comprendre-le-rga">
-              <ol className="fr-breadcrumb__list">
-                <li>
-                  <Link className="fr-breadcrumb__link" href="/">
-                    {content.breadcrumb.home}
-                  </Link>
-                </li>
-                <li>
-                  <span className="fr-breadcrumb__link" aria-current="page">
-                    {content.breadcrumb.current}
-                  </span>
-                </li>
-              </ol>
-            </div>
-          </nav>
-
-          <div className="fr-grid-row fr-grid-row--gutters items-center">
-            <div className="fr-col-12 fr-col-md-6 text-center">
-              <h1>{hero.title}</h1>
-              <p className="fr-text--lead">
+      {/* Même beige que le fond aplati des illustrations, qui se fondent ainsi dans la page. */}
+      <div className="bg-(--background-alt-beige-gris-galet)">
+        <section className="fr-container fr-py-8w">
+          <div className="fr-grid-row">
+            <div className={COLONNE_TEXTE}>
+              <h1 className="fr-mb-1w">
+                {hero.title[0]} <br className="hidden md:inline" />
+                {hero.title[1]}
+              </h1>
+              <p className="fr-text--lead font-medium fr-mb-3w">
                 {hero.subtitle.avant}{" "}
-                <span className="fr-px-1w font-bold italic whitespace-nowrap bg-(--background-action-high-blue-france) text-(--text-inverted-blue-france)">
+                <span className="px-1 whitespace-nowrap bg-(--background-action-high-blue-france) text-(--text-inverted-blue-france)">
                   {hero.subtitle.accent}
                 </span>{" "}
                 {hero.subtitle.apres}
               </p>
-              <Link
-                className="fr-btn fr-btn--lg fr-icon-arrow-right-line fr-btn--icon-right"
-                href={VULNERABILITE_RGA_URL}>
-                {hero.cta_label}
-              </Link>
-              <p className="fr-text--sm fr-mt-1w fr-mb-0">{hero.mention}</p>
+              <p className="fr-info-text fr-mb-0">{hero.avertissement}</p>
             </div>
-            <div className="fr-col-12 fr-col-md-6">
-              <Image
-                alt=""
-                className="block w-full h-auto"
-                height={hero.image.height}
-                priority
-                quality={85}
-                sizes="(max-width: 768px) 100vw, 50vw"
-                src={hero.image.src}
-                width={hero.image.width}
-              />
+          </div>
+        </section>
+
+        <EtapeInfographie
+          numero={1}
+          titre={sol.title}
+          chapeau={sol.lead}
+          paragraphes={sol.paragraphs}
+          image={sol.image}
+          reperes={sol.reperes}
+          legendes={sol.legendes}
+          separateur
+        />
+
+        <EtapeInfographie
+          numero={2}
+          titre={maison.title}
+          chapeau={maison.lead}
+          paragraphes={maison.paragraphs}
+          image={maison.image}
+          reperes={maison.reperes}
+          legendes={maison.legendes}
+        />
+
+        <EtapeInfographie
+          numero={3}
+          titre={environnement.title}
+          chapeau={environnement.lead}
+          paragraphes={environnement.paragraphs}
+          image={environnement.image}
+          reperes={environnement.reperes}
+          legendes={environnement.legendes}
+          separateur>
+          <div className="fr-callout fr-icon-focus-3-line fr-mb-0">
+            <p className="fr-callout__text fr-text--bold">{environnement.objectif}</p>
+          </div>
+        </EtapeInfographie>
+      </div>
+
+      <section className="fr-container-fluid fr-py-10w bg-(--background-contrast-grey)">
+        <div className="fr-container">
+          <div className="fr-grid-row">
+            <div className={COLONNE_TEXTE}>
+              <h2 className="fr-h4">{agir.title}</h2>
+              <p className="fr-text--lg">{agir.text}</p>
+              <Link className="fr-btn fr-icon-arrow-right-line fr-btn--icon-right" href={VULNERABILITE_RGA_URL}>
+                {agir.cta_label}
+              </Link>
+              <p className="fr-text--sm fr-mt-1w fr-mb-0">{agir.mention}</p>
             </div>
           </div>
         </div>
       </section>
-
-      <EtapeInfographie
-        numero={1}
-        titre={sol.title}
-        chapeau={sol.lead}
-        image={sol.image}
-        legendes={sol.legendes}
-        separateur
-        className="bg-(--background-alt-blue-france)">
-        {sol.paragraphs.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-      </EtapeInfographie>
-
-      <EtapeInfographie
-        numero={2}
-        titre={maison.title}
-        chapeau={maison.lead}
-        image={maison.image}
-        legendes={maison.legendes}
-        fleches={maison.fleches}
-        imageADroite>
-        <p>{maison.paragraph}</p>
-      </EtapeInfographie>
-
-      <EtapeInfographie
-        numero={3}
-        titre={environnement.title}
-        chapeau={environnement.lead}
-        image={environnement.image}
-        legendes={environnement.legendes}
-        fleches={environnement.fleches}
-        separateur
-        className="bg-(--background-alt-blue-france)">
-        <div className="fr-callout fr-icon-focus-3-line fr-mb-0">
-          <p className="fr-callout__text">{richTextParser(environnement.objectif)}</p>
-        </div>
-      </EtapeInfographie>
-
-      <VulnerabiliteSection titre={agir.title} avecBadge={false} boutonPleineLargeur />
     </>
   );
 }
