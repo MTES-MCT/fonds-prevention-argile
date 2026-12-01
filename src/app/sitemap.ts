@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next";
 
-import { KIT_COLLECTIVITES_URL } from "@/features/kit-communication/domain/kit-routes";
+import {
+  KIT_COLLECTIVITES_URL,
+  KIT_RETOUR_EXPERIENCE_PUY_DE_DOME_URL,
+} from "@/features/kit-communication/domain/kit-routes";
 import { getAllDepartements, getAllEpcis, getAllCommunes } from "@/features/seo";
 import { isVulnerabiliteRgaActive } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-disponibilite";
 import { COMPRENDRE_RGA_URL } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-routes";
@@ -65,6 +68,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.6,
+    },
+    {
+      url: `${BASE_URL}${KIT_RETOUR_EXPERIENCE_PUY_DE_DOME_URL}`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.4,
     },
     // Page 404 tant que le simulateur de vulnérabilité est hors production (ADR-0030).
     ...(isVulnerabiliteRgaActive()
