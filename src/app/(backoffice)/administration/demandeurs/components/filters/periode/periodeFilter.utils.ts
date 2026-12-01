@@ -4,6 +4,7 @@ import {
   SERVICE_START_DATE,
   type PeriodeId,
 } from "@/features/backoffice/administration/tableau-de-bord/domain/types/tableau-de-bord.types";
+import type { GranulariteEvolution } from "@/shared/utils/evolution-temporelle";
 
 /** Date de début pour une période donnée ("tout" et périodes inconnues → début du service). */
 export function getDateDebutPeriode(periodeId: PeriodeId): Date {
@@ -25,4 +26,11 @@ export function filterUsersByPeriode(
     const createdAt = u.parcours?.createdAt ?? u.user.createdAt;
     return createdAt >= dateDebut;
   });
+}
+
+/** Pas du graphique d'évolution, aligné sur `getGranulariteForPeriode` des graphiques Matomo. */
+export function getGranulariteEvolution(periodeId: PeriodeId): GranulariteEvolution {
+  if (periodeId === "90j" || periodeId === "6m") return "semaine";
+  if (periodeId === "12m" || periodeId === "tout") return "mois";
+  return "jour";
 }

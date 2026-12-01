@@ -1,84 +1,73 @@
-/** Un point de la courbe d'évolution (jour ou semaine) */
-export interface PointEvolution {
-  label: string;
-  count: number;
+export type GranulariteEvolution = "jour" | "semaine" | "mois";
+
+/** Dates d'un évènement à compter sur le graphique, sous le nom de sa courbe. */
+export interface SerieDates {
+  nom: string;
+  dates: Date[];
 }
 
-/** Évolution du nombre d'éléments créés dans le temps */
+export interface SerieEvolution {
+  nom: string;
+  counts: number[];
+}
+
+/** Évolution de plusieurs comptages sur un axe de temps commun. */
 export interface EvolutionDemandeurs {
-  points: PointEvolution[];
-  granularite: "jour" | "semaine";
+  labels: string[];
+  series: SerieEvolution[];
+  granularite: GranulariteEvolution;
 }
 
-/** Retourne le lundi UTC de la semaine contenant la date donnée (heure mise à 00:00 UTC) */
-function debutDeSemaine(date: Date): Date {
-  const d = new Date(date);
-  d.setUTCHours(0, 0, 0, 0);
-  const jour = d.getUTCDay();
-  const diff = jour === 0 ? -6 : 1 - jour;
-  d.setUTCDate(d.getUTCDate() + diff);
+/** Début UTC du pas contenant la date : le jour même, le lundi de la semaine ou le 1er du mois. */
+function debutDuPas(date: Date, granularite: GranulariteEvolution): Date {
+  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  if (granularite === "semaine") d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  if (granularite === "mois") d.setUTCDate(1);
   return d;
 }
 
-/**
- * Agrège un tableau de dates en série temporelle (1 point par jour ou par semaine)
- *
- * Granularité automatique :
- * - <= 30 jours d'amplitude : 1 point par jour
- * - > 30 jours : 1 point par semaine (lundi comme début de semaine)
- *
- * Les buckets sont calculés en UTC pour cohérence avec les dates DB stockées en UTC.
- */
-export function aggregerEvolution(dates: Date[]): EvolutionDemandeurs {
-  if (dates.length === 0) {
-    return { points: [], granularite: "jour" };
+function pasSuivant(date: Date, granularite: GranulariteEvolution): Date {
+  const d = new Date(date);
+  if (granularite === "mois") d.setUTCMonth(d.getUTCMonth() + 1);
+  else d.setUTCDate(d.getUTCDate() + (granularite === "semaine" ? 7 : 1));
+  return d;
+}
+
+// L'année lève l'ambiguïté entre deux « 01/01 » dès qu'une plage dépasse un an.
+const FORMATS: Record<GranulariteEvolution, Intl.DateTimeFormatOptions> = {
+  jour: { day: "2-digit", month: "2-digit", timeZone: "UTC" },
+  semaine: { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "UTC" },
+  mois: { month: "short", year: "numeric", timeZone: "UTC" },
+};
+
+/** Agrège chaque série au pas donné, sur un axe commun allant de la première à la dernière date. */
+export function aggregerEvolution(series: SerieDates[], granularite: GranulariteEvolution): EvolutionDemandeurs {
+  const toutes = series.flatMap((s) => s.dates.map((d) => d.getTime()));
+  if (toutes.length === 0) {
+    return { labels: [], series: series.map(({ nom }) => ({ nom, counts: [] })), granularite };
   }
 
-  const minDate = new Date(Math.min(...dates.map((d) => d.getTime())));
-  const maxDate = new Date(Math.max(...dates.map((d) => d.getTime())));
-  const diffJours = Math.ceil((maxDate.getTime() - minDate.getTime()) / (1000 * 60 * 60 * 24));
-  const granularite: "jour" | "semaine" = diffJours <= 30 ? "jour" : "semaine";
-
-  const compte = new Map<string, number>();
-
-  if (granularite === "jour") {
-    const cursor = new Date(minDate);
-    cursor.setUTCHours(0, 0, 0, 0);
-    const fin = new Date(maxDate);
-    fin.setUTCHours(0, 0, 0, 0);
-    while (cursor <= fin) {
-      compte.set(cursor.toISOString().slice(0, 10), 0);
-      cursor.setUTCDate(cursor.getUTCDate() + 1);
-    }
-    for (const date of dates) {
-      const cle = date.toISOString().slice(0, 10);
-      compte.set(cle, (compte.get(cle) ?? 0) + 1);
-    }
-  } else {
-    const cursor = debutDeSemaine(minDate);
-    const fin = debutDeSemaine(maxDate);
-    while (cursor <= fin) {
-      compte.set(cursor.toISOString().slice(0, 10), 0);
-      cursor.setUTCDate(cursor.getUTCDate() + 7);
-    }
-    for (const date of dates) {
-      const cle = debutDeSemaine(date).toISOString().slice(0, 10);
-      compte.set(cle, (compte.get(cle) ?? 0) + 1);
-    }
+  const cles: string[] = [];
+  const fin = debutDuPas(new Date(Math.max(...toutes)), granularite);
+  for (
+    let pas = debutDuPas(new Date(Math.min(...toutes)), granularite);
+    pas <= fin;
+    pas = pasSuivant(pas, granularite)
+  ) {
+    cles.push(pas.toISOString().slice(0, 10));
   }
+  const index = new Map(cles.map((cle, i) => [cle, i]));
 
-  // En granularité semaine, inclure l'année évite l'ambiguïté entre deux "01/01" sur des plages > 1 an
-  const formatOptions: Intl.DateTimeFormatOptions =
-    granularite === "jour"
-      ? { day: "2-digit", month: "2-digit", timeZone: "UTC" }
-      : { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "UTC" };
-
-  const points: PointEvolution[] = Array.from(compte.entries())
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([cle, count]) => ({
-      label: new Date(cle).toLocaleDateString("fr-FR", formatOptions),
-      count,
-    }));
-
-  return { points, granularite };
+  return {
+    labels: cles.map((cle) => new Date(cle).toLocaleDateString("fr-FR", FORMATS[granularite])),
+    series: series.map(({ nom, dates }) => {
+      const counts = cles.map(() => 0);
+      for (const date of dates) {
+        const i = index.get(debutDuPas(date, granularite).toISOString().slice(0, 10));
+        if (i !== undefined) counts[i]++;
+      }
+      return { nom, counts };
+    }),
+    granularite,
+  };
 }
