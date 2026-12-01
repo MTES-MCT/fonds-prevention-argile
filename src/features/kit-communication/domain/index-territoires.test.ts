@@ -11,6 +11,7 @@ import {
   communesDuCodePostal,
   construireIndex,
   normaliser,
+  territoireNomme,
   type IndexTerritoiresBrut,
 } from "./index-territoires";
 
@@ -78,6 +79,13 @@ describe("index des territoires", () => {
       { type: "epci", nom: "Métropole du Grand Nancy", code: "245400676", codesDepartement: ["54"] },
     ]);
     expect(noms(chercherEpcis(index, "moselle et"))).toEqual(["CC Moselle et Madon"]);
+  });
+
+  it("retrouve dans une liste le territoire dont le nom est la saisie", () => {
+    const liste = [...chercherCommunes(index, "nancy"), ...chercherEpcis(index, "nancy")];
+
+    expect(territoireNomme(liste, " NANCY ")?.code).toBe("54395");
+    expect(territoireNomme(liste, "nanc")).toBeUndefined();
   });
 });
 

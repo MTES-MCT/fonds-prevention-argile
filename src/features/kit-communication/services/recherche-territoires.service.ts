@@ -1,7 +1,7 @@
 import { chargerIndexTerritoires } from "../adapters/index-territoires.adapter";
 import { chercherDepartements, departementParCode, departementsDuCodePostal } from "../domain/departements-kit";
 import { chercherCommunes, chercherEpcis, communesDuCodePostal } from "../domain/index-territoires";
-import type { TerritoireKit } from "../domain/territoire";
+import { trierTerritoires, type TerritoireKit } from "../domain/territoire";
 
 export const LONGUEUR_MIN_RECHERCHE = 2;
 
@@ -23,12 +23,14 @@ async function completerCodePostal(codePostal: string, departements: TerritoireK
   const codes = [...new Set(communes.flatMap((commune) => commune.codesDepartement))];
   const desCommunes = codes.flatMap((code) => departementParCode(code) ?? []);
 
-  return [...(desCommunes.length > 0 ? desCommunes : departements), ...communes];
+  return [...(desCommunes.length > 0 ? trierTerritoires(desCommunes) : departements), ...trierTerritoires(communes)];
 }
 
 async function completerNom(recherche: string, departements: TerritoireKit[]): Promise<TerritoireKit[]> {
   const index = await chargerIndexTerritoires();
-  return [...departements, ...chercherCommunes(index, recherche), ...chercherEpcis(index, recherche)];
+  // Le classement choisit les territoires proposés ; l'affichage les range ensuite par ordre alphanumérique.
+  const autres = [...chercherCommunes(index, recherche), ...chercherEpcis(index, recherche)];
+  return [...departements, ...trierTerritoires(autres)];
 }
 
 /** Territoires proposés pour une saisie : un nom, un code postal ou un code de département. */
@@ -38,16 +40,16 @@ export function rechercherTerritoires(saisie: string): RechercheTerritoires {
     return { departements: [] };
   }
   if (/^\d{5}$/.test(recherche)) {
-    const departements = departementsDuCodePostal(recherche);
+    const departements = trierTerritoires(departementsDuCodePostal(recherche));
     return { departements, suite: completerCodePostal(recherche, departements) };
   }
   if (/^\d{2,4}$/.test(recherche)) {
-    return { departements: departementsDuCodePostal(recherche) };
+    return { departements: trierTerritoires(departementsDuCodePostal(recherche)) };
   }
   if (/^2[ab]$/i.test(recherche)) {
     const departement = departementParCode(recherche);
     return { departements: departement ? [departement] : [] };
   }
-  const departements = chercherDepartements(recherche, 2);
+  const departements = trierTerritoires(chercherDepartements(recherche, 2));
   return { departements, suite: completerNom(recherche, departements) };
 }

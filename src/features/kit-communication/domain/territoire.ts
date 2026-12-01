@@ -29,6 +29,15 @@ export function precisionTerritoire(territoire: TerritoireKit): string {
   return [territoire.codePostal, departements].filter(Boolean).join(" · ");
 }
 
+const ORDRE_ALPHANUMERIQUE = new Intl.Collator("fr", { numeric: true, sensitivity: "base" });
+
+/** Ordre d'affichage : alphanumérique sur le nom, le code départageant les homonymes. */
+export function trierTerritoires(territoires: TerritoireKit[]): TerritoireKit[] {
+  return [...territoires].sort(
+    (a, b) => ORDRE_ALPHANUMERIQUE.compare(a.nom, b.nom) || ORDRE_ALPHANUMERIQUE.compare(a.code, b.code)
+  );
+}
+
 export interface GroupeTerritoires {
   cle: "departements" | "autres";
   territoires: TerritoireKit[];

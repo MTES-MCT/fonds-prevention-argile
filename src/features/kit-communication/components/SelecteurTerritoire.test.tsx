@@ -120,6 +120,20 @@ describe("SelecteurTerritoire", () => {
     expect(push).toHaveBeenLastCalledWith("/kit-de-communication/territoire/metropole-du-grand-nancy-245400676");
   });
 
+  it("retient à la touche Entrée le territoire dont le nom est la saisie, même s'il n'est pas en tête", async () => {
+    const nancy = { type: "commune", nom: "Nancy", code: "54395", codePostal: "54000", codesDepartement: ["54"] };
+    const fleville = { ...LUDRES, nom: "Fléville-devant-Nancy", code: "54197" };
+    rechercherTerritoires.mockReturnValue(trouver([fleville, nancy]));
+    const user = userEvent.setup();
+    const champ = afficher();
+
+    await user.type(champ, "nancy");
+    await screen.findAllByRole("option");
+    await user.keyboard("{Enter}");
+
+    expect(push).toHaveBeenLastCalledWith("/kit-de-communication/territoire/nancy-54395");
+  });
+
   it("referme la liste à la touche Échap, sans quitter la page", async () => {
     rechercherTerritoires.mockReturnValue(trouver([LUDRES]));
     const user = userEvent.setup();

@@ -13,6 +13,7 @@ const INDEX = construireIndex({
     ["Ludres", "54328", "54710"],
     ["Fléville-devant-Nancy", "54197", "54710"],
     ["Moselle", "39999", "39000"],
+    ["Mosellerie", "39998", "39000"],
   ],
   epcis: [["CC Moselle et Madon", "245400601", "54"]],
 });
@@ -36,8 +37,8 @@ describe("rechercherTerritoires", () => {
     expect(resume(departements)).toEqual(["departement:Meurthe-et-Moselle"]);
     expect(resume(await suite)).toEqual([
       "departement:Meurthe-et-Moselle",
-      "commune:Ludres",
       "commune:Fléville-devant-Nancy",
+      "commune:Ludres",
     ]);
   });
 
@@ -66,15 +67,16 @@ describe("rechercherTerritoires", () => {
     expect(chargerIndexTerritoires).not.toHaveBeenCalled();
   });
 
-  it("cherche par nom les départements, puis les communes et les intercommunalités", async () => {
+  it("cherche par nom les départements, puis les communes et les intercommunalités, chaque groupe par ordre alphanumérique", async () => {
     const { departements, suite } = rechercherTerritoires("Moselle");
 
-    expect(resume(departements)).toEqual(["departement:Moselle", "departement:Meurthe-et-Moselle"]);
+    expect(resume(departements)).toEqual(["departement:Meurthe-et-Moselle", "departement:Moselle"]);
     expect(resume(await suite)).toEqual([
-      "departement:Moselle",
       "departement:Meurthe-et-Moselle",
-      "commune:Moselle",
+      "departement:Moselle",
       "epci:CC Moselle et Madon",
+      "commune:Moselle",
+      "commune:Mosellerie",
     ]);
   });
 

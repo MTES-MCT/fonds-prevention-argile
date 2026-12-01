@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 
+import { territoireNomme } from "../domain/index-territoires";
 import { urlKitTerritoire } from "../domain/kit-routes";
 import { grouperTerritoires, libelleChamp, precisionTerritoire, type TerritoireKit } from "../domain/territoire";
 import {
@@ -144,7 +145,7 @@ export function SelecteurTerritoire({
   const valider = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (territoires.length > 0) {
-      choisir(territoires[Math.max(actif, 0)]);
+      choisir(actif >= 0 ? territoires[actif] : (territoireNomme(territoires, saisie) ?? territoires[0]));
     } else if (saisie.trim().length >= LONGUEUR_MIN_RECHERCHE && !propositions) {
       rechercher(saisie, 0);
     } else if (saisie.trim() === "") {

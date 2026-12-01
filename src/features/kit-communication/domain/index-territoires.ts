@@ -41,6 +41,12 @@ export function normaliser(texte: string): string {
     .replace(/\bst(e?)\b/g, "saint$1");
 }
 
+/** Territoire dont le nom est la saisie : la touche Entrée le retient, où qu'il soit dans la liste triée. */
+export function territoireNomme(territoires: TerritoireKit[], saisie: string): TerritoireKit | undefined {
+  const recherche = normaliser(saisie);
+  return territoires.find(({ nom }) => normaliser(nom) === recherche);
+}
+
 /** Entrées dont le nom est la saisie, puis commence par elle, puis contient un mot qui commence par elle. */
 export function classer<T extends { cle: string }>(entrees: T[], saisie: string, maximum: number): T[] {
   const recherche = normaliser(saisie);

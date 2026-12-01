@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { grouperTerritoires, libelleChamp, precisionTerritoire, type TerritoireKit } from "./territoire";
+import {
+  grouperTerritoires,
+  libelleChamp,
+  precisionTerritoire,
+  trierTerritoires,
+  type TerritoireKit,
+} from "./territoire";
 
 const LUDRES: TerritoireKit = {
   type: "commune",
@@ -42,5 +48,32 @@ describe("territoire du kit", () => {
     ]);
     expect(grouperTerritoires([LUDRES, GRAND_NANCY])).toEqual([{ cle: "autres", territoires: [LUDRES, GRAND_NANCY] }]);
     expect(grouperTerritoires([])).toEqual([]);
+  });
+
+  it("trie par ordre alphanumérique, sans tenir compte des accents ni de la casse", () => {
+    const commune = (nom: string, code: string): TerritoireKit => ({
+      type: "commune",
+      nom,
+      code,
+      codesDepartement: [],
+    });
+    const melange = [
+      commune("Saint-Denis", "97411"),
+      commune("Paris 10e Arrondissement", "75110"),
+      commune("Étampes", "91223"),
+      commune("Paris 2e Arrondissement", "75102"),
+      commune("Saint-Denis", "93066"),
+      commune("evry", "91228"),
+    ];
+
+    expect(trierTerritoires(melange).map(({ nom, code }) => `${nom} ${code}`)).toEqual([
+      "Étampes 91223",
+      "evry 91228",
+      "Paris 2e Arrondissement 75102",
+      "Paris 10e Arrondissement 75110",
+      "Saint-Denis 93066",
+      "Saint-Denis 97411",
+    ]);
+    expect(melange[0].code).toBe("97411");
   });
 });
