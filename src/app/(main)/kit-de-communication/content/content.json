@@ -37,6 +37,10 @@
       }
     ],
     "propositions_label": "Territoires proposés",
+    "groupes": {
+      "departements": "Départements",
+      "autres": "Communes et intercommunalités"
+    },
     "recherche_en_cours": "Recherche en cours…",
     "aucun_resultat": "Aucun territoire trouvé",
     "indisponible": "La recherche est indisponible pour le moment."

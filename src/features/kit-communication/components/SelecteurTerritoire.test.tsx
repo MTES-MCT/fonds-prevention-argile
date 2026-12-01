@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { SelecteurTerritoire } from "./SelecteurTerritoire";
@@ -23,6 +23,7 @@ const TEXTES = {
     { nom: "Domérat", code: "03101" },
   ],
   propositions_label: "Territoires proposés",
+  groupes: { departements: "Départements", autres: "Communes et intercommunalités" },
   recherche_en_cours: "Recherche en cours…",
   aucun_resultat: "Aucun territoire trouvé",
   indisponible: "La recherche est indisponible pour le moment.",
@@ -48,20 +49,55 @@ describe("SelecteurTerritoire", () => {
     rechercherTerritoires.mockReset();
   });
 
-  it("propose les communes, départements et intercommunalités qui correspondent à la saisie", async () => {
+  it("range en deux groupes une liste qui mêle départements et communes ou intercommunalités", async () => {
     rechercherTerritoires.mockReturnValue(trouver([LUDRES, MEURTHE_ET_MOSELLE, GRAND_NANCY]));
     const user = userEvent.setup();
     const champ = afficher();
 
     await user.type(champ, "Lud");
 
-    const propositions = await screen.findAllByRole("option");
-    expect(propositions.map((proposition) => proposition.textContent)).toEqual([
-      "Ludres54710 · Meurthe-et-Moselle",
-      "Meurthe-et-MoselleDépartement · 54",
-      "Métropole du Grand NancyIntercommunalité · Meurthe-et-Moselle",
+    const groupes = await screen.findAllByRole("group");
+    expect(groupes.map((groupe) => groupe.getAttribute("aria-labelledby"))).toEqual([
+      "territoire-propositions-departements",
+      "territoire-propositions-autres",
     ]);
+    expect(within(groupes[0]).getByText(TEXTES.groupes.departements)).toBeInTheDocument();
+    expect(
+      within(groupes[0])
+        .getAllByRole("option")
+        .map((option) => option.textContent)
+    ).toEqual(["Meurthe-et-MoselleDépartement · 54"]);
+    expect(within(groupes[1]).getByText(TEXTES.groupes.autres)).toBeInTheDocument();
+    expect(
+      within(groupes[1])
+        .getAllByRole("option")
+        .map((option) => option.textContent)
+    ).toEqual(["Ludres54710 · Meurthe-et-Moselle", "Métropole du Grand NancyIntercommunalité · Meurthe-et-Moselle"]);
     expect(champ).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("parcourt au clavier les groupes dans l'ordre affiché", async () => {
+    rechercherTerritoires.mockReturnValue(trouver([LUDRES, MEURTHE_ET_MOSELLE, GRAND_NANCY]));
+    const user = userEvent.setup();
+    const champ = afficher();
+
+    await user.type(champ, "Lud");
+    await screen.findAllByRole("group");
+    await user.keyboard("{ArrowDown}{ArrowDown}");
+
+    expect(screen.getByRole("option", { name: /Ludres/ })).toHaveAttribute("aria-selected", "true");
+    expect(champ).toHaveAttribute("aria-activedescendant", screen.getByRole("option", { name: /Ludres/ }).id);
+  });
+
+  it("garde une liste simple, sans titre, quand toutes les propositions sont de même nature", async () => {
+    rechercherTerritoires.mockReturnValue(trouver([LUDRES, GRAND_NANCY]));
+    const user = userEvent.setup();
+
+    await user.type(afficher(), "Lud");
+
+    expect(await screen.findAllByRole("option")).toHaveLength(2);
+    expect(screen.queryByRole("group")).not.toBeInTheDocument();
+    expect(screen.queryByText(TEXTES.groupes.autres)).not.toBeInTheDocument();
   });
 
   it("mène au kit quand on choisit une proposition, à la souris comme au clavier", async () => {

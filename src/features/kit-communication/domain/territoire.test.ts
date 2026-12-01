@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { libelleChamp, precisionTerritoire, type TerritoireKit } from "./territoire";
+import { grouperTerritoires, libelleChamp, precisionTerritoire, type TerritoireKit } from "./territoire";
 
 const LUDRES: TerritoireKit = {
   type: "commune",
@@ -33,5 +33,14 @@ describe("territoire du kit", () => {
     expect(libelleChamp(LUDRES)).toBe("Ludres (54710)");
     expect(libelleChamp(MEURTHE_ET_MOSELLE)).toBe("Meurthe-et-Moselle (54)");
     expect(libelleChamp(GRAND_NANCY)).toBe("Métropole du Grand Nancy");
+  });
+
+  it("sépare les départements des communes et intercommunalités, sans garder de groupe vide", () => {
+    expect(grouperTerritoires([LUDRES, MEURTHE_ET_MOSELLE, GRAND_NANCY])).toEqual([
+      { cle: "departements", territoires: [MEURTHE_ET_MOSELLE] },
+      { cle: "autres", territoires: [LUDRES, GRAND_NANCY] },
+    ]);
+    expect(grouperTerritoires([LUDRES, GRAND_NANCY])).toEqual([{ cle: "autres", territoires: [LUDRES, GRAND_NANCY] }]);
+    expect(grouperTerritoires([])).toEqual([]);
   });
 });

@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef, useState, type FormEvent, type KeyboardEve
 import { useRouter } from "next/navigation";
 
 import { KIT_ACCES_URL } from "../domain/kit-routes";
-import { libelleChamp, precisionTerritoire, type TerritoireKit } from "../domain/territoire";
+import { grouperTerritoires, libelleChamp, precisionTerritoire, type TerritoireKit } from "../domain/territoire";
 import {
   LONGUEUR_MIN_RECHERCHE,
   prechargerTerritoires,
@@ -17,6 +17,7 @@ export interface TextesSelecteurTerritoire {
   exemples_label: string;
   exemples: { nom: string; code: string }[];
   propositions_label: string;
+  groupes: { departements: string; autres: string };
   recherche_en_cours: string;
   aucun_resultat: string;
   indisponible: string;
@@ -50,6 +51,8 @@ const MESSAGES = {
 } as const;
 
 const OPTION = "fr-px-2w fr-py-3v border-b border-(--border-default-grey)";
+const TITRE_GROUPE =
+  "fr-text--xs fr-mb-0 fr-px-2w fr-py-1v font-bold uppercase bg-(--background-alt-grey) text-(--text-mention-grey)";
 
 export function SelecteurTerritoire({ id, label, textes, icone = "fleche" }: SelecteurTerritoireProps) {
   const router = useRouter();
@@ -60,7 +63,9 @@ export function SelecteurTerritoire({ id, label, textes, icone = "fleche" }: Sel
   const requete = useRef<AbortController | null>(null);
 
   const idListe = `${id}-propositions`;
-  const territoires = propositions?.territoires ?? [];
+  // Les titres de groupe n'apparaissent que si la liste mêle départements et communes ou intercommunalités.
+  const groupes = grouperTerritoires(propositions?.territoires ?? []);
+  const territoires = groupes.flatMap((groupe) => groupe.territoires);
 
   const annulerRecherche = () => {
     if (minuteur.current) clearTimeout(minuteur.current);
@@ -186,21 +191,36 @@ export function SelecteurTerritoire({ id, label, textes, icone = "fleche" }: Sel
           aria-label={textes.propositions_label}
           hidden={!propositions}
           className="absolute z-[1000] inset-x-0 top-full max-h-80 overflow-auto bg-(--background-default-grey) [filter:drop-shadow(var(--overlap-shadow))]">
-          {territoires.map((territoire, index) => (
-            <div
-              key={`${territoire.type}-${territoire.code}`}
-              id={`${idListe}-${index}`}
-              role="option"
-              aria-selected={index === actif}
-              className={`${OPTION} cursor-pointer hover:bg-(--background-contrast-grey-hover) aria-selected:bg-(--background-contrast-grey-hover)`}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => choisir(territoire)}>
-              {territoire.nom}
-              <span className="block fr-text--xs fr-mb-0 text-(--text-mention-grey)">
-                {precisionTerritoire(territoire)}
-              </span>
-            </div>
-          ))}
+          {groupes.map((groupe) => {
+            const debut = territoires.indexOf(groupe.territoires[0]);
+            const options = groupe.territoires.map((territoire, rang) => (
+              <div
+                key={`${territoire.type}-${territoire.code}`}
+                id={`${idListe}-${debut + rang}`}
+                role="option"
+                aria-selected={debut + rang === actif}
+                className={`${OPTION} cursor-pointer hover:bg-(--background-contrast-grey-hover) aria-selected:bg-(--background-contrast-grey-hover)`}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => choisir(territoire)}>
+                {territoire.nom}
+                <span className="block fr-text--xs fr-mb-0 text-(--text-mention-grey)">
+                  {precisionTerritoire(territoire)}
+                </span>
+              </div>
+            ));
+
+            if (groupes.length === 1) return options;
+
+            const idTitre = `${idListe}-${groupe.cle}`;
+            return (
+              <div key={groupe.cle} role="group" aria-labelledby={idTitre}>
+                <p id={idTitre} className={TITRE_GROUPE}>
+                  {textes.groupes[groupe.cle]}
+                </p>
+                {options}
+              </div>
+            );
+          })}
           {propositions && (propositions.etat !== "resultats" || territoires.length === 0) && (
             <div
               role="option"

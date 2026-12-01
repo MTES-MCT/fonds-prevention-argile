@@ -30,14 +30,14 @@ describe("rechercherTerritoires", () => {
     expect(chargerIndexTerritoires).not.toHaveBeenCalled();
   });
 
-  it("donne tout de suite le département d'un code postal, puis ses communes devant lui", async () => {
+  it("donne tout de suite le département d'un code postal, puis ses communes à sa suite", async () => {
     const { departements, suite } = rechercherTerritoires("54710");
 
     expect(resume(departements)).toEqual(["departement:Meurthe-et-Moselle"]);
     expect(resume(await suite)).toEqual([
+      "departement:Meurthe-et-Moselle",
       "commune:Ludres",
       "commune:Fléville-devant-Nancy",
-      "departement:Meurthe-et-Moselle",
     ]);
   });
 
@@ -45,7 +45,7 @@ describe("rechercherTerritoires", () => {
     const { departements, suite } = rechercherTerritoires("20000");
 
     expect(resume(departements)).toEqual(["departement:Corse-du-Sud", "departement:Haute-Corse"]);
-    expect(resume(await suite)).toEqual(["commune:Ajaccio", "departement:Corse-du-Sud"]);
+    expect(resume(await suite)).toEqual(["departement:Corse-du-Sud", "commune:Ajaccio"]);
   });
 
   it("garde le département d'un code postal qu'aucune commune ne porte", async () => {

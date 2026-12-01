@@ -17,13 +17,13 @@ export function prechargerTerritoires(): void {
   chargerIndexTerritoires().catch(() => undefined);
 }
 
-/** Communes du code postal, suivies de leur département : en Corse, elles seules disent lequel des deux. */
+/** Département du code postal, puis ses communes : en Corse, elles seules disent lequel des deux. */
 async function completerCodePostal(codePostal: string, departements: TerritoireKit[]): Promise<TerritoireKit[]> {
   const communes = communesDuCodePostal(await chargerIndexTerritoires(), codePostal);
   const codes = [...new Set(communes.flatMap((commune) => commune.codesDepartement))];
   const desCommunes = codes.flatMap((code) => departementParCode(code) ?? []);
 
-  return [...communes, ...(desCommunes.length > 0 ? desCommunes : departements)];
+  return [...(desCommunes.length > 0 ? desCommunes : departements), ...communes];
 }
 
 async function completerNom(recherche: string, departements: TerritoireKit[]): Promise<TerritoireKit[]> {

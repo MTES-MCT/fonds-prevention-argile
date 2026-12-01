@@ -28,3 +28,17 @@ export function precisionTerritoire(territoire: TerritoireKit): string {
   }
   return [territoire.codePostal, departements].filter(Boolean).join(" · ");
 }
+
+export interface GroupeTerritoires {
+  cle: "departements" | "autres";
+  territoires: TerritoireKit[];
+}
+
+/** Départements d'un côté, communes et intercommunalités de l'autre ; un groupe vide n'est pas rendu. */
+export function grouperTerritoires(territoires: TerritoireKit[]): GroupeTerritoires[] {
+  const groupes: GroupeTerritoires[] = [
+    { cle: "departements", territoires: territoires.filter(({ type }) => type === "departement") },
+    { cle: "autres", territoires: territoires.filter(({ type }) => type !== "departement") },
+  ];
+  return groupes.filter((groupe) => groupe.territoires.length > 0);
+}
