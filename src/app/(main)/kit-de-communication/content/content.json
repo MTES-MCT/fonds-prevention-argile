@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "title": "Kit de communication pour les collectivités | Fonds Prévention Argile",
+    "description": "Affiches, messages prêts à publier et réponses aux questions des habitants : le kit des collectivités pour informer sur le risque argile et les aides de l'État."
+  },
+  "fil_ariane": "Collectivités",
+  "hero": {
+    "title": "Informez vos habitants sur le risque argile et les aides de l'État liées.",
+    "text": "Affiches, textes prêts à publier et des réponses aux questions. Pré-remplis pour votre territoire.",
+    "image": {
+      "src": "/images/home/logement-concerne.png",
+      "alt": ""
+    }
+  },
+  "acces": {
+    "label": "Accéder au kit"
+  },
+  "contenu_kit": {
+    "title": "Ce que contient le kit de votre territoire",
+    "items": [
+      {
+        "icon": "fr-icon-map-pin-2-line",
+        "title": "Les données clés de votre territoire",
+        "text": "Exposition, sécheresses connues et catastrophes naturelles en un coup d'œil."
+      },
+      {
+        "icon": "fr-icon-megaphone-line",
+        "title": "Des messages prêts à publier",
+        "text": "PanneauPocket, IntraMuros, réseaux sociaux, bulletin, site internet, e-mail."
+      },
+      {
+        "icon": "fr-icon-printer-line",
+        "title": "Des supports à imprimer",
+        "text": "Affiches, flyers et visuels à imprimer, QR codes pour accéder au site RGA."
+      },
+      {
+        "icon": "fr-icon-question-answer-line",
+        "title": "Répondre aux habitants",
+        "text": "Réponses et mots simples à employer et le conseiller vers qui orienter."
+      }
+    ]
+  },
+  "retour_experience": {
+    "title": "Réunion publique : ça a marché ailleurs",
+    "tag": "Retour d'expérience",
+    "card_title": "Puy-de-Dôme : des réunions publiques qui rassemblent de 25 à 50 habitants",
+    "card_text": "Zoom sur les réunions mises en place par l'ADIL 63",
+    "url": ""
+  },
+  "pourquoi": {
+    "title": "Pourquoi en parler à vos habitants ?",
+    "text": "Ce fonds sert à protéger les maisons avant l'apparition de dégâts importants, pas à réparer celles déjà trop sinistrées. Votre rôle d'informateur est crucial dans cette démarche pédagogique qui vise à expliquer ce qu'est le fonds de prévention mais aussi ce qu'il n'est pas.",
+    "chiffres": [
+      {
+        "icon": "fr-icon-home-4-fill",
+        "valeur": "12,1 millions de maisons",
+        "detail": "Soit 62 % du parc en zone d'exposition moyenne ou forte"
+      },
+      {
+        "icon": "fr-icon-money-euro-circle-fill",
+        "valeur": "16 600 €",
+        "detail": "Coût moyen d'un sinistre lié aux argiles sur une maison individuelle"
+      },
+      {
+        "icon": "fr-icon-warning-fill",
+        "valeur": "+44 à +162 %",
+        "detail": "Sinistres projetés d'ici 2050 (Caisse centrale de réassurance)"
+      }
+    ],
+    "mise_en_garde": {
+      "title": "Les maisons trop endommagées ne rentrent pas dans le dispositif",
+      "text": "Il est essentiel de communiquer clairement aux demandeurs qu'une maison déjà trop impactée ne rentre pas dans le cadre du dispositif."
+    },
+    "inaction": {
+      "title": "Le coût de l'inaction est beaucoup plus élevé que des travaux de prévention.",
+      "text": "Accompagnez vos administrés sans attendre.",
+      "image": {
+        "src": "/images/rga/cta.png",
+        "alt": ""
+      }
+    }
+  },
+  "webinaire": {
+    "title": "Besoin d'aide pour communiquer ?",
+    "card_title": "Le webinaire des collectivités, chaque jeudi à 11 h",
+    "card_text": "Une heure de retours d'expériences, des plans d'actions clairs et des actions qui ont déjà fait leurs preuves dans certaines collectivités. Rejoignez-nous !",
+    "cta_label": "Prochain webinaire",
+    "url": ""
+  },
+  "faq": {
+    "title": "Questions fréquentes des collectivités",
+    "contact_text": "Une question, une remarque ?",
+    "contact_label": "Écrivez à",
+    "contact_email": "maxime.amieux@beta.gouv.fr",
+    "questions": [
+      {
+        "question": "Puis-je utiliser librement ces contenus ?",
+        "answer": "Oui. Sauf mention contraire, les contenus de ce site sont proposés sous licence ouverte Etalab 2.0 : vous pouvez les reprendre, les diffuser et les adapter sur tous vos supports."
+      },
+      {
+        "question": "Puis-je modifier les textes ?",
+        "answer": "Oui, adaptez-les à votre commune et à vos canaux. Conservez seulement les conditions d'éligibilité et les montants d'aide, qui sont fixés par l'État."
+      },
+      {
+        "question": "D'où viennent les données de mon territoire ?",
+        "answer": "Les arrêtés de catastrophe naturelle et la carte d'exposition au retrait-gonflement des argiles viennent de Géorisques et des décisions publiées au Journal officiel. Les coordonnées de votre conseiller local sont tenues à jour par l'équipe du Fonds Prévention Argile."
+      },
+      {
+        "question": "Mon territoire n'est pas dans l'expérimentation, à quoi bon ?",
+        "answer": "Le fonds est ouvert dans 11 départements pilotes. Ailleurs, vos habitants ne peuvent pas encore bénéficier de ses aides, mais le risque est le même : vous pouvez les informer sur le retrait-gonflement des argiles et sur les gestes de prévention."
+      }
+    ]
+  },
+  "acces_final": {
+    "title": "Accédez au kit de votre territoire"
+  }
+}
