@@ -311,18 +311,17 @@ puis une recette des imports AMO et Aller-vers, déjà validés et donc à retes
 
 ## Kit de communication
 
-### Un composant réutilisable de choix d'un territoire, sur le modèle d'Aides-territoires
+### Reprendre les autres listes de suggestions avec `ChampSuggestions`
 
-Décidé le 1er décembre 2026 : le champ de territoire du kit (`SelecteurTerritoire`) garde pour l'instant
-ses titres de groupe, et un composant commun viendra le remplacer. Il doit reprendre à l'identique le
-champ « Territoire » de la page d'accueil d'[Aides-territoires](https://aides-territoires.beta.gouv.fr/) :
-une ligne par proposition, la nature du territoire et ses codes postaux entre parenthèses
-(« Nancy (Commune - 54000, 54100) », « Métropole du Grand Nancy (epci) »). Ni le DSFR ni l'application
-n'ont de liste de suggestions commune : `SelecteurTerritoire`, `SelectMultiple` (administration des
-structures) et `AddressAutocompleteInput` (création de dossier) ont chacun leur rendu.
+Le champ de territoire du kit repose depuis le 1er décembre 2026 sur `ChampSuggestions`
+(`src/shared/components/ChampSuggestions`), calqué sur le champ « Territoire » de la page d'accueil
+d'[Aides-territoires](https://aides-territoires.beta.gouv.fr/) : une ligne par proposition, la nature
+entre parenthèses (« Nancy (Commune - 54000, 54100) »), sans titre de groupe. `SelectMultiple`
+(administration des structures) et `AddressAutocompleteInput` (création de dossier) gardent chacun leur
+propre liste.
 
-**Préalable** : décider si le composant remplace aussi les deux autres listes, et si les groupes
-« Départements » / « Communes et intercommunalités » survivent, le modèle n'en affichant pas.
+**Préalable** : une recette du champ du kit, puis décider si la sélection multiple entre dans le
+composant ou reste à part.
 
 ## Sécurité et dépendances
 
