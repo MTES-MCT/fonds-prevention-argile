@@ -52,7 +52,6 @@ export function ChangerTerritoire({ textes, selecteur }: ChangerTerritoireProps)
                     id="territoire-modale"
                     label={textes.modale_label}
                     textes={selecteur}
-                    icone="recherche"
                     listeEnLigne
                     onChoisi={fermer}
                   />

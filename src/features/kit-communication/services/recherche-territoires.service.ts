@@ -17,20 +17,19 @@ export function prechargerTerritoires(): void {
   chargerIndexTerritoires().catch(() => undefined);
 }
 
-/** Département du code postal, puis ses communes : en Corse, elles seules disent lequel des deux. */
+/** Département du code postal et ses communes : en Corse, elles seules disent lequel des deux. */
 async function completerCodePostal(codePostal: string, departements: TerritoireKit[]): Promise<TerritoireKit[]> {
   const communes = communesDuCodePostal(await chargerIndexTerritoires(), codePostal);
   const codes = [...new Set(communes.flatMap((commune) => commune.codesDepartement))];
   const desCommunes = codes.flatMap((code) => departementParCode(code) ?? []);
 
-  return [...(desCommunes.length > 0 ? trierTerritoires(desCommunes) : departements), ...trierTerritoires(communes)];
+  return trierTerritoires([...(desCommunes.length > 0 ? desCommunes : departements), ...communes]);
 }
 
 async function completerNom(recherche: string, departements: TerritoireKit[]): Promise<TerritoireKit[]> {
   const index = await chargerIndexTerritoires();
   // Le classement choisit les territoires proposés ; l'affichage les range ensuite par ordre alphanumérique.
-  const autres = [...chercherCommunes(index, recherche), ...chercherEpcis(index, recherche)];
-  return [...departements, ...trierTerritoires(autres)];
+  return trierTerritoires([...departements, ...chercherCommunes(index, recherche), ...chercherEpcis(index, recherche)]);
 }
 
 /** Territoires proposés pour une saisie : un nom, un code postal ou un code de département. */

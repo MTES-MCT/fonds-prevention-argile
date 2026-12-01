@@ -59,18 +59,15 @@ describe("index des territoires", () => {
 
   it("donne à une commune son département, corse et d'outre-mer compris", () => {
     expect(chercherCommunes(index, "ludres")).toEqual([
-      { type: "commune", nom: "Ludres", code: "54328", codePostal: "54710", codesDepartement: ["54"] },
+      { type: "commune", nom: "Ludres", code: "54328", codesPostaux: ["54710"], codesDepartement: ["54"] },
     ]);
     expect(chercherCommunes(index, "ajaccio")[0].codesDepartement).toEqual(["2A"]);
     expect(chercherCommunes(index, "saint-denis")[0].codesDepartement).toEqual(["974"]);
   });
 
-  it("retrouve les communes d'un code postal, en rappelant le code cherché", () => {
-    expect(communesDuCodePostal(index, "54710").map(({ nom, codePostal }) => `${nom} ${codePostal}`)).toEqual([
-      "Ludres 54710",
-      "Fléville-devant-Nancy 54710",
-    ]);
-    expect(communesDuCodePostal(index, "54100")[0]).toMatchObject({ nom: "Nancy", codePostal: "54100" });
+  it("retrouve les communes d'un code postal, avec tous leurs codes postaux", () => {
+    expect(noms(communesDuCodePostal(index, "54710"))).toEqual(["Ludres", "Fléville-devant-Nancy"]);
+    expect(communesDuCodePostal(index, "54100")[0]).toMatchObject({ nom: "Nancy", codesPostaux: ["54000", "54100"] });
     expect(communesDuCodePostal(index, "00000")).toEqual([]);
   });
 

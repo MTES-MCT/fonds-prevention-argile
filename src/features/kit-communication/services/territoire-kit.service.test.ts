@@ -5,7 +5,13 @@ import { trouverKitTerritoire } from "./territoire-kit.service";
 describe("trouverKitTerritoire", () => {
   it("trouve une commune d'un département pilote", () => {
     expect(trouverKitTerritoire("chateauroux-36044")).toEqual({
-      territoire: { type: "commune", nom: "Châteauroux", code: "36044", codePostal: "36000", codesDepartement: ["36"] },
+      territoire: {
+        type: "commune",
+        nom: "Châteauroux",
+        code: "36044",
+        codesPostaux: ["36000"],
+        codesDepartement: ["36"],
+      },
       etat: "pilote",
       slug: "chateauroux-36044",
     });

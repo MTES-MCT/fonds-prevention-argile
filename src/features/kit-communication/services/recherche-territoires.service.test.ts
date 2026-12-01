@@ -31,14 +31,14 @@ describe("rechercherTerritoires", () => {
     expect(chargerIndexTerritoires).not.toHaveBeenCalled();
   });
 
-  it("donne tout de suite le département d'un code postal, puis ses communes à sa suite", async () => {
+  it("donne tout de suite le département d'un code postal, puis le range parmi ses communes", async () => {
     const { departements, suite } = rechercherTerritoires("54710");
 
     expect(resume(departements)).toEqual(["departement:Meurthe-et-Moselle"]);
     expect(resume(await suite)).toEqual([
-      "departement:Meurthe-et-Moselle",
       "commune:Fléville-devant-Nancy",
       "commune:Ludres",
+      "departement:Meurthe-et-Moselle",
     ]);
   });
 
@@ -46,7 +46,7 @@ describe("rechercherTerritoires", () => {
     const { departements, suite } = rechercherTerritoires("20000");
 
     expect(resume(departements)).toEqual(["departement:Corse-du-Sud", "departement:Haute-Corse"]);
-    expect(resume(await suite)).toEqual(["departement:Corse-du-Sud", "commune:Ajaccio"]);
+    expect(resume(await suite)).toEqual(["commune:Ajaccio", "departement:Corse-du-Sud"]);
   });
 
   it("garde le département d'un code postal qu'aucune commune ne porte", async () => {
@@ -67,14 +67,14 @@ describe("rechercherTerritoires", () => {
     expect(chargerIndexTerritoires).not.toHaveBeenCalled();
   });
 
-  it("cherche par nom les départements, puis les communes et les intercommunalités, chaque groupe par ordre alphanumérique", async () => {
+  it("cherche par nom les départements, les communes et les intercommunalités, en une liste alphanumérique", async () => {
     const { departements, suite } = rechercherTerritoires("Moselle");
 
     expect(resume(departements)).toEqual(["departement:Meurthe-et-Moselle", "departement:Moselle"]);
     expect(resume(await suite)).toEqual([
+      "epci:CC Moselle et Madon",
       "departement:Meurthe-et-Moselle",
       "departement:Moselle",
-      "epci:CC Moselle et Madon",
       "commune:Moselle",
       "commune:Mosellerie",
     ]);

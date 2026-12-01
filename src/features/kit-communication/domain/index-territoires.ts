@@ -68,12 +68,12 @@ export function codeDepartementCommune(codeCommune: string): string {
   return codeCommune.slice(0, /^9[78]/.test(codeCommune) ? 3 : 2);
 }
 
-function versTerritoire(commune: EntreeCommune, codePostal?: string): TerritoireKit {
+function versTerritoire(commune: EntreeCommune): TerritoireKit {
   return {
     type: "commune",
     nom: commune.nom,
     code: commune.code,
-    codePostal: codePostal ?? commune.codesPostaux[0],
+    codesPostaux: commune.codesPostaux,
     codesDepartement: [codeDepartementCommune(commune.code)],
   };
 }
@@ -94,13 +94,11 @@ export function construireIndex(brut: IndexTerritoiresBrut): IndexTerritoires {
 }
 
 export function chercherCommunes(index: IndexTerritoires, saisie: string, maximum = 6): TerritoireKit[] {
-  return classer(index.communes, saisie, maximum).map((commune) => versTerritoire(commune));
+  return classer(index.communes, saisie, maximum).map(versTerritoire);
 }
 
 export function communesDuCodePostal(index: IndexTerritoires, codePostal: string): TerritoireKit[] {
-  return index.communes
-    .filter((commune) => commune.codesPostaux.includes(codePostal))
-    .map((commune) => versTerritoire(commune, codePostal));
+  return index.communes.filter((commune) => commune.codesPostaux.includes(codePostal)).map(versTerritoire);
 }
 
 export function chercherEpcis(index: IndexTerritoires, saisie: string, maximum = 3): TerritoireKit[] {

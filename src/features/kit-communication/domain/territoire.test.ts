@@ -1,18 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  grouperTerritoires,
-  libelleChamp,
-  precisionTerritoire,
-  trierTerritoires,
-  type TerritoireKit,
-} from "./territoire";
+import { libelleTerritoire, trierTerritoires, type TerritoireKit } from "./territoire";
 
 const LUDRES: TerritoireKit = {
   type: "commune",
   nom: "Ludres",
   code: "54328",
-  codePostal: "54710",
+  codesPostaux: ["54710"],
   codesDepartement: ["54"],
 };
 const MEURTHE_ET_MOSELLE: TerritoireKit = {
@@ -29,25 +23,28 @@ const GRAND_NANCY: TerritoireKit = {
 };
 
 describe("territoire du kit", () => {
-  it("distingue dans la liste une commune, un département et une intercommunalité", () => {
-    expect(precisionTerritoire(LUDRES)).toBe("54710 · Meurthe-et-Moselle");
-    expect(precisionTerritoire(MEURTHE_ET_MOSELLE)).toBe("Département · 54");
-    expect(precisionTerritoire(GRAND_NANCY)).toBe("Intercommunalité · Meurthe-et-Moselle");
+  it("donne la nature du territoire entre parenthèses, avec les codes postaux d'une commune", () => {
+    expect(libelleTerritoire(LUDRES)).toBe("Ludres (Commune - 54710)");
+    expect(libelleTerritoire({ ...LUDRES, nom: "Nancy", codesPostaux: ["54000", "54100"] })).toBe(
+      "Nancy (Commune - 54000, 54100)"
+    );
+    expect(libelleTerritoire({ ...LUDRES, codesPostaux: undefined })).toBe("Ludres (Commune)");
+    expect(libelleTerritoire(MEURTHE_ET_MOSELLE)).toBe("Meurthe-et-Moselle (Département)");
+    expect(libelleTerritoire(GRAND_NANCY)).toBe("Métropole du Grand Nancy (EPCI)");
   });
 
-  it("rappelle dans le champ le code postal de la commune ou le code du département", () => {
-    expect(libelleChamp(LUDRES)).toBe("Ludres (54710)");
-    expect(libelleChamp(MEURTHE_ET_MOSELLE)).toBe("Meurthe-et-Moselle (54)");
-    expect(libelleChamp(GRAND_NANCY)).toBe("Métropole du Grand Nancy");
-  });
+  it("range un département avant la commune du même nom", () => {
+    const indre = (type: TerritoireKit["type"], code: string): TerritoireKit => ({
+      type,
+      nom: "Indre",
+      code,
+      codesDepartement: [],
+    });
 
-  it("sépare les départements des communes et intercommunalités, sans garder de groupe vide", () => {
-    expect(grouperTerritoires([LUDRES, MEURTHE_ET_MOSELLE, GRAND_NANCY])).toEqual([
-      { cle: "departements", territoires: [MEURTHE_ET_MOSELLE] },
-      { cle: "autres", territoires: [LUDRES, GRAND_NANCY] },
+    expect(trierTerritoires([indre("commune", "44074"), indre("departement", "36")]).map(({ type }) => type)).toEqual([
+      "departement",
+      "commune",
     ]);
-    expect(grouperTerritoires([LUDRES, GRAND_NANCY])).toEqual([{ cle: "autres", territoires: [LUDRES, GRAND_NANCY] }]);
-    expect(grouperTerritoires([])).toEqual([]);
   });
 
   it("trie par ordre alphanumérique, sans tenir compte des accents ni de la casse", () => {

@@ -8,7 +8,7 @@ const CHATEAUROUX: TerritoireKit = {
   type: "commune",
   nom: "Châteauroux",
   code: "36044",
-  codePostal: "36000",
+  codesPostaux: ["36000"],
   codesDepartement: ["36"],
 };
 const BLOIS: TerritoireKit = { type: "commune", nom: "Blois", code: "41018", codesDepartement: ["41"] };

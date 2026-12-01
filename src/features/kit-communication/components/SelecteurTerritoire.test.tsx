@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { SelecteurTerritoire } from "./SelecteurTerritoire";
@@ -23,13 +23,12 @@ const TEXTES = {
     { nom: "Domérat", code: "03101" },
   ],
   propositions_label: "Territoires proposés",
-  groupes: { departements: "Départements", autres: "Communes et intercommunalités" },
   recherche_en_cours: "Recherche en cours…",
   aucun_resultat: "Aucun territoire trouvé",
   indisponible: "La recherche est indisponible pour le moment.",
 };
 
-const LUDRES = { type: "commune", nom: "Ludres", code: "54328", codePostal: "54710", codesDepartement: ["54"] };
+const LUDRES = { type: "commune", nom: "Ludres", code: "54328", codesPostaux: ["54710"], codesDepartement: ["54"] };
 const GRAND_NANCY = { type: "epci", nom: "Métropole du Grand Nancy", code: "245400676", codesDepartement: ["54"] };
 const MEURTHE_ET_MOSELLE = { type: "departement", nom: "Meurthe-et-Moselle", code: "54", codesDepartement: ["54"] };
 
@@ -49,55 +48,34 @@ describe("SelecteurTerritoire", () => {
     rechercherTerritoires.mockReset();
   });
 
-  it("range en deux groupes une liste qui mêle départements et communes ou intercommunalités", async () => {
+  it("propose chaque territoire sur une ligne, sa nature entre parenthèses, sans titre de groupe", async () => {
     rechercherTerritoires.mockReturnValue(trouver([LUDRES, MEURTHE_ET_MOSELLE, GRAND_NANCY]));
     const user = userEvent.setup();
     const champ = afficher();
 
     await user.type(champ, "Lud");
 
-    const groupes = await screen.findAllByRole("group");
-    expect(groupes.map((groupe) => groupe.getAttribute("aria-labelledby"))).toEqual([
-      "territoire-propositions-departements",
-      "territoire-propositions-autres",
+    expect((await screen.findAllByRole("option")).map((option) => option.textContent)).toEqual([
+      "Ludres (Commune - 54710)",
+      "Meurthe-et-Moselle (Département)",
+      "Métropole du Grand Nancy (EPCI)",
     ]);
-    expect(within(groupes[0]).getByText(TEXTES.groupes.departements)).toBeInTheDocument();
-    expect(
-      within(groupes[0])
-        .getAllByRole("option")
-        .map((option) => option.textContent)
-    ).toEqual(["Meurthe-et-MoselleDépartement · 54"]);
-    expect(within(groupes[1]).getByText(TEXTES.groupes.autres)).toBeInTheDocument();
-    expect(
-      within(groupes[1])
-        .getAllByRole("option")
-        .map((option) => option.textContent)
-    ).toEqual(["Ludres54710 · Meurthe-et-Moselle", "Métropole du Grand NancyIntercommunalité · Meurthe-et-Moselle"]);
+    expect(screen.queryByRole("group")).not.toBeInTheDocument();
     expect(champ).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("parcourt au clavier les groupes dans l'ordre affiché", async () => {
+  it("parcourt la liste au clavier", async () => {
     rechercherTerritoires.mockReturnValue(trouver([LUDRES, MEURTHE_ET_MOSELLE, GRAND_NANCY]));
     const user = userEvent.setup();
     const champ = afficher();
 
     await user.type(champ, "Lud");
-    await screen.findAllByRole("group");
+    await screen.findAllByRole("option");
     await user.keyboard("{ArrowDown}{ArrowDown}");
 
-    expect(screen.getByRole("option", { name: /Ludres/ })).toHaveAttribute("aria-selected", "true");
-    expect(champ).toHaveAttribute("aria-activedescendant", screen.getByRole("option", { name: /Ludres/ }).id);
-  });
-
-  it("garde une liste simple, sans titre, quand toutes les propositions sont de même nature", async () => {
-    rechercherTerritoires.mockReturnValue(trouver([LUDRES, GRAND_NANCY]));
-    const user = userEvent.setup();
-
-    await user.type(afficher(), "Lud");
-
-    expect(await screen.findAllByRole("option")).toHaveLength(2);
-    expect(screen.queryByRole("group")).not.toBeInTheDocument();
-    expect(screen.queryByText(TEXTES.groupes.autres)).not.toBeInTheDocument();
+    const actif = screen.getByRole("option", { name: /Meurthe-et-Moselle/ });
+    expect(actif).toHaveAttribute("aria-selected", "true");
+    expect(champ).toHaveAttribute("aria-activedescendant", actif.id);
   });
 
   it("mène au kit quand on choisit une proposition, à la souris comme au clavier", async () => {
@@ -108,7 +86,7 @@ describe("SelecteurTerritoire", () => {
     await user.type(champ, "Lud");
     await user.click(await screen.findByRole("option", { name: /Ludres/ }));
 
-    expect(champ).toHaveValue("Ludres (54710)");
+    expect(champ).toHaveValue("Ludres (Commune - 54710)");
     expect(push).toHaveBeenLastCalledWith("/kit-de-communication/territoire/ludres-54328");
 
     await user.clear(champ);
@@ -116,12 +94,18 @@ describe("SelecteurTerritoire", () => {
     await screen.findAllByRole("option");
     await user.keyboard("{ArrowDown}{ArrowDown}{Enter}");
 
-    expect(champ).toHaveValue("Métropole du Grand Nancy");
+    expect(champ).toHaveValue("Métropole du Grand Nancy (EPCI)");
     expect(push).toHaveBeenLastCalledWith("/kit-de-communication/territoire/metropole-du-grand-nancy-245400676");
   });
 
   it("retient à la touche Entrée le territoire dont le nom est la saisie, même s'il n'est pas en tête", async () => {
-    const nancy = { type: "commune", nom: "Nancy", code: "54395", codePostal: "54000", codesDepartement: ["54"] };
+    const nancy = {
+      type: "commune",
+      nom: "Nancy",
+      code: "54395",
+      codesPostaux: ["54000", "54100"],
+      codesDepartement: ["54"],
+    };
     const fleville = { ...LUDRES, nom: "Fléville-devant-Nancy", code: "54197" };
     rechercherTerritoires.mockReturnValue(trouver([fleville, nancy]));
     const user = userEvent.setup();
@@ -159,7 +143,7 @@ describe("SelecteurTerritoire", () => {
     expect(screen.getByRole("option", { name: TEXTES.recherche_en_cours })).toHaveAttribute("aria-disabled", "true");
 
     await user.keyboard("{Enter}");
-    expect(champ).toHaveValue("Meurthe-et-Moselle (54)");
+    expect(champ).toHaveValue("Meurthe-et-Moselle (Département)");
     expect(push).toHaveBeenCalledWith("/kit-de-communication/territoire/meurthe-et-moselle-54");
   });
 
@@ -200,7 +184,7 @@ describe("SelecteurTerritoire", () => {
     expect(push).toHaveBeenLastCalledWith("/kit-de-communication/territoire");
 
     await user.click(screen.getByRole("button", { name: "Domérat" }));
-    expect(screen.getByRole("combobox")).toHaveValue("Domérat");
+    expect(screen.getByRole("combobox")).toHaveValue("Domérat (Commune)");
     expect(push).toHaveBeenLastCalledWith("/kit-de-communication/territoire/domerat-03101");
     expect(onChoisi).toHaveBeenCalledTimes(2);
   });

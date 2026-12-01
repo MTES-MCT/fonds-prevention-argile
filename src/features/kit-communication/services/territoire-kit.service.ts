@@ -31,7 +31,7 @@ function chargerReferentiel(): Referentiel {
           type: "commune",
           nom,
           code,
-          codePostal: codesPostaux.split(" ")[0] || undefined,
+          codesPostaux: codesPostaux ? codesPostaux.split(" ") : undefined,
           codesDepartement: [codeDepartementCommune(code)],
         },
       ])

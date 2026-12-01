@@ -247,12 +247,7 @@ export default function KitDeCommunicationPage() {
           <div className="fr-grid-row fr-grid-row--center">
             <div className="fr-col-12 fr-col-md-10 fr-col-lg-7">
               <h2 className="fr-h1">{acces_final.title}</h2>
-              <SelecteurTerritoire
-                id="territoire-final"
-                label={acces_final.territoire_label}
-                textes={selecteur}
-                icone="recherche"
-              />
+              <SelecteurTerritoire id="territoire-final" label={acces_final.territoire_label} textes={selecteur} />
             </div>
           </div>
         </div>
