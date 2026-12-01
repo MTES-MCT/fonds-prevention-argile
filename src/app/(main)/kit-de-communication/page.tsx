@@ -20,6 +20,9 @@ export const metadata: Metadata = {
 
 const ENCADRE = "h-full fr-p-3w bg-(--background-default-grey) border border-(--border-default-grey)";
 
+// La maquette donne un quart de la carte à l'affiche, en portrait : le tiers du DSFR la rogne.
+const IMAGE_AU_QUART = "md:basis-1/4! md:w-1/4!";
+
 function LienAccesKit() {
   return (
     <Link className="fr-btn fr-icon-arrow-right-line fr-btn--icon-right" href={KIT_ACCES_URL}>
@@ -104,35 +107,26 @@ export default function KitDeCommunicationPage() {
         <h2 className="fr-h3">{retour_experience.title}</h2>
         <div className="fr-grid-row">
           <div className="fr-col-12 fr-col-lg-9">
-            <div
-              className={`fr-card fr-card--horizontal fr-card--horizontal-tier ${retour_experience.url ? "fr-enlarge-link" : ""}`}>
+            <div className="fr-card fr-enlarge-link fr-card--horizontal fr-card--horizontal-tier">
               <div className="fr-card__body">
                 <div className="fr-card__content">
                   <h3 className="fr-card__title">
-                    {retour_experience.url ? (
-                      <a href={retour_experience.url} target="_blank" rel="noopener noreferrer">
-                        {retour_experience.card_title}
-                      </a>
-                    ) : (
-                      retour_experience.card_title
-                    )}
+                    <Link href={retour_experience.url}>{retour_experience.card_title}</Link>
                   </h3>
                   <p className="fr-card__desc">{retour_experience.card_text}</p>
                   <div className="fr-card__start">
                     <ul className="fr-badges-group">
                       <li>
-                        <p className="fr-badge fr-badge--sm fr-badge--pink-tuile">{retour_experience.tag}</p>
+                        <p className="fr-badge fr-badge--purple-glycine">{retour_experience.tag}</p>
                       </li>
                     </ul>
                   </div>
-                  {retour_experience.url && (
-                    <div className="fr-card__end">
-                      <p className="fr-card__detail">{retour_experience.cta_label}</p>
-                    </div>
-                  )}
+                  <div className="fr-card__end">
+                    <p className="fr-card__detail">{retour_experience.cta_label}</p>
+                  </div>
                 </div>
               </div>
-              <div className="fr-card__header">
+              <div className={`fr-card__header ${IMAGE_AU_QUART}`}>
                 <div className="fr-card__img">
                   <Image
                     alt={retour_experience.image.alt}

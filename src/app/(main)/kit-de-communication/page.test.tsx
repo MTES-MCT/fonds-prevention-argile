@@ -31,10 +31,15 @@ describe("page d'accueil du kit de communication des collectivités", () => {
     expect(screen.getAllByRole("button", { name: "Accéder au kit" })).toHaveLength(2);
   });
 
-  it("étiquette le retour d'expérience d'un badge rose, à la manière des cartes DSFR", () => {
+  it("présente le retour d'expérience dans une carte cliquable, étiquetée d'un badge rose", () => {
     render(<KitDeCommunicationPage />);
 
-    expect(screen.getByText(content.retour_experience.tag)).toHaveClass("fr-badge", "fr-badge--pink-tuile");
+    const titre = screen.getByRole("heading", { level: 3, name: content.retour_experience.card_title });
+
+    expect(within(titre).getByRole("link")).toHaveAttribute("href", content.retour_experience.url);
+    expect(titre.closest(".fr-card")).toHaveClass("fr-enlarge-link", "fr-card--horizontal");
+    expect(screen.getByText(content.retour_experience.tag)).toHaveClass("fr-badge", "fr-badge--purple-glycine");
+    expect(screen.getByText(content.retour_experience.cta_label)).toHaveClass("fr-card__detail");
   });
 
   it("répond aux quatre questions fréquentes des collectivités", () => {
@@ -56,14 +61,11 @@ describe("page d'accueil du kit de communication des collectivités", () => {
   });
 
   // Une adresse vide dans le contenu ne doit jamais produire de lien mort.
-  it("n'affiche le bouton du webinaire et le lien de l'article que si leur adresse est renseignée", () => {
+  it("n'affiche le bouton du webinaire que si son adresse est renseignée", () => {
     render(<KitDeCommunicationPage />);
 
     const boutonWebinaire = screen.queryByRole("link", { name: new RegExp(content.webinaire.cta_label) });
-    const carte = screen.getByRole("heading", { level: 3, name: content.retour_experience.card_title });
-    const lienArticle = within(carte).queryByRole("link");
 
     expect(Boolean(boutonWebinaire)).toBe(content.webinaire.url !== "");
-    expect(Boolean(lienArticle)).toBe(content.retour_experience.url !== "");
   });
 });
