@@ -1,7 +1,7 @@
 import { getDepartementName } from "@/shared/constants/departements.constants";
 
 export interface TerritoireKit {
-  type: "commune" | "epci";
+  type: "commune" | "departement" | "epci";
   nom: string;
   code: string;
   codePostal?: string;
@@ -9,14 +9,20 @@ export interface TerritoireKit {
 }
 
 export function libelleChamp(territoire: TerritoireKit): string {
+  if (territoire.type === "departement") {
+    return `${territoire.nom} (${territoire.code})`;
+  }
   return territoire.type === "commune" && territoire.codePostal
     ? `${territoire.nom} (${territoire.codePostal})`
     : territoire.nom;
 }
 
 export function precisionTerritoire(territoire: TerritoireKit): string {
-  const departements = territoire.codesDepartement.map(getDepartementName).join(", ");
+  if (territoire.type === "departement") {
+    return `Département · ${territoire.code}`;
+  }
 
+  const departements = territoire.codesDepartement.map(getDepartementName).join(", ");
   if (territoire.type === "epci") {
     return `Intercommunalité · ${departements}`;
   }

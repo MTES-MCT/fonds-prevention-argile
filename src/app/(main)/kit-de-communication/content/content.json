@@ -19,7 +19,7 @@
     "label": "Accéder au kit"
   },
   "selecteur": {
-    "placeholder": "Ex : commune, intercommunalité, code postal…",
+    "placeholder": "Ex : commune, département, intercommunalité, code postal…",
     "cta": "Accéder au kit",
     "exemples_label": "Exemples :",
     "exemples": [
@@ -37,6 +37,7 @@
       }
     ],
     "propositions_label": "Territoires proposés",
+    "recherche_en_cours": "Recherche en cours…",
     "aucun_resultat": "Aucun territoire trouvé",
     "indisponible": "La recherche est indisponible pour le moment."
   },

@@ -13,6 +13,7 @@ export interface TextesSelecteurTerritoire {
   exemples_label: string;
   exemples: { nom: string; code: string }[];
   propositions_label: string;
+  recherche_en_cours: string;
   aucun_resultat: string;
   indisponible: string;
 }
@@ -26,16 +27,22 @@ interface SelecteurTerritoireProps {
 
 interface Propositions {
   territoires: TerritoireKit[];
-  indisponible: boolean;
+  etat: "recherche" | "resultats" | "indisponible";
 }
 
 const DELAI_SAISIE_MS = 200;
-const NOMBRE_MAX_PROPOSITIONS = 8;
+const DELAI_AFFICHAGE_PARTIEL_MS = 300;
 
 const ICONES = {
   fleche: "fr-icon-arrow-right-line fr-btn--icon-right",
   recherche: "fr-icon-search-line fr-btn--icon-left",
 };
+
+const MESSAGES = {
+  recherche: "recherche_en_cours",
+  resultats: "aucun_resultat",
+  indisponible: "indisponible",
+} as const;
 
 const OPTION = "fr-px-2w fr-py-3v border-b border-(--border-default-grey)";
 
@@ -72,15 +79,28 @@ export function SelecteurTerritoire({ id, label, textes, icone = "fleche" }: Sel
     minuteur.current = setTimeout(async () => {
       const controle = new AbortController();
       requete.current = controle;
+      const { departements, suite } = rechercherTerritoires(valeur, controle.signal);
+      setActif(-1);
+      if (!suite) {
+        setPropositions({ territoires: departements, etat: "resultats" });
+        return;
+      }
+
+      // Les départements s'affichent seuls dès que l'API Géo tarde ; une réponse rapide évite ce passage.
+      const attente = setTimeout(
+        () => setPropositions({ territoires: departements, etat: "recherche" }),
+        DELAI_AFFICHAGE_PARTIEL_MS
+      );
       try {
-        const trouves = await rechercherTerritoires(valeur, controle.signal);
+        const complets = await suite;
         if (controle.signal.aborted) return;
-        setPropositions({ territoires: trouves.slice(0, NOMBRE_MAX_PROPOSITIONS), indisponible: false });
+        setPropositions({ territoires: complets, etat: "resultats" });
       } catch {
         if (controle.signal.aborted) return;
-        setPropositions({ territoires: [], indisponible: true });
+        setPropositions({ territoires: departements, etat: "indisponible" });
+      } finally {
+        clearTimeout(attente);
       }
-      setActif(-1);
     }, delai);
   };
 
@@ -169,13 +189,13 @@ export function SelecteurTerritoire({ id, label, textes, icone = "fleche" }: Sel
               </span>
             </div>
           ))}
-          {propositions && territoires.length === 0 && (
+          {propositions && (propositions.etat !== "resultats" || territoires.length === 0) && (
             <div
               role="option"
               aria-selected="false"
               aria-disabled="true"
               className={`${OPTION} text-(--text-mention-grey)`}>
-              {propositions.indisponible ? textes.indisponible : textes.aucun_resultat}
+              {textes[MESSAGES[propositions.etat]]}
             </div>
           )}
         </div>
