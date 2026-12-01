@@ -27,7 +27,7 @@ describe("page d'accueil du kit de communication des collectivités", () => {
 
     expect(liens).toHaveLength(2);
     for (const lien of liens) {
-      expect(lien).toHaveAttribute("href", "/kit");
+      expect(lien).toHaveAttribute("href", "/kit-de-communication/territoire");
     }
     expect(screen.getByRole("combobox", { name: content.hero.territoire_label })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: content.acces_final.territoire_label })).toBeInTheDocument();

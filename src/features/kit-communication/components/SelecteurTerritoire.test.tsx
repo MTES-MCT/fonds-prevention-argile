@@ -109,7 +109,7 @@ describe("SelecteurTerritoire", () => {
     await user.click(await screen.findByRole("option", { name: /Ludres/ }));
 
     expect(champ).toHaveValue("Ludres (54710)");
-    expect(push).toHaveBeenLastCalledWith("/kit");
+    expect(push).toHaveBeenLastCalledWith("/kit-de-communication/territoire/ludres-54328");
 
     await user.clear(champ);
     await user.type(champ, "Nan");
@@ -117,7 +117,7 @@ describe("SelecteurTerritoire", () => {
     await user.keyboard("{ArrowDown}{ArrowDown}{Enter}");
 
     expect(champ).toHaveValue("Métropole du Grand Nancy");
-    expect(push).toHaveBeenCalledTimes(2);
+    expect(push).toHaveBeenLastCalledWith("/kit-de-communication/territoire/metropole-du-grand-nancy-245400676");
   });
 
   it("referme la liste à la touche Échap, sans quitter la page", async () => {
@@ -146,7 +146,7 @@ describe("SelecteurTerritoire", () => {
 
     await user.keyboard("{Enter}");
     expect(champ).toHaveValue("Meurthe-et-Moselle (54)");
-    expect(push).toHaveBeenCalledWith("/kit");
+    expect(push).toHaveBeenCalledWith("/kit-de-communication/territoire/meurthe-et-moselle-54");
   });
 
   it("propose un département seul, sans annoncer de suite, pour un code de département", async () => {
@@ -177,16 +177,17 @@ describe("SelecteurTerritoire", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("mène au kit depuis un exemple, et depuis le bouton quand le champ est vide", async () => {
+  it("mène au kit générique quand le champ est vide, et au kit de la commune depuis un exemple", async () => {
+    const onChoisi = vi.fn();
     const user = userEvent.setup();
-    const champ = afficher();
+    render(<SelecteurTerritoire id="territoire" label="Votre territoire" textes={TEXTES} onChoisi={onChoisi} />);
 
     await user.click(screen.getByRole("button", { name: "Accéder au kit" }));
-    expect(push).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenLastCalledWith("/kit-de-communication/territoire");
 
     await user.click(screen.getByRole("button", { name: "Domérat" }));
-    expect(champ).toHaveValue("Domérat");
-    expect(push).toHaveBeenCalledTimes(2);
-    expect(push).toHaveBeenLastCalledWith("/kit");
+    expect(screen.getByRole("combobox")).toHaveValue("Domérat");
+    expect(push).toHaveBeenLastCalledWith("/kit-de-communication/territoire/domerat-03101");
+    expect(onChoisi).toHaveBeenCalledTimes(2);
   });
 });

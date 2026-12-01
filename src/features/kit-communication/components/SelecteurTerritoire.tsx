@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 
-import { KIT_ACCES_URL } from "../domain/kit-routes";
+import { urlKitTerritoire } from "../domain/kit-routes";
 import { grouperTerritoires, libelleChamp, precisionTerritoire, type TerritoireKit } from "../domain/territoire";
 import {
   LONGUEUR_MIN_RECHERCHE,
@@ -28,6 +28,9 @@ interface SelecteurTerritoireProps {
   label: string;
   textes: TextesSelecteurTerritoire;
   icone?: "fleche" | "recherche";
+  /** Liste rendue dans le flux plutôt qu'en surimpression : une modale rognerait ce qui dépasse. */
+  listeEnLigne?: boolean;
+  onChoisi?: () => void;
 }
 
 interface Propositions {
@@ -54,7 +57,14 @@ const OPTION = "fr-px-2w fr-py-3v border-b border-(--border-default-grey)";
 const TITRE_GROUPE =
   "fr-text--xs fr-mb-0 fr-px-2w fr-py-1v font-bold uppercase bg-(--background-alt-grey) text-(--text-mention-grey)";
 
-export function SelecteurTerritoire({ id, label, textes, icone = "fleche" }: SelecteurTerritoireProps) {
+export function SelecteurTerritoire({
+  id,
+  label,
+  textes,
+  icone = "fleche",
+  listeEnLigne = false,
+  onChoisi,
+}: SelecteurTerritoireProps) {
   const router = useRouter();
   const [saisie, setSaisie] = useState("");
   const [propositions, setPropositions] = useState<Propositions | null>(null);
@@ -120,11 +130,15 @@ export function SelecteurTerritoire({ id, label, textes, icone = "fleche" }: Sel
     }, delai);
   };
 
-  // Le territoire choisi ne change pas encore la destination : les kits par territoire ne sont pas livrés.
+  const ouvrirKit = (territoire?: TerritoireKit) => {
+    onChoisi?.();
+    router.push(urlKitTerritoire(territoire));
+  };
+
   const choisir = (territoire: TerritoireKit) => {
     setSaisie(libelleChamp(territoire));
     fermer();
-    router.push(KIT_ACCES_URL);
+    ouvrirKit(territoire);
   };
 
   const valider = (event: FormEvent<HTMLFormElement>) => {
@@ -134,7 +148,7 @@ export function SelecteurTerritoire({ id, label, textes, icone = "fleche" }: Sel
     } else if (saisie.trim().length >= LONGUEUR_MIN_RECHERCHE && !propositions) {
       rechercher(saisie, 0);
     } else if (saisie.trim() === "") {
-      router.push(KIT_ACCES_URL);
+      ouvrirKit();
     }
   };
 
@@ -190,7 +204,11 @@ export function SelecteurTerritoire({ id, label, textes, icone = "fleche" }: Sel
           role="listbox"
           aria-label={textes.propositions_label}
           hidden={!propositions}
-          className="absolute z-[1000] inset-x-0 top-full max-h-80 overflow-auto bg-(--background-default-grey) [filter:drop-shadow(var(--overlap-shadow))]">
+          className={
+            listeEnLigne
+              ? "fr-mt-1v max-h-80 overflow-auto border border-(--border-default-grey)"
+              : "absolute z-[1000] inset-x-0 top-full max-h-80 overflow-auto bg-(--background-default-grey) [filter:drop-shadow(var(--overlap-shadow))]"
+          }>
           {groupes.map((groupe) => {
             const debut = territoires.indexOf(groupe.territoires[0]);
             const options = groupe.territoires.map((territoire, rang) => (

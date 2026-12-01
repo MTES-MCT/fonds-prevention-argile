@@ -55,7 +55,7 @@ export function classer<T extends { cle: string }>(entrees: T[], saisie: string,
   return [...exacts, ...debuts, ...mots].slice(0, maximum);
 }
 
-function codeDepartement(codeCommune: string): string {
+export function codeDepartementCommune(codeCommune: string): string {
   return codeCommune.slice(0, /^9[78]/.test(codeCommune) ? 3 : 2);
 }
 
@@ -65,7 +65,7 @@ function versTerritoire(commune: EntreeCommune, codePostal?: string): Territoire
     nom: commune.nom,
     code: commune.code,
     codePostal: codePostal ?? commune.codesPostaux[0],
-    codesDepartement: [codeDepartement(commune.code)],
+    codesDepartement: [codeDepartementCommune(commune.code)],
   };
 }
 

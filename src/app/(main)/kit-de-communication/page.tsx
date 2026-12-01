@@ -6,8 +6,8 @@ import Link from "next/link";
 import { FilArianeKit } from "@/features/kit-communication/components/FilArianeKit";
 import { SelecteurTerritoire } from "@/features/kit-communication/components/SelecteurTerritoire";
 import {
-  KIT_ACCES_URL,
   KIT_RETOUR_EXPERIENCE_PUY_DE_DOME_URL,
+  KIT_TERRITOIRE_URL,
   KIT_WEBINAIRE_URL,
 } from "@/features/kit-communication/domain/kit-routes";
 
@@ -30,7 +30,7 @@ const BLOC_TEXTE = "flex-[1_1_24rem] px-6 py-8 md:p-12 flex flex-col justify-cen
 
 function LienAccesKit({ className = "" }: { className?: string }) {
   return (
-    <Link className={`fr-btn fr-icon-arrow-right-line fr-btn--icon-right ${className}`} href={KIT_ACCES_URL}>
+    <Link className={`fr-btn fr-icon-arrow-right-line fr-btn--icon-right ${className}`} href={KIT_TERRITOIRE_URL}>
       {content.acces.label}
     </Link>
   );
