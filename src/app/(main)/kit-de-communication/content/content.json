@@ -3,10 +3,10 @@
     "title": "Kit de communication pour les collectivités | Fonds Prévention Argile",
     "description": "Affiches, messages prêts à publier et réponses aux questions des habitants : le kit des collectivités pour informer sur le risque argile et les aides de l'État."
   },
-  "fil_ariane": "Collectivités",
+  "fil_ariane": "Kit de communication",
   "hero": {
-    "title": "Informez vos habitants sur le risque argile et les aides de l'État liées.",
-    "text": "Affiches, textes prêts à publier et des réponses aux questions. Pré-remplis pour votre territoire.",
+    "title": "Informez vos habitants sur le risque argile et les aides de l'État liées",
+    "text": "Affiches, textes prêts à publier et réponses aux questions, pré-remplis pour votre territoire.",
     "image": {
       "src": "/images/kit-de-communication/hero.webp",
       "alt": "",
@@ -19,10 +19,26 @@
     "label": "Accéder au kit"
   },
   "selecteur": {
-    "placeholder": "Ex : Commune, EPCI, CP...",
+    "placeholder": "Ex : commune, intercommunalité, code postal…",
     "cta": "Accéder au kit",
-    "exemples_label": "Exemples :",
-    "exemples": ["Ludres", "Domérat", "Neuves-Maisons"]
+    "exemples_label": "Exemples :",
+    "exemples": [
+      {
+        "nom": "Ludres",
+        "code": "54328"
+      },
+      {
+        "nom": "Domérat",
+        "code": "03101"
+      },
+      {
+        "nom": "Neuves-Maisons",
+        "code": "54397"
+      }
+    ],
+    "propositions_label": "Territoires proposés",
+    "aucun_resultat": "Aucun territoire trouvé",
+    "indisponible": "La recherche est indisponible pour le moment."
   },
   "contenu_kit": {
     "title": "Ce que contient le kit de votre territoire",
@@ -40,46 +56,48 @@
       {
         "picto": "/images/kit-de-communication/picto-supports.png",
         "title": "Des supports à imprimer",
-        "text": "Affiches, flyers et visuels à imprimer, QR codes pour accéder au site RGA."
+        "text": "Affiches, flyers et visuels à imprimer, QR codes pour accéder au site."
       },
       {
         "picto": "/images/kit-de-communication/picto-habitants.png",
         "title": "Répondre aux habitants",
-        "text": "Réponses et mots simples à employer et le conseiller vers qui orienter."
+        "text": "Réponses et mots simples à employer, et le conseiller vers qui orienter."
       }
     ]
   },
   "retour_experience": {
-    "title": "Réunion publique : ça a marché ailleurs",
+    "title": "Réunion publique : ça a marché ailleurs",
     "tag": "Retour d'expérience",
-    "card_title": "Puy-de-Dôme : des réunions publiques qui rassemblent de 25 à 50 habitants",
-    "card_text": "Zoom sur les réunions mises en place par l'ADIL 63",
+    "card_title": "Puy-de-Dôme : des réunions publiques qui rassemblent de 25 à 50 habitants",
+    "card_text": "Zoom sur les réunions mises en place par l'ADIL 63",
     "cta_label": "Lire l'article",
     "image": {
       "src": "/images/kit-de-communication/reunion-publique.png",
       "alt": "",
       "width": 447,
       "height": 512
-    },
-    "url": "/kit"
+    }
   },
   "pourquoi": {
-    "title": "Pourquoi en parler à vos habitants ?",
-    "text": "Ce fonds sert à protéger les maisons avant l'apparition de dégâts importants, pas à réparer celles déjà trop sinistrées. Votre rôle d'informateur est crucial dans cette démarche pédagogique qui vise à expliquer ce qu'est le fonds de prévention mais aussi ce qu'il n'est pas.",
+    "title": "Pourquoi en parler à vos habitants ?",
+    "text": "Ce fonds sert à protéger les maisons avant l'apparition de dégâts importants, pas à réparer celles déjà trop sinistrées. Votre rôle d'informateur est crucial dans cette démarche pédagogique, qui vise à expliquer ce qu'est le fonds de prévention, mais aussi ce qu'il n'est pas.",
     "chiffres": [
       {
         "icon": "fr-icon-home-4-fill",
+        "alerte": false,
         "valeur": "12,1 millions de maisons",
-        "detail": "Soit 62 % du parc en zone d'exposition moyenne ou forte"
+        "detail": "Soit 61,5 % des maisons individuelles, en zone d'exposition moyenne ou forte"
       },
       {
         "icon": "fr-icon-money-euro-circle-fill",
-        "valeur": "16 600 €",
+        "alerte": false,
+        "valeur": "16 500 €",
         "detail": "Coût moyen d'un sinistre lié aux argiles sur une maison individuelle"
       },
       {
         "icon": "fr-icon-warning-fill",
-        "valeur": "+44 à +162 %",
+        "alerte": true,
+        "valeur": "+44 à +162 %",
         "detail": "Sinistres projetés d'ici 2050 (Caisse centrale de réassurance)"
       }
     ],
@@ -91,39 +109,53 @@
       "title": "Le coût de l'inaction est beaucoup plus élevé que des travaux de prévention.",
       "text": "Accompagnez vos administrés sans attendre.",
       "image": {
-        "src": "/images/rga/cta.png",
-        "alt": ""
+        "src": "/images/kit-de-communication/inaction.jpg",
+        "alt": "",
+        "width": 1200,
+        "height": 803
       }
-    }
+    },
+    "sources": "Chiffres : fonds-prevention-argile.beta.gouv.fr. Photo : Jimmy Dean, Unsplash."
   },
   "webinaire": {
-    "title": "Besoin d'aide pour communiquer ?",
-    "card_title": "Le webinaire des collectivités, chaque jeudi à 11 h",
-    "card_text": "Une heure de retours d'expériences, des plans d'actions clairs et des actions qui ont déjà fait leurs preuves dans certaines collectivités. Rejoignez-nous !",
+    "title": "Besoin d'aide pour communiquer ?",
+    "card_title": "Le webinaire des collectivités, chaque jeudi à 11h",
+    "card_text": "Une heure de retours d'expériences, des plans d'action clairs et des actions qui ont déjà fait leurs preuves dans certaines collectivités. Rejoignez-nous !",
     "cta_label": "Prochain webinaire",
-    "url": ""
+    "image": {
+      "src": "/images/kit-de-communication/webinaire.jpg",
+      "alt": "",
+      "width": 1018,
+      "height": 608
+    },
+    "bandeau": {
+      "title": "Participez au webinaire jeudi à 11h",
+      "text": "Embarquer les habitants, partage d'expériences, top 5 des actions qui marchent…",
+      "lien_label": "Inscription ici",
+      "fermer": "Masquer le message"
+    }
   },
   "faq": {
     "title": "Questions fréquentes des collectivités",
-    "contact_text": "Une question, une remarque ?",
+    "contact_text": "Une question, une remarque ?",
     "contact_label": "Écrivez à",
     "contact_email": "maxime.amieux@beta.gouv.fr",
     "questions": [
       {
-        "question": "Puis-je utiliser librement ces contenus ?",
-        "answer": "Oui. Sauf mention contraire, les contenus de ce site sont proposés sous licence ouverte Etalab 2.0 : vous pouvez les reprendre, les diffuser et les adapter sur tous vos supports."
+        "question": "Puis-je utiliser librement ces contenus ?",
+        "answer": "Oui. Tous les outils et contenus sont à votre entière et libre disposition. Copiez-collez, personnalisez avec le nom de votre structure, son e-mail et son téléphone, changez ce qui ne vous parle pas."
       },
       {
-        "question": "Puis-je modifier les textes ?",
-        "answer": "Oui, adaptez-les à votre commune et à vos canaux. Conservez seulement les conditions d'éligibilité et les montants d'aide, qui sont fixés par l'État."
+        "question": "Puis-je modifier les textes ?",
+        "answer": "Oui. Gardez le lien vers le site : il permet de mesurer l'impact de votre communication."
       },
       {
-        "question": "D'où viennent les données de mon territoire ?",
-        "answer": "Les arrêtés de catastrophe naturelle et la carte d'exposition au retrait-gonflement des argiles viennent de Géorisques et des décisions publiées au Journal officiel. Les coordonnées de votre conseiller local sont tenues à jour par l'équipe du Fonds Prévention Argile."
+        "question": "D'où viennent les données de mon territoire ?",
+        "answer": "Des pages territoires du site du fonds : carte d'exposition et arrêtés de catastrophe naturelle (Géorisques), conseiller local (pages département), et de l'API Géo pour la commune ou l'intercommunalité. Pour un territoire hors expérimentation, ces données ne sont pas disponibles : les champs restent à compléter."
       },
       {
-        "question": "Mon territoire n'est pas dans l'expérimentation, à quoi bon ?",
-        "answer": "Le fonds est ouvert dans 11 départements pilotes. Ailleurs, vos habitants ne peuvent pas encore bénéficier de ses aides, mais le risque est le même : vous pouvez les informer sur le retrait-gonflement des argiles et sur les gestes de prévention."
+        "question": "Mon territoire n'est pas dans l'expérimentation, à quoi bon ?",
+        "answer": "Le risque existe partout où le sol est argileux. Informer sur les bons gestes et les démarches en cas de fissures reste utile, avec ou sans aide."
       }
     ]
   },

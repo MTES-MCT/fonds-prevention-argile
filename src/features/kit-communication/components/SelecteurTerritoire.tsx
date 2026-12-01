@@ -1,62 +1,202 @@
 "use client";
 
-import { Fragment, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 
+import { LONGUEUR_MIN_RECHERCHE, rechercherTerritoires } from "../adapters/recherche-territoires.adapter";
 import { KIT_ACCES_URL } from "../domain/kit-routes";
+import { libelleChamp, precisionTerritoire, type TerritoireKit } from "../domain/territoire";
 
 export interface TextesSelecteurTerritoire {
   placeholder: string;
   cta: string;
   exemples_label: string;
-  exemples: string[];
+  exemples: { nom: string; code: string }[];
+  propositions_label: string;
+  aucun_resultat: string;
+  indisponible: string;
 }
 
 interface SelecteurTerritoireProps {
   id: string;
   label: string;
   textes: TextesSelecteurTerritoire;
-  /** Libellé en gros caractères, pour le haut de page. */
-  misEnAvant?: boolean;
+  icone?: "fleche" | "recherche";
 }
 
-export function SelecteurTerritoire({ id, label, textes, misEnAvant = false }: SelecteurTerritoireProps) {
-  const router = useRouter();
-  const [territoire, setTerritoire] = useState("");
+interface Propositions {
+  territoires: TerritoireKit[];
+  indisponible: boolean;
+}
 
-  // Le territoire saisi ne change pas encore la destination : les kits par territoire ne sont pas livrés.
-  const accederAuKit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+const DELAI_SAISIE_MS = 200;
+const NOMBRE_MAX_PROPOSITIONS = 8;
+
+const ICONES = {
+  fleche: "fr-icon-arrow-right-line fr-btn--icon-right",
+  recherche: "fr-icon-search-line fr-btn--icon-left",
+};
+
+const OPTION = "fr-px-2w fr-py-3v border-b border-(--border-default-grey)";
+
+export function SelecteurTerritoire({ id, label, textes, icone = "fleche" }: SelecteurTerritoireProps) {
+  const router = useRouter();
+  const [saisie, setSaisie] = useState("");
+  const [propositions, setPropositions] = useState<Propositions | null>(null);
+  const [actif, setActif] = useState(-1);
+  const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requete = useRef<AbortController | null>(null);
+
+  const idListe = `${id}-propositions`;
+  const territoires = propositions?.territoires ?? [];
+
+  const annulerRecherche = () => {
+    if (minuteur.current) clearTimeout(minuteur.current);
+    requete.current?.abort();
+  };
+
+  useEffect(() => annulerRecherche, []);
+
+  const fermer = () => {
+    annulerRecherche();
+    setPropositions(null);
+    setActif(-1);
+  };
+
+  const rechercher = (valeur: string, delai: number) => {
+    annulerRecherche();
+    if (valeur.trim().length < LONGUEUR_MIN_RECHERCHE) {
+      fermer();
+      return;
+    }
+    minuteur.current = setTimeout(async () => {
+      const controle = new AbortController();
+      requete.current = controle;
+      try {
+        const trouves = await rechercherTerritoires(valeur, controle.signal);
+        if (controle.signal.aborted) return;
+        setPropositions({ territoires: trouves.slice(0, NOMBRE_MAX_PROPOSITIONS), indisponible: false });
+      } catch {
+        if (controle.signal.aborted) return;
+        setPropositions({ territoires: [], indisponible: true });
+      }
+      setActif(-1);
+    }, delai);
+  };
+
+  // Le territoire choisi ne change pas encore la destination : les kits par territoire ne sont pas livrés.
+  const choisir = (territoire: TerritoireKit) => {
+    setSaisie(libelleChamp(territoire));
+    fermer();
     router.push(KIT_ACCES_URL);
   };
 
+  const valider = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (territoires.length > 0) {
+      choisir(territoires[Math.max(actif, 0)]);
+    } else if (saisie.trim().length >= LONGUEUR_MIN_RECHERCHE && !propositions) {
+      rechercher(saisie, 0);
+    } else if (saisie.trim() === "") {
+      router.push(KIT_ACCES_URL);
+    }
+  };
+
+  const naviguerAuClavier = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (!propositions) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActif(Math.min(actif + 1, territoires.length - 1));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActif(Math.max(actif - 1, 0));
+    } else if (event.key === "Escape") {
+      fermer();
+    }
+  };
+
   return (
-    <form onSubmit={accederAuKit}>
-      <label className={`fr-label font-bold ${misEnAvant ? "fr-text--lg" : ""}`} htmlFor={id}>
-        {label}
+    <form className="fr-mt-4w max-w-[37rem]" role="search" autoComplete="off" onSubmit={valider}>
+      <label className="fr-label fr-mb-2w" htmlFor={id}>
+        <span className="fr-h5 fr-mb-0 block">{label}</span>
       </label>
-      <div className="fr-input-wrap fr-input-wrap--addon fr-mt-1w">
-        <input
-          className="fr-input"
-          type="text"
-          id={id}
-          name="territoire"
-          autoComplete="off"
-          placeholder={textes.placeholder}
-          value={territoire}
-          onChange={(event) => setTerritoire(event.target.value)}
-        />
-        <button type="submit" className="fr-btn fr-icon-arrow-right-line fr-btn--icon-right shrink-0 whitespace-nowrap">
-          {textes.cta}
-        </button>
+      <div
+        className="relative"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) fermer();
+        }}>
+        <div className="fr-input-wrap fr-input-wrap--addon">
+          <input
+            className="fr-input"
+            type="search"
+            id={id}
+            name="territoire"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={propositions !== null}
+            aria-controls={idListe}
+            aria-activedescendant={actif >= 0 ? `${idListe}-${actif}` : undefined}
+            placeholder={textes.placeholder}
+            value={saisie}
+            onChange={(event) => {
+              setSaisie(event.target.value);
+              rechercher(event.target.value, DELAI_SAISIE_MS);
+            }}
+            onKeyDown={naviguerAuClavier}
+          />
+          <button type="submit" className={`fr-btn ${ICONES[icone]} shrink-0 whitespace-nowrap`}>
+            {textes.cta}
+          </button>
+        </div>
+        <div
+          id={idListe}
+          role="listbox"
+          aria-label={textes.propositions_label}
+          hidden={!propositions}
+          className="absolute z-[1000] inset-x-0 top-full max-h-80 overflow-auto bg-(--background-default-grey) [filter:drop-shadow(var(--overlap-shadow))]">
+          {territoires.map((territoire, index) => (
+            <div
+              key={`${territoire.type}-${territoire.code}`}
+              id={`${idListe}-${index}`}
+              role="option"
+              aria-selected={index === actif}
+              className={`${OPTION} cursor-pointer hover:bg-(--background-contrast-grey-hover) aria-selected:bg-(--background-contrast-grey-hover)`}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => choisir(territoire)}>
+              {territoire.nom}
+              <span className="block fr-text--xs fr-mb-0 text-(--text-mention-grey)">
+                {precisionTerritoire(territoire)}
+              </span>
+            </div>
+          ))}
+          {propositions && territoires.length === 0 && (
+            <div
+              role="option"
+              aria-selected="false"
+              aria-disabled="true"
+              className={`${OPTION} text-(--text-mention-grey)`}>
+              {propositions.indisponible ? textes.indisponible : textes.aucun_resultat}
+            </div>
+          )}
+        </div>
       </div>
       <p className="fr-text--sm fr-mt-1w fr-mb-0 text-(--text-mention-grey)">
         {textes.exemples_label}{" "}
         {textes.exemples.map((exemple, index) => (
-          <Fragment key={exemple}>
+          <Fragment key={exemple.code}>
             {index > 0 && ", "}
-            <button type="button" className="fr-link fr-link--sm" onClick={() => setTerritoire(exemple)}>
-              {exemple}
+            <button
+              type="button"
+              className="fr-link fr-link--sm"
+              onClick={() =>
+                choisir({
+                  type: "commune",
+                  nom: exemple.nom,
+                  code: exemple.code,
+                  codesDepartement: [exemple.code.slice(0, 2)],
+                })
+              }>
+              {exemple.nom}
             </button>
           </Fragment>
         ))}

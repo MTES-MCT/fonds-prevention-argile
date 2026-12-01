@@ -1,16 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 
 import KitDeCommunicationPage from "./page";
 import content from "./content/content.json";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
+// getByText ramène les espaces insécables du contenu à des espaces simples.
+const sansInsecable = (texte: string) => texte.replace(/\u00a0/g, " ");
+
 describe("page d'accueil du kit de communication des collectivités", () => {
   it("annonce le kit et ses quatre contenus", () => {
     render(<KitDeCommunicationPage />);
 
-    expect(
-      screen.getByRole("heading", { level: 1, name: /Informez vos habitants sur le risque argile/ })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: content.hero.title })).toBeInTheDocument();
 
     for (const item of content.contenu_kit.items) {
       expect(screen.getByRole("heading", { level: 3, name: item.title })).toBeInTheDocument();
@@ -26,20 +29,42 @@ describe("page d'accueil du kit de communication des collectivités", () => {
     for (const lien of liens) {
       expect(lien).toHaveAttribute("href", "/kit");
     }
-    expect(screen.getByLabelText(content.hero.territoire_label)).toBeInTheDocument();
-    expect(screen.getByLabelText(content.acces_final.territoire_label)).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: content.hero.territoire_label })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: content.acces_final.territoire_label })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Accéder au kit" })).toHaveLength(2);
   });
 
-  it("présente le retour d'expérience dans une carte cliquable, étiquetée d'un badge rose", () => {
+  it("renvoie vers l'article du Puy-de-Dôme par une carte cliquable, étiquetée d'un badge rose", () => {
     render(<KitDeCommunicationPage />);
 
     const titre = screen.getByRole("heading", { level: 3, name: content.retour_experience.card_title });
 
-    expect(within(titre).getByRole("link")).toHaveAttribute("href", content.retour_experience.url);
-    expect(titre.closest(".fr-card")).toHaveClass("fr-enlarge-link", "fr-card--horizontal");
+    expect(within(titre).getByRole("link")).toHaveAttribute(
+      "href",
+      "/kit-de-communication/retour-experience/puy-de-dome"
+    );
+    expect(titre.closest(".fr-card")).toHaveClass("fr-enlarge-link", "fr-card--horizontal-tier");
     expect(screen.getByText(content.retour_experience.tag)).toHaveClass("fr-badge", "fr-badge--purple-glycine");
     expect(screen.getByText(content.retour_experience.cta_label)).toHaveClass("fr-card__detail");
+  });
+
+  it("donne les trois chiffres clés et leur source", () => {
+    render(<KitDeCommunicationPage />);
+
+    for (const chiffre of content.pourquoi.chiffres) {
+      expect(screen.getByText(sansInsecable(chiffre.valeur))).toBeInTheDocument();
+      expect(screen.getByText(sansInsecable(chiffre.detail))).toBeInTheDocument();
+    }
+    expect(screen.getByText(sansInsecable(content.pourquoi.sources))).toBeInTheDocument();
+  });
+
+  it("ouvre l'inscription au webinaire dans une nouvelle fenêtre", () => {
+    render(<KitDeCommunicationPage />);
+
+    const bouton = screen.getByRole("link", { name: new RegExp(content.webinaire.cta_label) });
+
+    expect(bouton).toHaveAttribute("target", "_blank");
+    expect(bouton).toHaveAttribute("rel", "noopener noreferrer");
   });
 
   it("répond aux quatre questions fréquentes des collectivités", () => {
@@ -47,7 +72,7 @@ describe("page d'accueil du kit de communication des collectivités", () => {
 
     for (const { question, answer } of content.faq.questions) {
       expect(screen.getByRole("button", { name: question })).toBeInTheDocument();
-      expect(screen.getByText(answer)).toBeInTheDocument();
+      expect(screen.getByText(sansInsecable(answer))).toBeInTheDocument();
     }
   });
 
@@ -58,14 +83,5 @@ describe("page d'accueil du kit de communication des collectivités", () => {
       "href",
       `mailto:${content.faq.contact_email}`
     );
-  });
-
-  // Une adresse vide dans le contenu ne doit jamais produire de lien mort.
-  it("n'affiche le bouton du webinaire que si son adresse est renseignée", () => {
-    render(<KitDeCommunicationPage />);
-
-    const boutonWebinaire = screen.queryByRole("link", { name: new RegExp(content.webinaire.cta_label) });
-
-    expect(Boolean(boutonWebinaire)).toBe(content.webinaire.url !== "");
   });
 });

@@ -22,6 +22,7 @@ import "@gouvfr/dsfr/dist/utility/icons/icons-development/icons-development.min.
 import "@gouvfr/dsfr/dist/utility/icons/icons-device/icons-device.min.css";
 import "@gouvfr/dsfr/dist/utility/icons/icons-user/icons-user.min.css";
 import "@gouvfr/dsfr/dist/utility/icons/icons-buildings/icons-buildings.min.css";
+import "@gouvfr/dsfr/dist/utility/icons/icons-finance/icons-finance.min.css";
 
 // Import des styles custom
 import "../styles/globals.css";
