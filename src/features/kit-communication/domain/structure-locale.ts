@@ -4,7 +4,6 @@ export interface StructureLocale {
   email: string | null;
   telephone: string | null;
   adresse: string | null;
-  horaires: string | null;
   /** Secteur couvert, quand plusieurs structures se partagent un département. */
   zone: string | null;
 }

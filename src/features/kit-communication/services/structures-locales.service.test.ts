@@ -21,7 +21,6 @@ const ALOHE = {
   emails: ["contact@alohe.example", "second@alohe.example"],
   telephone: "03 00 00 00 01",
   adresse: "",
-  horaires: null,
   libelleZone: " Pour la métropole de Nancy ",
 };
 const SOLIHA = {
@@ -30,7 +29,6 @@ const SOLIHA = {
   emails: [],
   telephone: "",
   adresse: "1 rue de la Paix, Nancy",
-  horaires: "Du lundi au vendredi",
 };
 
 const LUDRES: TerritoireKit = { type: "commune", nom: "Ludres", code: "54328", codesDepartement: ["54"] };
@@ -56,7 +54,6 @@ describe("trouverStructuresLocales", () => {
         email: "contact@alohe.example",
         telephone: "03 00 00 00 01",
         adresse: null,
-        horaires: null,
         zone: "Pour la métropole de Nancy",
       },
     ]);
@@ -98,7 +95,6 @@ describe("trouverStructuresLocales", () => {
       email: null,
       telephone: null,
       adresse: "1 rue de la Paix, Nancy",
-      horaires: "Du lundi au vendredi",
       zone: null,
     });
   });

@@ -24,7 +24,6 @@ const ADIL: StructureLocale = {
   email: "rga@adil36.example",
   telephone: "02 00 00 00 00",
   adresse: "1 place de la Mairie",
-  horaires: null,
   zone: null,
 };
 const ALOHE: StructureLocale = { ...ADIL, nom: "Alohé", zone: "Pour la métropole de Nancy" };
@@ -53,7 +52,7 @@ describe("PageKit", () => {
   it("nomme le territoire d'un département pilote et propose d'en changer", () => {
     render(<PageKit territoire={CHATEAUROUX} etat="pilote" />);
 
-    expect(screen.getByText("Châteauroux (36)")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Châteauroux (36)" })).toBeInTheDocument();
     expect(screen.getByText(content.entete.badge_pilote)).toHaveClass("fr-badge--success");
     expect(screen.getByRole("button", { name: content.entete.changer })).toHaveAttribute(
       "aria-controls",
@@ -122,6 +121,7 @@ describe("PageKit", () => {
 
     expect(screen.getByRole("heading", { level: 2, name: content.conseiller.title_un })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: ADIL.email as string })).toHaveAttribute("href", `mailto:${ADIL.email}`);
+    expect(screen.getByText(ADIL.adresse as string)).toBeInTheDocument();
 
     const message = document.getElementById("message-panneaupocket") as HTMLElement;
     expect(message).toHaveTextContent("Et Adil 36 répond à toutes vos questions");
@@ -135,7 +135,6 @@ describe("PageKit", () => {
     render(<PageKit territoire={CHATEAUROUX} etat="pilote" structures={[ADIL, ALOHE]} />);
 
     expect(screen.getByRole("heading", { level: 2, name: content.conseiller.title_plusieurs })).toBeInTheDocument();
-    expect(screen.getByText(sansInsecable(content.conseiller.plusieurs))).toBeInTheDocument();
     expect(screen.getByText("Pour la métropole de Nancy")).toBeInTheDocument();
     expect(document.getElementById("message-panneaupocket")).toHaveTextContent("[nom de la structure locale]");
     expect(screen.getByText(content.commencer.legende_a_completer)).toBeInTheDocument();

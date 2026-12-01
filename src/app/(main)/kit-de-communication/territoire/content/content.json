@@ -416,9 +416,7 @@
     }
   },
   "conseiller": {
-    "title_un": "Votre conseiller local",
-    "title_plusieurs": "Vos conseillers locaux",
-    "text": "Un conseiller mandaté par l'État vous informe et répond à vos questions gratuitement dans le cadre du Fonds de prévention argile.",
-    "plusieurs": "Plusieurs structures selon votre secteur :"
+    "title_un": "Votre conseiller à contacter",
+    "title_plusieurs": "Vos conseillers à contacter"
   }
 }

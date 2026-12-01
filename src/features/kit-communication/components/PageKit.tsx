@@ -63,7 +63,39 @@ function TexteACompleter({ texte, valeurs }: { texte: string; valeurs: Record<st
   );
 }
 
-function EnTete({ territoire, etat, testEnLigne }: VarianteProps) {
+function ConseillersAContacter({ structures }: { structures: StructureLocale[] }) {
+  const { conseiller } = content;
+  const plusieurs = structures.length > 1;
+
+  return (
+    <div className={plusieurs ? "fr-col-12 fr-col-lg-6" : "fr-col-12 fr-col-md-6 fr-col-lg-3"}>
+      <div className="h-full fr-p-2w border border-(--border-default-grey) bg-(--background-default-grey)">
+        <h2 className="fr-text--lg fr-text--bold fr-mb-3w">
+          {plusieurs ? conseiller.title_plusieurs : conseiller.title_un}
+        </h2>
+        <ul className={`fr-raw-list grid gap-x-6 gap-y-4 ${plusieurs ? "sm:grid-cols-2" : ""}`}>
+          {structures.map((structure) => (
+            <li
+              key={structure.nom + structure.zone}
+              className="fr-text--sm fr-mb-0 break-words text-(--text-mention-grey)">
+              <p className="fr-text--lg fr-mb-0 text-(--text-default-grey)">{structure.nom}</p>
+              {plusieurs && structure.zone && <p className="fr-text--xs fr-mb-0">{structure.zone}</p>}
+              {structure.email && (
+                <p className="fr-text--sm fr-mb-0">
+                  <a href={`mailto:${structure.email}`}>{structure.email}</a>
+                </p>
+              )}
+              {structure.telephone && <p className="fr-text--sm fr-mb-0">{structure.telephone}</p>}
+              {structure.adresse && <p className="fr-text--sm fr-mb-0">{structure.adresse}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function EnTete({ territoire, etat, testEnLigne, structures = [] }: VarianteProps) {
   const { entete } = content;
 
   if (!territoire) {
@@ -83,20 +115,22 @@ function EnTete({ territoire, etat, testEnLigne }: VarianteProps) {
     );
   }
 
-  const changer = <ChangerTerritoire textes={entete} selecteur={contenuAccueil.selecteur} />;
+  const hors = etat === "hors";
+  const departements = territoire.codesDepartement.map(getDepartementName).join(", ");
 
-  if (etat === "hors") {
-    const departements = territoire.codesDepartement.map(getDepartementName).join(", ");
-    return (
-      <div className="fr-pb-6w">
-        <p className="fr-h4 fr-mb-1w">{entete.title}</p>
-        <h1 className="fr-mb-1w text-(--text-title-blue-france)!">{titreTerritoire(territoire)}</h1>
-        <ul className="fr-badges-group fr-mb-1w">
-          <li>
-            <p className="fr-badge fr-badge--info">{entete.badge_hors}</p>
-          </li>
-        </ul>
-        {changer}
+  return (
+    <div className="fr-pb-6w">
+      <p className="fr-h4 fr-mb-1w">{entete.title}</p>
+      <h1 className="fr-mb-1w text-(--text-title-blue-france)!">{titreTerritoire(territoire)}</h1>
+      <ul className="fr-badges-group fr-mb-1w">
+        <li>
+          <p className={`fr-badge ${hors ? "fr-badge--info" : "fr-badge--success"}`}>
+            {hors ? entete.badge_hors : entete.badge_pilote}
+          </p>
+        </li>
+      </ul>
+      <ChangerTerritoire textes={entete} selecteur={contenuAccueil.selecteur} />
+      {hors && (
         <div className="fr-grid-row fr-mt-2w">
           <div className="fr-col-12 fr-col-lg-7">
             <div className="fr-alert fr-alert--info">
@@ -108,21 +142,12 @@ function EnTete({ territoire, etat, testEnLigne }: VarianteProps) {
             </div>
           </div>
         </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="fr-pb-6w">
-      <h1>{entete.title}</h1>
-      <p className="fr-h5 fr-mb-2w">{entete.territoire_label}</p>
-      <p className="fr-h1 fr-mb-1w text-(--text-title-blue-france)!">{titreTerritoire(territoire)}</p>
-      <ul className="fr-badges-group fr-mb-1w">
-        <li>
-          <p className="fr-badge fr-badge--success">{entete.badge_pilote}</p>
-        </li>
-      </ul>
-      {changer}
+      )}
+      {!hors && structures.length > 0 && (
+        <div className="fr-grid-row fr-grid-row--gutters fr-mt-2w">
+          <ConseillersAContacter structures={structures} />
+        </div>
+      )}
     </div>
   );
 }
@@ -370,53 +395,6 @@ function Outils() {
   );
 }
 
-function ConseillerLocal({ structures }: { structures: StructureLocale[] }) {
-  const { conseiller } = content;
-  const plusieurs = structures.length > 1;
-
-  return (
-    <section className="fr-py-6w bg-(--background-alt-blue-france)">
-      <div className="fr-container">
-        <div className="fr-grid-row">
-          <div className="fr-col-12 fr-col-lg-8">
-            <div className="fr-callout fr-icon-info-line fr-mb-0">
-              <h2 className="fr-callout__title fr-h5">
-                {plusieurs ? conseiller.title_plusieurs : conseiller.title_un}
-              </h2>
-              <p className="fr-callout__text fr-text--md">{conseiller.text}</p>
-              {plusieurs && <p className="fr-text--sm fr-mb-0">{conseiller.plusieurs}</p>}
-              <ul className="fr-grid-row fr-grid-row--gutters fr-raw-list fr-mt-1w">
-                {structures.map((structure) => (
-                  <li key={structure.nom + structure.zone} className="fr-col-12 fr-col-md-6">
-                    <div className="h-full fr-p-2w fr-text--sm bg-(--background-default-grey) border border-(--border-default-grey)">
-                      <p className="fr-text--md fr-mb-0 font-bold">{structure.nom}</p>
-                      {plusieurs && structure.zone && (
-                        <p className="fr-text--xs fr-mb-0 text-(--text-mention-grey)">{structure.zone}</p>
-                      )}
-                      {structure.email && (
-                        <p className="fr-text--sm fr-mb-0">
-                          <a href={`mailto:${structure.email}`}>{structure.email}</a>
-                        </p>
-                      )}
-                      {structure.telephone && <p className="fr-text--sm fr-mb-0">{structure.telephone}</p>}
-                      {structure.adresse && (
-                        <p className="fr-text--sm fr-mb-0 text-(--text-mention-grey)">{structure.adresse}</p>
-                      )}
-                      {structure.horaires && (
-                        <p className="fr-text--sm fr-mb-0 text-(--text-mention-grey)">{structure.horaires}</p>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function TestVulnerabilite() {
   const { vulnerabilite } = content.hors;
 
@@ -520,10 +498,8 @@ export function PageKit({ territoire, etat, structures = [] }: PageKitProps) {
     <>
       <div className="fr-container">
         <FilArianeKit id="fil-ariane-kit-territoire" kit={fil_ariane.kit} page={territoire?.nom ?? fil_ariane.page} />
-        <EnTete territoire={territoire} etat={etat} testEnLigne={testEnLigne} />
+        <EnTete territoire={territoire} etat={etat} testEnLigne={testEnLigne} structures={structures} />
       </div>
-
-      {etat === "pilote" && structures.length > 0 && <ConseillerLocal structures={structures} />}
 
       {etat === "hors" ? (
         testEnLigne && (
