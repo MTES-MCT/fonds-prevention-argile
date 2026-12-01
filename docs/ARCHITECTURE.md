@@ -77,6 +77,10 @@ Sous-modules notables :
 | `api/webhooks`          | Webhooks entrants (DS, Brevo)                                                                                                                                                                                                                                                                                                                          |
 | `api/rga`, `api/health` | Requêtes spatiales RGA, healthcheck                                                                                                                                                                                                                                                                                                                    |
 
+Le site public porte un menu principal (`shared/components/NavigationPublique`) : prestations éligibles,
+simulateur de vulnérabilité là où il est en ligne, conseiller local, collectivités. Le backoffice garde ses
+deux rangées (ADR-0015), le tunnel n'a pas de menu.
+
 Le contrôle d'accès aux routes est détaillé dans
 [docs/security/RBAC-ROLES.md](security/RBAC-ROLES.md).
 

@@ -23,7 +23,7 @@ import { CountBadge } from "@/shared/components/CountBadge";
  * site public). La nav n'est qu'un affichage ; la barrière reste les gardes de
  * layout / page / Server Actions.
  */
-const BACKOFFICE_PREFIXES = ["/administration", "/espace-agent"];
+export const BACKOFFICE_PREFIXES = ["/administration", "/espace-agent"];
 
 const ADMIN_ROOT = "/administration";
 

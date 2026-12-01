@@ -1,1 +1,1 @@
-export { BackofficeNavigation } from "./BackofficeNavigation";
+export { BACKOFFICE_PREFIXES, BackofficeNavigation } from "./BackofficeNavigation";
