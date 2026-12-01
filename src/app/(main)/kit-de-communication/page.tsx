@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { SelecteurTerritoire } from "@/features/kit-communication/components/SelecteurTerritoire";
 import { KIT_ACCES_URL } from "@/features/kit-communication/domain/kit-routes";
 
 import content from "./content/content.json";
@@ -52,7 +53,7 @@ function FilAriane() {
 }
 
 export default function KitDeCommunicationPage() {
-  const { hero, contenu_kit, retour_experience, pourquoi, webinaire, faq, acces_final } = content;
+  const { hero, selecteur, contenu_kit, retour_experience, pourquoi, webinaire, faq, acces_final } = content;
 
   return (
     <>
@@ -65,19 +66,18 @@ export default function KitDeCommunicationPage() {
           <div className="fr-col-12 fr-col-lg-6">
             <h1>{hero.title}</h1>
             <p className="fr-text--lg">{hero.text}</p>
-            <LienAccesKit />
+            <SelecteurTerritoire id="territoire-hero" label={hero.territoire_label} textes={selecteur} misEnAvant />
           </div>
           <div className="fr-col-12 fr-col-lg-5 fr-col-offset-lg-1">
-            <div className="relative h-[240px] md:h-[320px]">
-              <Image
-                alt={hero.image.alt}
-                className="object-contain"
-                fill
-                priority
-                sizes="(max-width: 992px) 100vw, 480px"
-                src={hero.image.src}
-              />
-            </div>
+            <Image
+              alt={hero.image.alt}
+              className="w-full h-auto"
+              height={hero.image.height}
+              priority
+              sizes="(max-width: 992px) 100vw, 480px"
+              src={hero.image.src}
+              width={hero.image.width}
+            />
           </div>
         </div>
       </section>
@@ -89,11 +89,8 @@ export default function KitDeCommunicationPage() {
             {contenu_kit.items.map((item) => (
               <li key={item.title} className="fr-col-12 fr-col-md-6 fr-col-lg-3">
                 <div className={`${ENCADRE} text-center border-b-4 border-b-(--border-plain-grey)`}>
-                  <span
-                    className={`${item.icon} fr-icon--lg text-(--text-action-high-blue-france)`}
-                    aria-hidden="true"
-                  />
-                  <h3 className="fr-h6 fr-mt-2w fr-mb-1w">{item.title}</h3>
+                  <Image alt="" className="inline-block" height={80} src={item.picto} width={80} />
+                  <h3 className="fr-h6 fr-mt-1w fr-mb-1w">{item.title}</h3>
                   <p className="fr-text--sm fr-mb-0">{item.text}</p>
                 </div>
               </li>
@@ -107,7 +104,8 @@ export default function KitDeCommunicationPage() {
         <h2 className="fr-h3">{retour_experience.title}</h2>
         <div className="fr-grid-row">
           <div className="fr-col-12 fr-col-lg-9">
-            <div className={`fr-card fr-card--horizontal ${retour_experience.url ? "fr-enlarge-link" : ""}`}>
+            <div
+              className={`fr-card fr-card--horizontal fr-card--horizontal-tier ${retour_experience.url ? "fr-enlarge-link" : ""}`}>
               <div className="fr-card__body">
                 <div className="fr-card__content">
                   <h3 className="fr-card__title">
@@ -121,8 +119,28 @@ export default function KitDeCommunicationPage() {
                   </h3>
                   <p className="fr-card__desc">{retour_experience.card_text}</p>
                   <div className="fr-card__start">
-                    <p className="fr-tag fr-tag--sm">{retour_experience.tag}</p>
+                    <ul className="fr-badges-group">
+                      <li>
+                        <p className="fr-badge fr-badge--sm fr-badge--pink-tuile">{retour_experience.tag}</p>
+                      </li>
+                    </ul>
                   </div>
+                  {retour_experience.url && (
+                    <div className="fr-card__end">
+                      <p className="fr-card__detail">{retour_experience.cta_label}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="fr-card__header">
+                <div className="fr-card__img">
+                  <Image
+                    alt={retour_experience.image.alt}
+                    className="fr-responsive-img"
+                    height={retour_experience.image.height}
+                    src={retour_experience.image.src}
+                    width={retour_experience.image.width}
+                  />
                 </div>
               </div>
             </div>
@@ -231,9 +249,13 @@ export default function KitDeCommunicationPage() {
       </section>
 
       <section className="fr-container-fluid fr-py-10w bg-(--background-alt-blue-france)">
-        <div className="fr-container text-center">
-          <h2>{acces_final.title}</h2>
-          <LienAccesKit />
+        <div className="fr-container">
+          <div className="fr-grid-row fr-grid-row--center">
+            <div className="fr-col-12 fr-col-md-8 fr-col-lg-6">
+              <h2>{acces_final.title}</h2>
+              <SelecteurTerritoire id="territoire-final" label={acces_final.territoire_label} textes={selecteur} />
+            </div>
+          </div>
         </div>
       </section>
     </>

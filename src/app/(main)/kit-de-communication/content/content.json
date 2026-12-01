@@ -8,33 +8,42 @@
     "title": "Informez vos habitants sur le risque argile et les aides de l'État liées.",
     "text": "Affiches, textes prêts à publier et des réponses aux questions. Pré-remplis pour votre territoire.",
     "image": {
-      "src": "/images/home/logement-concerne.png",
-      "alt": ""
-    }
+      "src": "/images/kit-de-communication/hero.webp",
+      "alt": "",
+      "width": 1020,
+      "height": 752
+    },
+    "territoire_label": "Ajoutez votre territoire pour personnaliser le contenu"
   },
   "acces": {
     "label": "Accéder au kit"
+  },
+  "selecteur": {
+    "placeholder": "Ex : Commune, EPCI, CP...",
+    "cta": "Accéder au kit",
+    "exemples_label": "Exemples :",
+    "exemples": ["Ludres", "Domérat", "Neuves-Maisons"]
   },
   "contenu_kit": {
     "title": "Ce que contient le kit de votre territoire",
     "items": [
       {
-        "icon": "fr-icon-map-pin-2-line",
+        "picto": "/images/kit-de-communication/picto-donnees-territoire.png",
         "title": "Les données clés de votre territoire",
         "text": "Exposition, sécheresses connues et catastrophes naturelles en un coup d'œil."
       },
       {
-        "icon": "fr-icon-megaphone-line",
+        "picto": "/images/kit-de-communication/picto-messages.png",
         "title": "Des messages prêts à publier",
         "text": "PanneauPocket, IntraMuros, réseaux sociaux, bulletin, site internet, e-mail."
       },
       {
-        "icon": "fr-icon-printer-line",
+        "picto": "/images/kit-de-communication/picto-supports.png",
         "title": "Des supports à imprimer",
         "text": "Affiches, flyers et visuels à imprimer, QR codes pour accéder au site RGA."
       },
       {
-        "icon": "fr-icon-question-answer-line",
+        "picto": "/images/kit-de-communication/picto-habitants.png",
         "title": "Répondre aux habitants",
         "text": "Réponses et mots simples à employer et le conseiller vers qui orienter."
       }
@@ -45,6 +54,13 @@
     "tag": "Retour d'expérience",
     "card_title": "Puy-de-Dôme : des réunions publiques qui rassemblent de 25 à 50 habitants",
     "card_text": "Zoom sur les réunions mises en place par l'ADIL 63",
+    "cta_label": "Lire l'article",
+    "image": {
+      "src": "/images/kit-de-communication/reunion-publique.png",
+      "alt": "",
+      "width": 447,
+      "height": 512
+    },
     "url": ""
   },
   "pourquoi": {
@@ -112,6 +128,7 @@
     ]
   },
   "acces_final": {
-    "title": "Accédez au kit de votre territoire"
+    "title": "Accédez au kit de votre territoire",
+    "territoire_label": "Votre territoire"
   }
 }

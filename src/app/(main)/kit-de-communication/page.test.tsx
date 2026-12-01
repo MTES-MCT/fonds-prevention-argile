@@ -17,15 +17,24 @@ describe("page d'accueil du kit de communication des collectivités", () => {
     }
   });
 
-  it("mène au kit depuis chaque appel à l'action", () => {
+  it("mène au kit par ses deux boutons et propose le choix du territoire en haut et en bas de page", () => {
     render(<KitDeCommunicationPage />);
 
     const liens = screen.getAllByRole("link", { name: "Accéder au kit" });
 
-    expect(liens).toHaveLength(4);
+    expect(liens).toHaveLength(2);
     for (const lien of liens) {
       expect(lien).toHaveAttribute("href", "/kit");
     }
+    expect(screen.getByLabelText(content.hero.territoire_label)).toBeInTheDocument();
+    expect(screen.getByLabelText(content.acces_final.territoire_label)).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Accéder au kit" })).toHaveLength(2);
+  });
+
+  it("étiquette le retour d'expérience d'un badge rose, à la manière des cartes DSFR", () => {
+    render(<KitDeCommunicationPage />);
+
+    expect(screen.getByText(content.retour_experience.tag)).toHaveClass("fr-badge", "fr-badge--pink-tuile");
   });
 
   it("répond aux quatre questions fréquentes des collectivités", () => {
