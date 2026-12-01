@@ -4,7 +4,7 @@
     "description": "Messages prêts à publier, affiche, réponses aux questions des habitants et tous les outils pour informer sur le risque argile et les aides de l'État."
   },
   "fil_ariane": {
-    "kit": "Kit de communication",
+    "kit": "Collectivités",
     "page": "Territoire"
   },
   "entete": {
@@ -18,7 +18,10 @@
     "fermer": "Fermer",
     "alerte_hors": {
       "title": "Votre territoire n'est pas dans l'expérimentation",
-      "text": "Le fonds est ouvert dans 11 départements pilotes, dont votre département ne fait pas partie pour le moment. Les messages sur les aides ne s'appliquent donc pas à vos habitants ; les messages de pédagogie, l'affiche et les réponses restent utiles. Nous n'avons pas de données locales sur votre territoire : les champs en orange sont à compléter."
+      "avant_departement": "Le fonds est ouvert dans 11 départements pilotes, dont votre département",
+      "apres_departement": "ne fait pas partie pour le moment : vos habitants ne peuvent pas bénéficier de ses aides.",
+      "informer": "Vous pouvez tout de même les informer sur le risque argile.",
+      "informer_et_orienter": "Vous pouvez tout de même les informer sur le risque argile et les orienter vers le test de vulnérabilité."
     }
   },
   "commencer": {
@@ -77,7 +80,6 @@
       "aide": "Une aide de l'État peut vous aider à faire diagnostiquer votre maison.",
       "qr_code": "/images/kit-de-communication/qr-code-site.png",
       "pied_eligible": "Testez votre éligibilité et contactez votre conseiller local sur :",
-      "pied_hors": "Plus d'informations et test de vulnérabilité sur :",
       "site": "https://fonds-prevention-argile.beta.gouv.fr"
     }
   },
@@ -104,7 +106,8 @@
             }
           },
           {
-            "text": "Pour savoir ce qui fragilise sa maison et les gestes simples pour la protéger, l'habitant peut faire le test de vulnérabilité : 10 étapes, environ 5 minutes, sans inscription, sur fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga."
+            "text": "Pour savoir ce qui fragilise sa maison et les gestes simples pour la protéger, l'habitant peut faire le test de vulnérabilité : 10 étapes, environ 5 minutes, sans inscription, sur fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga.",
+            "test_vulnerabilite": true
           }
         ]
       },
@@ -161,7 +164,12 @@
           },
           {
             "pour": ["hors"],
-            "text": "L'État expérimente une aide à la prévention dans 11 départements : Allier, Alpes-de-Haute-Provence, Dordogne, Gers, Indre, Lot-et-Garonne, Meurthe-et-Moselle, Nord, Puy-de-Dôme, Tarn, Tarn-et-Garonne. Ailleurs, il n'existe pas d'aide de ce fonds à ce jour ; le test de vulnérabilité en ligne reste utile pour connaître les points faibles de sa maison."
+            "text": "L'État expérimente une aide à la prévention dans 11 départements : Allier, Alpes-de-Haute-Provence, Dordogne, Gers, Indre, Lot-et-Garonne, Meurthe-et-Moselle, Nord, Puy-de-Dôme, Tarn, Tarn-et-Garonne. Ailleurs, il n'existe pas d'aide de ce fonds à ce jour."
+          },
+          {
+            "pour": ["hors"],
+            "test_vulnerabilite": true,
+            "text": "Le test de vulnérabilité en ligne reste utile pour connaître les points faibles de sa maison."
           }
         ]
       },
@@ -338,5 +346,64 @@
         ]
       }
     ]
+  },
+  "hors": {
+    "vulnerabilite": {
+      "title": "Orientez vos habitants vers le test de vulnérabilité",
+      "text": "Vos habitants ne peuvent pas bénéficier des aides du fonds, mais ils peuvent découvrir la vulnérabilité de leur logement face au retrait-gonflement des argiles. En répondant à quelques questions sur l'environnement de leur maison, ils identifient ses facteurs aggravants et obtiennent des pistes d'actions concrètes.",
+      "etapes": [
+        "Ils répondent à quelques questions simples",
+        "Ils identifient les points critiques et de vigilance de leur logement",
+        "Ils obtiennent des bonnes pratiques face au risque argile et savent si un diagnostic de vulnérabilité est nécessaire"
+      ],
+      "cta": "Découvrir le test de vulnérabilité",
+      "mention": "Résultat en 5 minutes - Sans inscription",
+      "exemple": {
+        "title": "Exemple de résultat",
+        "decompte": [
+          {
+            "categorie": "critique",
+            "label": "2 points critiques"
+          },
+          {
+            "categorie": "vigilance",
+            "label": "1 point de vigilance"
+          }
+        ],
+        "points": [
+          {
+            "categorie": "critique",
+            "text": "Supprimer le gravier en pied de façade"
+          },
+          {
+            "categorie": "critique",
+            "text": "Faire expertiser l'arbre proche des fondations"
+          },
+          {
+            "categorie": "vigilance",
+            "text": "Vérifier le raccordement et l'étanchéité du récupérateur d'eau"
+          }
+        ]
+      }
+    },
+    "communiquer": {
+      "title": "Vous souhaitez communiquer auprès de vos administrés ?",
+      "text": "Deux actions simples : publier un message et installer une affiche A4",
+      "messages_title": "Publier un message",
+      "messages_text": "À publier sur PanneauPocket, IntraMuros, vos réseaux sociaux ou dans votre bulletin.",
+      "message": {
+        "title": "Message de lancement",
+        "paragraphes": [
+          "🏠 Votre maison est-elle exposée aux fissures liées aux sécheresses ?\nLes sols argileux se rétractent quand il fait sec et gonflent quand il pleut. Ces mouvements peuvent fragiliser les fondations et faire apparaître des fissures.",
+          "👉 En 5 minutes et sans inscription, le test de vulnérabilité vous indique les points faibles de votre maison et les bonnes pratiques pour la protéger :\nhttps://fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga"
+        ]
+      }
+    },
+    "affiche": {
+      "title": "Affiche personnalisée A4 à imprimer",
+      "accroche": "Découvrez rapidement si votre maison est vulnérable.",
+      "pied": "Testez votre vulnérabilité sur",
+      "url": "https://fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga"
+    }
   }
 }

@@ -8,7 +8,7 @@ describe("article de retour d'expérience du Puy-de-Dôme", () => {
     render(<RetourExperiencePuyDeDomePage />);
 
     expect(screen.getByRole("heading", { level: 1, name: /Puy-de-Dôme : des réunions publiques/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Kit de communication" })).toHaveAttribute("href", "/kit-de-communication");
+    expect(screen.getByRole("link", { name: "Collectivités" })).toHaveAttribute("href", "/kit-de-communication");
   });
 
   it("mène par son sommaire à chacune des trois parties", () => {

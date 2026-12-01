@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default function RetourExperiencePuyDeDomePage() {
   return (
     <div className="fr-container fr-pb-8w">
-      <FilArianeKit id="fil-ariane-retour-experience" kit="Kit de communication" page="Retour d'expérience" />
+      <FilArianeKit id="fil-ariane-retour-experience" kit="Collectivités" page="Retour d'expérience" />
       <div className="fr-grid-row fr-grid-row--gutters">
         <div className="fr-col-12 fr-col-lg-8">
           <ul className="fr-badges-group fr-mb-1w">

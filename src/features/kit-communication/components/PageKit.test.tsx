@@ -6,7 +6,12 @@ import content from "@/app/(main)/kit-de-communication/territoire/content/conten
 import type { TerritoireKit } from "../domain/territoire";
 import { PageKit } from "./PageKit";
 
+const isVulnerabiliteRgaActive = vi.hoisted(() => vi.fn(() => true));
+
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-disponibilite", () => ({
+  isVulnerabiliteRgaActive,
+}));
 vi.mock("../services/recherche-territoires.service", () => ({
   LONGUEUR_MIN_RECHERCHE: 2,
   prechargerTerritoires: vi.fn(),
@@ -48,15 +53,57 @@ describe("PageKit", () => {
     expect(screen.getByText(sansInsecable(reponseAide("pilote")))).toBeInTheDocument();
   });
 
-  it("prévient un territoire hors expérimentation et retire ce qui annonce une aide", () => {
+  it("prévient un territoire hors expérimentation, en nommant son département", () => {
     render(<PageKit territoire={BLOIS} etat="hors" />);
 
+    expect(screen.getByRole("heading", { level: 1, name: "Blois (41)" })).toBeInTheDocument();
     expect(screen.getByText(content.entete.badge_hors)).toHaveClass("fr-badge--info");
     expect(screen.getByRole("heading", { name: content.entete.alerte_hors.title })).toBeInTheDocument();
+    expect(screen.getByText(/dont votre département \(Loir-et-Cher\) ne fait pas partie/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: content.entete.changer })).toBeInTheDocument();
+  });
+
+  it("oriente un territoire hors expérimentation vers le test de vulnérabilité", () => {
+    render(<PageKit territoire={BLOIS} etat="hors" />);
+    const { vulnerabilite, communiquer, affiche } = content.hors;
+
+    expect(screen.getByRole("heading", { level: 2, name: vulnerabilite.title })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: new RegExp(vulnerabilite.cta) })).toHaveAttribute(
+      "href",
+      "/vulnerabilite-rga"
+    );
+    for (const point of vulnerabilite.exemple.points) {
+      expect(screen.getByText(point.text)).toBeInTheDocument();
+    }
+    expect(screen.getAllByText("Point critique")).toHaveLength(2);
+
+    // Un seul message, sans onglet, tourné vers le test et non vers les aides.
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: content.commencer.copier })).toHaveLength(1);
+    expect(document.getElementById("message-vulnerabilite")).toHaveTextContent(affiche.url);
+    expect(screen.getByRole("heading", { level: 2, name: communiquer.title })).toBeInTheDocument();
+  });
+
+  it("retire d'une page hors expérimentation ce qui annonce une aide, et le catalogue d'outils", () => {
+    render(<PageKit territoire={BLOIS} etat="hors" />);
+
     expect(screen.queryByText(content.commencer.affiche.aide)).not.toBeInTheDocument();
-    expect(screen.getByText(new RegExp(sansInsecable(content.commencer.affiche.pied_hors)))).toBeInTheDocument();
+    expect(screen.getByText(content.hors.affiche.accroche)).toBeInTheDocument();
     expect(screen.getByText(sansInsecable(reponseAide("hors")))).toBeInTheDocument();
     expect(screen.queryByText(sansInsecable(reponseAide("pilote")))).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: content.outils.title })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: content.faq.tous_les_elements })).not.toBeInTheDocument();
+  });
+
+  it("ne renvoie nulle part au test de vulnérabilité tant qu'il n'est pas en ligne", () => {
+    isVulnerabiliteRgaActive.mockReturnValueOnce(false);
+    const { container } = render(<PageKit territoire={BLOIS} etat="hors" />);
+
+    expect(screen.getByRole("heading", { name: content.entete.alerte_hors.title })).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(content.entete.alerte_hors.informer))).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: content.hors.vulnerabilite.title })).not.toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/test de vulnérabilité|vulnerabilite-rga/);
+    expect(screen.getAllByRole("button", { name: /\?$/, hidden: true })).toHaveLength(content.faq.questions.length);
   });
 
   it("propose un message par canal, avec ses champs à compléter surlignés", () => {

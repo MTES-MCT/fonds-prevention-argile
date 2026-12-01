@@ -5,6 +5,12 @@ import Link from "next/link";
 import contenuAccueil from "@/app/(main)/kit-de-communication/content/content.json";
 import content from "@/app/(main)/kit-de-communication/territoire/content/content.json";
 
+import { CategorieBadge } from "@/features/vulnerabilite-rga/components/shared/CategorieBadge";
+import type { CategorieReponse } from "@/features/vulnerabilite-rga/domain/value-objects/grille-categorisation";
+import { isVulnerabiliteRgaActive } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-disponibilite";
+import { VULNERABILITE_RGA_URL } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-routes";
+import { getDepartementName } from "@/shared/constants/departements.constants";
+
 import { titreTerritoire, type EtatKit } from "../domain/etat-kit";
 import { KIT_ACCES_URL } from "../domain/kit-routes";
 import type { TerritoireKit } from "../domain/territoire";
@@ -18,11 +24,17 @@ interface PageKitProps {
   etat: EtatKit;
 }
 
+interface VarianteProps extends PageKitProps {
+  /** Le test de vulnérabilité n'est pas en production (ADR-0030) : sans lui, rien ne doit y renvoyer. */
+  testEnLigne: boolean;
+}
+
 interface BlocFaq {
   text?: string;
   liste?: string[];
   lien?: { label: string; href: string };
   pour?: string[];
+  test_vulnerabilite?: boolean;
 }
 
 const A_COMPLETER = "bg-(--background-contrast-warning) text-(--text-default-warning) px-0.5 rounded-sm";
@@ -45,7 +57,7 @@ function TexteACompleter({ texte }: { texte: string }) {
   );
 }
 
-function EnTete({ territoire, etat }: PageKitProps) {
+function EnTete({ territoire, etat, testEnLigne }: VarianteProps) {
   const { entete } = content;
 
   if (!territoire) {
@@ -65,6 +77,35 @@ function EnTete({ territoire, etat }: PageKitProps) {
     );
   }
 
+  const changer = <ChangerTerritoire textes={entete} selecteur={contenuAccueil.selecteur} />;
+
+  if (etat === "hors") {
+    const departements = territoire.codesDepartement.map(getDepartementName).join(", ");
+    return (
+      <div className="fr-pb-6w">
+        <p className="fr-h4 fr-mb-1w">{entete.title}</p>
+        <h1 className="fr-mb-1w text-(--text-title-blue-france)!">{titreTerritoire(territoire)}</h1>
+        <ul className="fr-badges-group fr-mb-1w">
+          <li>
+            <p className="fr-badge fr-badge--info">{entete.badge_hors}</p>
+          </li>
+        </ul>
+        {changer}
+        <div className="fr-grid-row fr-mt-2w">
+          <div className="fr-col-12 fr-col-lg-7">
+            <div className="fr-alert fr-alert--info">
+              <h2 className="fr-alert__title fr-h6">{entete.alerte_hors.title}</h2>
+              <p>
+                {entete.alerte_hors.avant_departement} ({departements}) {entete.alerte_hors.apres_departement}{" "}
+                {testEnLigne ? entete.alerte_hors.informer_et_orienter : entete.alerte_hors.informer}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="fr-pb-6w">
       <h1>{entete.title}</h1>
@@ -72,22 +113,22 @@ function EnTete({ territoire, etat }: PageKitProps) {
       <p className="fr-h1 fr-mb-1w text-(--text-title-blue-france)!">{titreTerritoire(territoire)}</p>
       <ul className="fr-badges-group fr-mb-1w">
         <li>
-          <p className={`fr-badge ${etat === "pilote" ? "fr-badge--success" : "fr-badge--info"}`}>
-            {etat === "pilote" ? entete.badge_pilote : entete.badge_hors}
-          </p>
+          <p className="fr-badge fr-badge--success">{entete.badge_pilote}</p>
         </li>
       </ul>
-      <ChangerTerritoire textes={entete} selecteur={contenuAccueil.selecteur} />
-      {etat === "hors" && (
-        <div className="fr-grid-row fr-mt-3w">
-          <div className="fr-col-12 fr-col-lg-8">
-            <div className="fr-alert fr-alert--info">
-              <h2 className="fr-alert__title fr-h6">{entete.alerte_hors.title}</h2>
-              <p>{entete.alerte_hors.text}</p>
-            </div>
-          </div>
-        </div>
-      )}
+      {changer}
+    </div>
+  );
+}
+
+function BoiteMessage({ id, paragraphes }: { id: string; paragraphes: string[] }) {
+  return (
+    <div id={id} className="fr-p-3w fr-mb-2w bg-(--background-contrast-grey)">
+      {paragraphes.map((paragraphe, rang) => (
+        <p key={rang} className={`whitespace-pre-line ${rang === paragraphes.length - 1 ? "fr-mb-0" : ""}`}>
+          <TexteACompleter texte={paragraphe} />
+        </p>
+      ))}
     </div>
   );
 }
@@ -122,13 +163,7 @@ function Messages() {
           aria-labelledby={`onglet-${canal.id}`}
           tabIndex={0}>
           <h4 className="fr-h5 fr-mb-2w">{canal.title}</h4>
-          <div id={`message-${canal.id}`} className="fr-p-3w fr-mb-2w bg-(--background-contrast-grey)">
-            {canal.paragraphes.map((paragraphe, rang) => (
-              <p key={rang} className={`whitespace-pre-line ${rang === canal.paragraphes.length - 1 ? "fr-mb-0" : ""}`}>
-                <TexteACompleter texte={paragraphe} />
-              </p>
-            ))}
-          </div>
+          <BoiteMessage id={`message-${canal.id}`} paragraphes={canal.paragraphes} />
           <BoutonCopier cibleId={`message-${canal.id}`} label={commencer.copier} labelCopie={commencer.copie} />
           <p className="fr-mt-4w fr-mb-0">
             <Link className={LIEN_FLECHE} href={KIT_ACCES_URL}>
@@ -143,10 +178,12 @@ function Messages() {
 
 function Affiche({ etat }: { etat: EtatKit }) {
   const { affiche } = content.commencer;
+  const hors = content.hors.affiche;
+  const titres = { pilote: affiche.title_personnalisee, generique: affiche.title_generique, hors: hors.title };
 
   return (
     <>
-      <h3 className="fr-h3">{etat === "pilote" ? affiche.title_personnalisee : affiche.title_generique}</h3>
+      <h3 className="fr-h3">{titres[etat]}</h3>
       <div
         role="img"
         aria-label={affiche.apercu_label}
@@ -178,13 +215,13 @@ function Affiche({ etat }: { etat: EtatKit }) {
           width={affiche.image.width}
         />
         <p className="fr-my-2w">{affiche.text}</p>
-        {etat !== "hors" && <p className="fr-text--lg font-bold fr-mb-2w">{affiche.aide}</p>}
+        <p className="fr-text--lg font-bold fr-mb-2w">{etat === "hors" ? hors.accroche : affiche.aide}</p>
         <div className="flex gap-4 items-center border-t border-(--border-default-grey) fr-pt-2w">
           <Image alt="" height={80} src={affiche.qr_code} width={80} />
           <p className="fr-text--xs fr-mb-0">
-            {etat === "hors" ? affiche.pied_hors : affiche.pied_eligible}
+            {etat === "hors" ? hors.pied : affiche.pied_eligible}
             <br />
-            <strong>{affiche.site}</strong>
+            <strong>{etat === "hors" ? hors.url : affiche.site}</strong>
           </p>
         </div>
       </div>
@@ -192,7 +229,7 @@ function Affiche({ etat }: { etat: EtatKit }) {
   );
 }
 
-function FaqHabitants({ etat }: { etat: EtatKit }) {
+function FaqHabitants({ etat, testEnLigne }: Omit<VarianteProps, "territoire">) {
   const { faq } = content;
 
   return (
@@ -201,11 +238,13 @@ function FaqHabitants({ etat }: { etat: EtatKit }) {
         <div className="fr-grid-row fr-grid-row--gutters">
           <div className="fr-col-12 fr-col-lg-4">
             <h2 className="fr-h3">{faq.title}</h2>
-            <p>
-              <Link className={LIEN_FLECHE} href={KIT_ACCES_URL}>
-                {faq.tous_les_elements}
-              </Link>
-            </p>
+            {etat !== "hors" && (
+              <p>
+                <Link className={LIEN_FLECHE} href={KIT_ACCES_URL}>
+                  {faq.tous_les_elements}
+                </Link>
+              </p>
+            )}
           </div>
           <div className="fr-col-12 fr-col-lg-8">
             <div className="fr-accordions-group">
@@ -223,6 +262,7 @@ function FaqHabitants({ etat }: { etat: EtatKit }) {
                   <div className="fr-collapse" id={`faq-habitants-${index}`}>
                     {(item.blocs as BlocFaq[])
                       .filter((bloc) => !bloc.pour || bloc.pour.includes(etat))
+                      .filter((bloc) => testEnLigne || !bloc.test_vulnerabilite)
                       .map((bloc, rang) =>
                         bloc.liste ? (
                           <ul key={rang}>
@@ -296,38 +336,140 @@ function Outils() {
   );
 }
 
+function TestVulnerabilite() {
+  const { vulnerabilite } = content.hors;
+
+  return (
+    <section className="fr-py-8w bg-(--background-alt-blue-france)">
+      <div className="fr-container">
+        <div className="fr-grid-row fr-grid-row--gutters">
+          <div className="fr-col-12 fr-col-lg-6">
+            <h2>{vulnerabilite.title}</h2>
+            <p>{vulnerabilite.text}</p>
+            <ol className="fr-raw-list fr-mb-3w">
+              {vulnerabilite.etapes.map((etape, index) => (
+                <li key={etape} className="flex gap-3 fr-mb-2w">
+                  <span
+                    className="shrink-0 flex items-center justify-center w-5 h-5 mt-0.5 rounded-full text-xs font-bold bg-(--background-action-high-blue-france) text-(--text-inverted-blue-france)"
+                    aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  {etape}
+                </li>
+              ))}
+            </ol>
+            <a
+              className="fr-btn fr-btn--secondary fr-icon-external-link-line fr-btn--icon-right"
+              href={VULNERABILITE_RGA_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={`${vulnerabilite.cta} – nouvelle fenêtre`}>
+              {vulnerabilite.cta}
+            </a>
+            <p className="fr-text--xs fr-mt-1w fr-mb-0 text-(--text-mention-grey)">{vulnerabilite.mention}</p>
+          </div>
+          <div className="fr-col-12 fr-col-lg-5 fr-col-offset-lg-1">
+            <div className="fr-p-3w bg-(--background-default-grey) border border-(--border-default-grey)">
+              <h3 className="fr-h6 fr-mb-2w">{vulnerabilite.exemple.title}</h3>
+              <p className="flex flex-wrap gap-2 fr-mb-2w">
+                {vulnerabilite.exemple.decompte.map((total) => (
+                  <CategorieBadge
+                    key={total.label}
+                    categorie={total.categorie as CategorieReponse}
+                    inline={false}
+                    libelle={total.label}
+                  />
+                ))}
+              </p>
+              <ul className="fr-raw-list">
+                {vulnerabilite.exemple.points.map((point) => (
+                  <li
+                    key={point.text}
+                    className="flex justify-between items-center gap-4 py-2 border-b border-(--border-default-grey) last:border-b-0">
+                    {point.text}
+                    <span className="shrink-0">
+                      <CategorieBadge categorie={point.categorie as CategorieReponse} inline={false} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Hors expérimentation : un seul message, tourné vers le test de vulnérabilité, et l'affiche qui va avec. */
+function CommuniquerHors() {
+  const { communiquer } = content.hors;
+  const { commencer } = content;
+
+  return (
+    <section className="fr-py-8w">
+      <div className="fr-container">
+        <h2 className="fr-mb-1w">{communiquer.title}</h2>
+        <p className="fr-mb-4w">{communiquer.text}</p>
+        <div className="fr-grid-row fr-grid-row--gutters">
+          <div className="fr-col-12 fr-col-lg-7">
+            <h3 className="fr-h3 fr-mb-1w">{communiquer.messages_title}</h3>
+            <p className="fr-text--sm">{communiquer.messages_text}</p>
+            <h4 className="fr-h5 fr-mb-2w">{communiquer.message.title}</h4>
+            <BoiteMessage id="message-vulnerabilite" paragraphes={communiquer.message.paragraphes} />
+            <BoutonCopier cibleId="message-vulnerabilite" label={commencer.copier} labelCopie={commencer.copie} />
+          </div>
+          <div className="fr-col-12 fr-col-lg-5">
+            <Affiche etat="hors" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function PageKit({ territoire, etat }: PageKitProps) {
   const { commencer, fil_ariane } = content;
+  const testEnLigne = isVulnerabiliteRgaActive();
 
   return (
     <>
       <div className="fr-container">
-        <FilArianeKit id="fil-ariane-kit-territoire" kit={fil_ariane.kit} page={fil_ariane.page} />
-        <EnTete territoire={territoire} etat={etat} />
+        <FilArianeKit id="fil-ariane-kit-territoire" kit={fil_ariane.kit} page={territoire?.nom ?? fil_ariane.page} />
+        <EnTete territoire={territoire} etat={etat} testEnLigne={testEnLigne} />
       </div>
 
-      <section className="fr-py-8w">
-        <div className="fr-container">
-          <h2 className="fr-mb-1w">{commencer.title}</h2>
-          <p>{commencer.text}</p>
-          <p className={`inline-flex gap-1 fr-text--xs fr-mb-4w px-2 py-0.5 rounded-sm ${A_COMPLETER}`}>
-            <span className="fr-icon-warning-fill fr-icon--sm" aria-hidden="true" />
-            {commencer.legende_a_completer}
-          </p>
-          <div className="fr-grid-row fr-grid-row--gutters">
-            <div className="fr-col-12 fr-col-lg-7">
-              <h3 className="fr-h3">{commencer.messages_title}</h3>
-              <Messages />
-            </div>
-            <div className="fr-col-12 fr-col-lg-5">
-              <Affiche etat={etat} />
+      {etat === "hors" ? (
+        testEnLigne && (
+          <>
+            <TestVulnerabilite />
+            <CommuniquerHors />
+          </>
+        )
+      ) : (
+        <section className="fr-py-8w">
+          <div className="fr-container">
+            <h2 className="fr-mb-1w">{commencer.title}</h2>
+            <p>{commencer.text}</p>
+            <p className={`inline-flex gap-1 fr-text--xs fr-mb-4w px-2 py-0.5 rounded-sm ${A_COMPLETER}`}>
+              <span className="fr-icon-warning-fill fr-icon--sm" aria-hidden="true" />
+              {commencer.legende_a_completer}
+            </p>
+            <div className="fr-grid-row fr-grid-row--gutters">
+              <div className="fr-col-12 fr-col-lg-7">
+                <h3 className="fr-h3">{commencer.messages_title}</h3>
+                <Messages />
+              </div>
+              <div className="fr-col-12 fr-col-lg-5">
+                <Affiche etat={etat} />
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <FaqHabitants etat={etat} />
-      <Outils />
+      <FaqHabitants etat={etat} testEnLigne={testEnLigne} />
+      {etat !== "hors" && <Outils />}
     </>
   );
 }
