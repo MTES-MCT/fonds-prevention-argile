@@ -141,6 +141,23 @@ describe("PageKit", () => {
     expect(screen.queryByText(content.commencer.legende_complete)).not.toBeInTheDocument();
   });
 
+  it("donne le lien de la page des habitants quand le site en publie une", () => {
+    const url = "https://exemple.test/rga/commune/chateauroux-36044";
+    const { rerender } = render(<PageKit territoire={CHATEAUROUX} etat="pilote" pageHabitants={url} />);
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "La page Châteauroux pour vos habitants existe déjà" })
+    ).toBeInTheDocument();
+    expect(document.getElementById("lien-page-habitants")).toHaveTextContent(url);
+    expect(screen.getByRole("button", { name: content.page_habitants.copier })).toBeInTheDocument();
+    const lien = screen.getByRole("link", { name: content.page_habitants.ouvrir });
+    expect(lien).toHaveAttribute("href", url);
+    expect(lien).toHaveAttribute("target", "_blank");
+
+    rerender(<PageKit territoire={CHATEAUROUX} etat="pilote" />);
+    expect(document.getElementById("lien-page-habitants")).not.toBeInTheDocument();
+  });
+
   it("n'affiche pas de bloc conseiller sans structure connue", () => {
     render(<PageKit territoire={CHATEAUROUX} etat="pilote" />);
 

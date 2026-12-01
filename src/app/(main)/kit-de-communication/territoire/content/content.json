@@ -418,5 +418,14 @@
   "conseiller": {
     "title_un": "Votre conseiller à contacter",
     "title_plusieurs": "Vos conseillers à contacter"
+  },
+  "page_habitants": {
+    "title_avant": "La page",
+    "title_apres": "pour vos habitants existe déjà",
+    "text": "Vous pouvez diffuser ce lien aux habitants concernés directement.",
+    "copier": "Copier le lien",
+    "copie": "Lien copié",
+    "ouvrir": "Ouvrir la page",
+    "nouvelle_fenetre": "nouvelle fenêtre"
   }
 }

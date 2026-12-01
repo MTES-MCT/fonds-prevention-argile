@@ -25,6 +25,8 @@ interface PageKitProps {
   etat: EtatKit;
   /** Structures qui répondent aux habitants du territoire ; une seule, et ses coordonnées complètent les messages. */
   structures?: StructureLocale[];
+  /** Adresse de la page d'information des habitants du territoire, quand le site en publie une. */
+  pageHabitants?: string | null;
 }
 
 interface VarianteProps extends PageKitProps {
@@ -95,7 +97,38 @@ function ConseillersAContacter({ structures }: { structures: StructureLocale[] }
   );
 }
 
-function EnTete({ territoire, etat, testEnLigne, structures = [] }: VarianteProps) {
+function PageHabitants({ nom, url }: { nom: string; url: string }) {
+  const { page_habitants } = content;
+
+  return (
+    <div className="fr-col-12 fr-col-md-6">
+      <div className="h-full fr-p-2w border border-(--border-default-grey) bg-(--background-default-grey)">
+        <h2 className="fr-text--lg fr-text--bold fr-mb-0">
+          {page_habitants.title_avant} {nom} {page_habitants.title_apres}
+        </h2>
+        <p className="fr-mb-1w">{page_habitants.text}</p>
+        <p
+          id="lien-page-habitants"
+          className="fr-p-2w fr-mb-1w font-mono [overflow-wrap:anywhere] bg-(--background-contrast-grey) text-(--text-mention-grey)">
+          {url}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <BoutonCopier cibleId="lien-page-habitants" label={page_habitants.copier} labelCopie={page_habitants.copie} />
+          <a
+            className="fr-btn fr-btn--tertiary"
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`${page_habitants.ouvrir} - ${page_habitants.nouvelle_fenetre}`}>
+            {page_habitants.ouvrir}
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EnTete({ territoire, etat, testEnLigne, structures = [], pageHabitants }: VarianteProps) {
   const { entete } = content;
 
   if (!territoire) {
@@ -143,9 +176,10 @@ function EnTete({ territoire, etat, testEnLigne, structures = [] }: VarianteProp
           </div>
         </div>
       )}
-      {!hors && structures.length > 0 && (
+      {!hors && (structures.length > 0 || pageHabitants) && (
         <div className="fr-grid-row fr-grid-row--gutters fr-mt-2w">
-          <ConseillersAContacter structures={structures} />
+          {structures.length > 0 && <ConseillersAContacter structures={structures} />}
+          {pageHabitants && <PageHabitants nom={territoire.nom} url={pageHabitants} />}
         </div>
       )}
     </div>
@@ -487,7 +521,7 @@ function CommuniquerHors() {
   );
 }
 
-export function PageKit({ territoire, etat, structures = [] }: PageKitProps) {
+export function PageKit({ territoire, etat, structures = [], pageHabitants }: PageKitProps) {
   const { commencer, fil_ariane } = content;
   const testEnLigne = isVulnerabiliteRgaActive();
   const valeurs = valeursDesChamps(structures);
@@ -498,7 +532,13 @@ export function PageKit({ territoire, etat, structures = [] }: PageKitProps) {
     <>
       <div className="fr-container">
         <FilArianeKit id="fil-ariane-kit-territoire" kit={fil_ariane.kit} page={territoire?.nom ?? fil_ariane.page} />
-        <EnTete territoire={territoire} etat={etat} testEnLigne={testEnLigne} structures={structures} />
+        <EnTete
+          territoire={territoire}
+          etat={etat}
+          testEnLigne={testEnLigne}
+          structures={structures}
+          pageHabitants={pageHabitants}
+        />
       </div>
 
       {etat === "hors" ? (

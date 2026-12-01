@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { PageKit } from "@/features/kit-communication/components/PageKit";
 import { titreTerritoire } from "@/features/kit-communication/domain/etat-kit";
 import { urlKitTerritoire } from "@/features/kit-communication/domain/kit-routes";
+import { trouverPageHabitants } from "@/features/kit-communication/services/page-habitants.service";
 import { trouverStructuresLocales } from "@/features/kit-communication/services/structures-locales.service";
 import { trouverKitTerritoire } from "@/features/kit-communication/services/territoire-kit.service";
 
@@ -41,7 +42,9 @@ export default async function KitTerritoirePage({ params }: KitTerritoirePagePro
   if (!kit) notFound();
   if (slug !== kit.slug) permanentRedirect(urlKitTerritoire(kit.territoire));
 
-  const structures = kit.etat === "pilote" ? await trouverStructuresLocales(kit.territoire) : [];
+  const pilote = kit.etat === "pilote";
+  const structures = pilote ? await trouverStructuresLocales(kit.territoire) : [];
+  const pageHabitants = pilote ? trouverPageHabitants(kit.territoire) : null;
 
-  return <PageKit territoire={kit.territoire} etat={kit.etat} structures={structures} />;
+  return <PageKit territoire={kit.territoire} etat={kit.etat} structures={structures} pageHabitants={pageHabitants} />;
 }
