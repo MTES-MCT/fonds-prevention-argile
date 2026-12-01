@@ -309,6 +309,21 @@ de dépôt avec la palette Tailwind (`border-blue-500`, `bg-blue-50`) au lieu de
 **Préalable** : un composant partagé, paramétré par le modèle, le texte, l'action et la case de purge,
 puis une recette des imports AMO et Aller-vers, déjà validés et donc à retester.
 
+## Kit de communication
+
+### Un composant réutilisable de choix d'un territoire, sur le modèle d'Aides-territoires
+
+Décidé le 1er décembre 2026 : le champ de territoire du kit (`SelecteurTerritoire`) garde pour l'instant
+ses titres de groupe, et un composant commun viendra le remplacer. Il doit reprendre à l'identique le
+champ « Territoire » de la page d'accueil d'[Aides-territoires](https://aides-territoires.beta.gouv.fr/) :
+une ligne par proposition, la nature du territoire et ses codes postaux entre parenthèses
+(« Nancy (Commune - 54000, 54100) », « Métropole du Grand Nancy (epci) »). Ni le DSFR ni l'application
+n'ont de liste de suggestions commune : `SelecteurTerritoire`, `SelectMultiple` (administration des
+structures) et `AddressAutocompleteInput` (création de dossier) ont chacun leur rendu.
+
+**Préalable** : décider si le composant remplace aussi les deux autres listes, et si les groupes
+« Départements » / « Communes et intercommunalités » survivent, le modèle n'en affichant pas.
+
 ## Sécurité et dépendances
 
 ### Migration Next 16, ESLint 10, `@vitejs/plugin-react` 6, remplacement de `@react-email/components`
