@@ -1,5 +1,6 @@
 import { DEPARTEMENTS, toOfficialCodeDepartement } from "@/shared/constants/departements.constants";
 
+import { classer, normaliser } from "./index-territoires";
 import type { TerritoireKit } from "./territoire";
 
 // Le référentiel partagé porte aussi « 20 » (Corse entière) et des collectivités qui ne sont pas des départements.
@@ -7,19 +8,14 @@ const HORS_DEPARTEMENTS = new Set(["20", "975", "977", "978", "986", "987", "988
 
 export const DEPARTEMENTS_KIT: TerritoireKit[] = Object.entries(DEPARTEMENTS)
   .filter(([code]) => !code.startsWith("0") && !HORS_DEPARTEMENTS.has(code))
-  .map(([code, nom]) => {
+  .map(([code, nom]): TerritoireKit => {
     const codeOfficiel = toOfficialCodeDepartement(code);
     return { type: "departement", nom, code: codeOfficiel, codesDepartement: [codeOfficiel] };
   });
 
-function normaliser(texte: string): string {
-  return texte
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
+const PAR_NOM = [...DEPARTEMENTS_KIT]
+  .sort((a, b) => a.nom.localeCompare(b.nom, "fr"))
+  .map((territoire) => ({ cle: normaliser(territoire.nom), territoire }));
 
 export function departementParCode(code: string): TerritoireKit | undefined {
   return DEPARTEMENTS_KIT.find((departement) => departement.code === code.toUpperCase());
@@ -27,18 +23,7 @@ export function departementParCode(code: string): TerritoireKit | undefined {
 
 /** Départements dont le nom, ou l'un de ses mots, commence par la saisie ; le début du nom d'abord. */
 export function chercherDepartements(saisie: string, maximum = 3): TerritoireKit[] {
-  const recherche = normaliser(saisie);
-  if (!recherche) return [];
-
-  return DEPARTEMENTS_KIT.map((departement) => {
-    const nom = normaliser(departement.nom);
-    const rang = nom.startsWith(recherche) ? 0 : ` ${nom}`.includes(` ${recherche}`) ? 1 : -1;
-    return { departement, rang };
-  })
-    .filter(({ rang }) => rang >= 0)
-    .sort((a, b) => a.rang - b.rang || a.departement.nom.localeCompare(b.departement.nom, "fr"))
-    .slice(0, maximum)
-    .map(({ departement }) => departement);
+  return classer(PAR_NOM, saisie, maximum).map(({ territoire }) => territoire);
 }
 
 /** Départements que désignent les premiers chiffres d'un code postal : trois chiffres outre-mer, deux Corses pour « 20 ». */

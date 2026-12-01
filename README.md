@@ -158,6 +158,10 @@ pnpm qa:cas-de-test --comptes
 | `pnpm clean`         | Nettoie le cache Next.js                            |
 | `pnpm fresh`         | Réinstallation complète des dépendances             |
 
+`pnpm kit:generate-territoires` régénère `public/data/kit-territoires.json`, le référentiel des communes et
+intercommunalités que la recherche du kit de communication charge dans le navigateur. À relancer quand le
+découpage change (communes nouvelles au 1er janvier), puis à committer.
+
 ## Tests
 
 ```bash

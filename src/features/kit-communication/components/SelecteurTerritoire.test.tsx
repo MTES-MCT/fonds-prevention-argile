@@ -8,7 +8,11 @@ const push = vi.hoisted(() => vi.fn());
 const rechercherTerritoires = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
-vi.mock("../adapters/recherche-territoires.adapter", () => ({ LONGUEUR_MIN_RECHERCHE: 2, rechercherTerritoires }));
+vi.mock("../services/recherche-territoires.service", () => ({
+  LONGUEUR_MIN_RECHERCHE: 2,
+  prechargerTerritoires: vi.fn(),
+  rechercherTerritoires,
+}));
 
 const TEXTES = {
   placeholder: "Ex : commune, intercommunalité, code postal…",
@@ -94,7 +98,7 @@ describe("SelecteurTerritoire", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("propose les départements sans attendre l'API Géo, en annonçant la suite", async () => {
+  it("propose les départements sans attendre le référentiel, en annonçant la suite", async () => {
     rechercherTerritoires.mockReturnValue({ departements: [MEURTHE_ET_MOSELLE], suite: new Promise(() => {}) });
     const user = userEvent.setup();
     const champ = afficher();
@@ -123,7 +127,7 @@ describe("SelecteurTerritoire", () => {
     // La promesse rejetée naît à l'appel : créée d'avance, Node la signalerait comme non traitée.
     rechercherTerritoires.mockReturnValueOnce(trouver([])).mockImplementationOnce(() => ({
       departements: [MEURTHE_ET_MOSELLE],
-      suite: Promise.reject(new Error("API Géo : 500")),
+      suite: Promise.reject(new Error("Référentiel des territoires : 500")),
     }));
     const user = userEvent.setup();
     const champ = afficher();

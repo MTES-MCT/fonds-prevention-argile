@@ -3,9 +3,13 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 
-import { LONGUEUR_MIN_RECHERCHE, rechercherTerritoires } from "../adapters/recherche-territoires.adapter";
 import { KIT_ACCES_URL } from "../domain/kit-routes";
 import { libelleChamp, precisionTerritoire, type TerritoireKit } from "../domain/territoire";
+import {
+  LONGUEUR_MIN_RECHERCHE,
+  prechargerTerritoires,
+  rechercherTerritoires,
+} from "../services/recherche-territoires.service";
 
 export interface TextesSelecteurTerritoire {
   placeholder: string;
@@ -30,8 +34,9 @@ interface Propositions {
   etat: "recherche" | "resultats" | "indisponible";
 }
 
-const DELAI_SAISIE_MS = 200;
+const DELAI_SAISIE_MS = 100;
 const DELAI_AFFICHAGE_PARTIEL_MS = 300;
+const DELAI_PRECHARGEMENT_MS = 1000;
 
 const ICONES = {
   fleche: "fr-icon-arrow-right-line fr-btn--icon-right",
@@ -64,6 +69,12 @@ export function SelecteurTerritoire({ id, label, textes, icone = "fleche" }: Sel
 
   useEffect(() => annulerRecherche, []);
 
+  // Le référentiel se charge peu après l'affichage : la première recherche n'a pas à l'attendre.
+  useEffect(() => {
+    const amorce = setTimeout(prechargerTerritoires, DELAI_PRECHARGEMENT_MS);
+    return () => clearTimeout(amorce);
+  }, []);
+
   const fermer = () => {
     annulerRecherche();
     setPropositions(null);
@@ -79,14 +90,14 @@ export function SelecteurTerritoire({ id, label, textes, icone = "fleche" }: Sel
     minuteur.current = setTimeout(async () => {
       const controle = new AbortController();
       requete.current = controle;
-      const { departements, suite } = rechercherTerritoires(valeur, controle.signal);
+      const { departements, suite } = rechercherTerritoires(valeur);
       setActif(-1);
       if (!suite) {
         setPropositions({ territoires: departements, etat: "resultats" });
         return;
       }
 
-      // Les départements s'affichent seuls dès que l'API Géo tarde ; une réponse rapide évite ce passage.
+      // Les départements s'affichent seuls tant que le référentiel se charge ; une fois chargé, ce passage est évité.
       const attente = setTimeout(
         () => setPropositions({ territoires: departements, etat: "recherche" }),
         DELAI_AFFICHAGE_PARTIEL_MS
@@ -162,6 +173,7 @@ export function SelecteurTerritoire({ id, label, textes, icone = "fleche" }: Sel
               setSaisie(event.target.value);
               rechercher(event.target.value, DELAI_SAISIE_MS);
             }}
+            onFocus={prechargerTerritoires}
             onKeyDown={naviguerAuClavier}
           />
           <button type="submit" className={`fr-btn ${ICONES[icone]} shrink-0 whitespace-nowrap`}>
