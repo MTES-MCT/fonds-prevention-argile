@@ -13,6 +13,7 @@ import { getDepartementName } from "@/shared/constants/departements.constants";
 
 import { titreTerritoire, type EtatKit } from "../domain/etat-kit";
 import { KIT_ACCES_URL } from "../domain/kit-routes";
+import { valeursDesChamps, type StructureLocale } from "../domain/structure-locale";
 import type { TerritoireKit } from "../domain/territoire";
 import { BoutonCopier } from "./BoutonCopier";
 import { ChangerTerritoire } from "./ChangerTerritoire";
@@ -22,6 +23,8 @@ import { SelecteurTerritoire } from "./SelecteurTerritoire";
 interface PageKitProps {
   territoire: TerritoireKit | null;
   etat: EtatKit;
+  /** Structures qui répondent aux habitants du territoire ; une seule, et ses coordonnées complètent les messages. */
+  structures?: StructureLocale[];
 }
 
 interface VarianteProps extends PageKitProps {
@@ -38,16 +41,19 @@ interface BlocFaq {
 }
 
 const A_COMPLETER = "bg-(--background-contrast-warning) text-(--text-default-warning) px-0.5 rounded-sm";
+const COMPLETE = "bg-(--background-contrast-info) px-0.5 rounded-sm";
+const LEGENDE = "inline-flex gap-1 fr-text--xs fr-mb-1w px-2 py-0.5 rounded-sm";
+const CHAMP = /(\[[^\]]+\])/;
 const LIEN_FLECHE = "fr-link fr-icon-arrow-right-line fr-link--icon-right";
 
-/** Surligne les champs entre crochets, que la collectivité doit compléter avant de publier. */
-function TexteACompleter({ texte }: { texte: string }) {
+/** Remplace les champs entre crochets par les valeurs du territoire, en bleu ; ceux qui restent à compléter, en orange. */
+function TexteACompleter({ texte, valeurs }: { texte: string; valeurs: Record<string, string> }) {
   return (
     <>
-      {texte.split(/(\[[^\]]+\])/).map((morceau, index) =>
+      {texte.split(CHAMP).map((morceau, index) =>
         morceau.startsWith("[") ? (
-          <span key={index} className={A_COMPLETER}>
-            {morceau}
+          <span key={index} className={valeurs[morceau] ? COMPLETE : A_COMPLETER}>
+            {valeurs[morceau] ?? morceau}
           </span>
         ) : (
           <Fragment key={index}>{morceau}</Fragment>
@@ -121,19 +127,27 @@ function EnTete({ territoire, etat, testEnLigne }: VarianteProps) {
   );
 }
 
-function BoiteMessage({ id, paragraphes }: { id: string; paragraphes: string[] }) {
+function BoiteMessage({
+  id,
+  paragraphes,
+  valeurs = {},
+}: {
+  id: string;
+  paragraphes: string[];
+  valeurs?: Record<string, string>;
+}) {
   return (
     <div id={id} className="fr-p-3w fr-mb-2w bg-(--background-contrast-grey)">
       {paragraphes.map((paragraphe, rang) => (
         <p key={rang} className={`whitespace-pre-line ${rang === paragraphes.length - 1 ? "fr-mb-0" : ""}`}>
-          <TexteACompleter texte={paragraphe} />
+          <TexteACompleter texte={paragraphe} valeurs={valeurs} />
         </p>
       ))}
     </div>
   );
 }
 
-function Messages() {
+function Messages({ valeurs }: { valeurs: Record<string, string> }) {
   const { commencer } = content;
 
   return (
@@ -163,7 +177,7 @@ function Messages() {
           aria-labelledby={`onglet-${canal.id}`}
           tabIndex={0}>
           <h4 className="fr-h5 fr-mb-2w">{canal.title}</h4>
-          <BoiteMessage id={`message-${canal.id}`} paragraphes={canal.paragraphes} />
+          <BoiteMessage id={`message-${canal.id}`} paragraphes={canal.paragraphes} valeurs={valeurs} />
           <BoutonCopier cibleId={`message-${canal.id}`} label={commencer.copier} labelCopie={commencer.copie} />
           <p className="fr-mt-4w fr-mb-0">
             <Link className={LIEN_FLECHE} href={KIT_ACCES_URL}>
@@ -229,7 +243,11 @@ function Affiche({ etat }: { etat: EtatKit }) {
   );
 }
 
-function FaqHabitants({ etat, testEnLigne }: Omit<VarianteProps, "territoire">) {
+function FaqHabitants({
+  etat,
+  testEnLigne,
+  structures,
+}: Omit<VarianteProps, "territoire" | "structures"> & { structures: StructureLocale[] }) {
   const { faq } = content;
 
   return (
@@ -260,7 +278,23 @@ function FaqHabitants({ etat, testEnLigne }: Omit<VarianteProps, "territoire">) 
                     </button>
                   </h3>
                   <div className="fr-collapse" id={`faq-habitants-${index}`}>
+                    {item.conseillers && structures.length > 0 && (
+                      <>
+                        <p>{faq.conseillers_intro}</p>
+                        <ul>
+                          {structures.map((structure) => (
+                            <li key={structure.nom + structure.zone}>
+                              <strong>{structure.nom}</strong>
+                              {structure.zone && structures.length > 1 ? ` (${structure.zone})` : ""}
+                              {[structure.telephone, structure.email].filter(Boolean).length > 0 &&
+                                ` : ${[structure.telephone, structure.email].filter(Boolean).join(" · ")}`}
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
                     {(item.blocs as BlocFaq[])
+                      .filter(() => !(item.conseillers && structures.length > 0))
                       .filter((bloc) => !bloc.pour || bloc.pour.includes(etat))
                       .filter((bloc) => testEnLigne || !bloc.test_vulnerabilite)
                       .map((bloc, rang) =>
@@ -331,6 +365,53 @@ function Outils() {
             </ul>
           </Fragment>
         ))}
+      </div>
+    </section>
+  );
+}
+
+function ConseillerLocal({ structures }: { structures: StructureLocale[] }) {
+  const { conseiller } = content;
+  const plusieurs = structures.length > 1;
+
+  return (
+    <section className="fr-py-6w bg-(--background-alt-blue-france)">
+      <div className="fr-container">
+        <div className="fr-grid-row">
+          <div className="fr-col-12 fr-col-lg-8">
+            <div className="fr-callout fr-icon-info-line fr-mb-0">
+              <h2 className="fr-callout__title fr-h5">
+                {plusieurs ? conseiller.title_plusieurs : conseiller.title_un}
+              </h2>
+              <p className="fr-callout__text fr-text--md">{conseiller.text}</p>
+              {plusieurs && <p className="fr-text--sm fr-mb-0">{conseiller.plusieurs}</p>}
+              <ul className="fr-grid-row fr-grid-row--gutters fr-raw-list fr-mt-1w">
+                {structures.map((structure) => (
+                  <li key={structure.nom + structure.zone} className="fr-col-12 fr-col-md-6">
+                    <div className="h-full fr-p-2w fr-text--sm bg-(--background-default-grey) border border-(--border-default-grey)">
+                      <p className="fr-text--md fr-mb-0 font-bold">{structure.nom}</p>
+                      {plusieurs && structure.zone && (
+                        <p className="fr-text--xs fr-mb-0 text-(--text-mention-grey)">{structure.zone}</p>
+                      )}
+                      {structure.email && (
+                        <p className="fr-text--sm fr-mb-0">
+                          <a href={`mailto:${structure.email}`}>{structure.email}</a>
+                        </p>
+                      )}
+                      {structure.telephone && <p className="fr-text--sm fr-mb-0">{structure.telephone}</p>}
+                      {structure.adresse && (
+                        <p className="fr-text--sm fr-mb-0 text-(--text-mention-grey)">{structure.adresse}</p>
+                      )}
+                      {structure.horaires && (
+                        <p className="fr-text--sm fr-mb-0 text-(--text-mention-grey)">{structure.horaires}</p>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -428,9 +509,12 @@ function CommuniquerHors() {
   );
 }
 
-export function PageKit({ territoire, etat }: PageKitProps) {
+export function PageKit({ territoire, etat, structures = [] }: PageKitProps) {
   const { commencer, fil_ariane } = content;
   const testEnLigne = isVulnerabiliteRgaActive();
+  const valeurs = valeursDesChamps(structures);
+  const champs = commencer.canaux.flatMap((canal) => canal.paragraphes.join(" ").match(new RegExp(CHAMP, "g")) ?? []);
+  const resteACompleter = champs.some((champ) => !valeurs[champ]);
 
   return (
     <>
@@ -438,6 +522,8 @@ export function PageKit({ territoire, etat }: PageKitProps) {
         <FilArianeKit id="fil-ariane-kit-territoire" kit={fil_ariane.kit} page={territoire?.nom ?? fil_ariane.page} />
         <EnTete territoire={territoire} etat={etat} testEnLigne={testEnLigne} />
       </div>
+
+      {etat === "pilote" && structures.length > 0 && <ConseillerLocal structures={structures} />}
 
       {etat === "hors" ? (
         testEnLigne && (
@@ -451,14 +537,24 @@ export function PageKit({ territoire, etat }: PageKitProps) {
           <div className="fr-container">
             <h2 className="fr-mb-1w">{commencer.title}</h2>
             <p>{commencer.text}</p>
-            <p className={`inline-flex gap-1 fr-text--xs fr-mb-4w px-2 py-0.5 rounded-sm ${A_COMPLETER}`}>
-              <span className="fr-icon-warning-fill fr-icon--sm" aria-hidden="true" />
-              {commencer.legende_a_completer}
-            </p>
+            <div className="flex flex-col items-start fr-mb-3w">
+              {Object.keys(valeurs).length > 0 && (
+                <p className={`${LEGENDE} bg-(--background-contrast-info) text-(--text-default-info)`}>
+                  <span className="fr-icon-info-fill fr-icon--sm" aria-hidden="true" />
+                  {commencer.legende_complete}
+                </p>
+              )}
+              {resteACompleter && (
+                <p className={`${LEGENDE} ${A_COMPLETER}`}>
+                  <span className="fr-icon-warning-fill fr-icon--sm" aria-hidden="true" />
+                  {commencer.legende_a_completer}
+                </p>
+              )}
+            </div>
             <div className="fr-grid-row fr-grid-row--gutters">
               <div className="fr-col-12 fr-col-lg-7">
                 <h3 className="fr-h3">{commencer.messages_title}</h3>
-                <Messages />
+                <Messages valeurs={valeurs} />
               </div>
               <div className="fr-col-12 fr-col-lg-5">
                 <Affiche etat={etat} />
@@ -468,7 +564,7 @@ export function PageKit({ territoire, etat }: PageKitProps) {
         </section>
       )}
 
-      <FaqHabitants etat={etat} testEnLigne={testEnLigne} />
+      <FaqHabitants etat={etat} testEnLigne={testEnLigne} structures={structures} />
       {etat !== "hors" && <Outils />}
     </>
   );

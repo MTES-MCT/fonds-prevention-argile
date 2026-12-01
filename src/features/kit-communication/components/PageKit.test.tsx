@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 
 import content from "@/app/(main)/kit-de-communication/territoire/content/content.json";
 
+import type { StructureLocale } from "../domain/structure-locale";
 import type { TerritoireKit } from "../domain/territoire";
 import { PageKit } from "./PageKit";
 
@@ -17,6 +18,16 @@ vi.mock("../services/recherche-territoires.service", () => ({
   prechargerTerritoires: vi.fn(),
   rechercherTerritoires: vi.fn(),
 }));
+
+const ADIL: StructureLocale = {
+  nom: "Adil 36",
+  email: "rga@adil36.example",
+  telephone: "02 00 00 00 00",
+  adresse: "1 place de la Mairie",
+  horaires: null,
+  zone: null,
+};
+const ALOHE: StructureLocale = { ...ADIL, nom: "Alohé", zone: "Pour la métropole de Nancy" };
 
 const CHATEAUROUX: TerritoireKit = { type: "commune", nom: "Châteauroux", code: "36044", codesDepartement: ["36"] };
 const BLOIS: TerritoireKit = { type: "commune", nom: "Blois", code: "41018", codesDepartement: ["41"] };
@@ -104,6 +115,38 @@ describe("PageKit", () => {
     expect(screen.queryByRole("heading", { name: content.hors.vulnerabilite.title })).not.toBeInTheDocument();
     expect(container.textContent).not.toMatch(/test de vulnérabilité|vulnerabilite-rga/);
     expect(screen.getAllByRole("button", { name: /\?$/, hidden: true })).toHaveLength(content.faq.questions.length);
+  });
+
+  it("complète les messages avec la structure locale quand elle est seule sur le territoire", () => {
+    render(<PageKit territoire={CHATEAUROUX} etat="pilote" structures={[ADIL]} />);
+
+    expect(screen.getByRole("heading", { level: 2, name: content.conseiller.title_un })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: ADIL.email as string })).toHaveAttribute("href", `mailto:${ADIL.email}`);
+
+    const message = document.getElementById("message-panneaupocket") as HTMLElement;
+    expect(message).toHaveTextContent("Et Adil 36 répond à toutes vos questions");
+    expect(message).toHaveTextContent("Adil 36 : 📞 02 00 00 00 00 ✉️ rga@adil36.example");
+    expect(within(message).getAllByText("Adil 36")[0].className).toContain("--background-contrast-info");
+    expect(screen.getByText(content.commencer.legende_complete)).toBeInTheDocument();
+    expect(screen.queryByText(content.commencer.legende_a_completer)).not.toBeInTheDocument();
+  });
+
+  it("présente les structures d'un territoire qui en a plusieurs, sans en choisir une pour les messages", () => {
+    render(<PageKit territoire={CHATEAUROUX} etat="pilote" structures={[ADIL, ALOHE]} />);
+
+    expect(screen.getByRole("heading", { level: 2, name: content.conseiller.title_plusieurs })).toBeInTheDocument();
+    expect(screen.getByText(sansInsecable(content.conseiller.plusieurs))).toBeInTheDocument();
+    expect(screen.getByText("Pour la métropole de Nancy")).toBeInTheDocument();
+    expect(document.getElementById("message-panneaupocket")).toHaveTextContent("[nom de la structure locale]");
+    expect(screen.getByText(content.commencer.legende_a_completer)).toBeInTheDocument();
+    expect(screen.queryByText(content.commencer.legende_complete)).not.toBeInTheDocument();
+  });
+
+  it("n'affiche pas de bloc conseiller sans structure connue", () => {
+    render(<PageKit territoire={CHATEAUROUX} etat="pilote" />);
+
+    expect(screen.queryByRole("heading", { name: content.conseiller.title_un })).not.toBeInTheDocument();
+    expect(screen.getByText(content.commencer.legende_a_completer)).toBeInTheDocument();
   });
 
   it("propose un message par canal, avec ses champs à compléter surlignés", () => {

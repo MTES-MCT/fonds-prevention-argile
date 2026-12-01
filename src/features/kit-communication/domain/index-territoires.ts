@@ -10,6 +10,9 @@ export interface IndexTerritoiresBrut {
 
 export const INDEX_TERRITOIRES_URL = "/data/kit-territoires.json";
 
+/** Intercommunalité de chaque commune (code INSEE → code SIREN) : lu par le serveur seulement, jamais par la recherche. */
+export const COMMUNES_EPCI_URL = "/data/kit-communes-epci.json";
+
 interface EntreeCommune {
   cle: string;
   nom: string;

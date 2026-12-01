@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  COMMUNES_EPCI_URL,
   INDEX_TERRITOIRES_URL,
   chercherCommunes,
   chercherEpcis,
@@ -97,5 +98,15 @@ describe("référentiel généré des territoires", () => {
     expect(communesDuCodePostal(complet, "54710").map(({ code }) => code)).toContain("54328");
     expect(chercherCommunes(complet, "Domérat")[0]).toMatchObject({ code: "03101", codesDepartement: ["03"] });
     expect(chercherCommunes(complet, "Neuves-Maisons")[0]).toMatchObject({ code: "54397" });
+  });
+
+  it("rattache chaque commune d'exemple à son intercommunalité", () => {
+    const communesEpci: Record<string, string> = JSON.parse(
+      readFileSync(resolve(process.cwd(), "public", COMMUNES_EPCI_URL.slice(1)), "utf8")
+    );
+
+    expect(Object.keys(communesEpci).length).toBeGreaterThan(30_000);
+    expect(communesEpci["54328"]).toBe("245400676");
+    expect(communesEpci["36044"]).toBe("243600327");
   });
 });

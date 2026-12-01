@@ -81,7 +81,8 @@
       "qr_code": "/images/kit-de-communication/qr-code-site.png",
       "pied_eligible": "Testez votre éligibilité et contactez votre conseiller local sur :",
       "site": "https://fonds-prevention-argile.beta.gouv.fr"
-    }
+    },
+    "legende_complete": "Les champs surlignés en bleu sont complétés selon votre territoire (le surlignage n'apparaîtra pas sur les documents téléchargés)"
   },
   "faq": {
     "title": "Réponses simples aux questions fréquentes des habitants",
@@ -93,7 +94,8 @@
           {
             "text": "Certains sols contiennent de l'argile. Quand il fait sec, ils se rétractent ; quand il pleut, ils gonflent. Ces mouvements répétés sous les fondations peuvent provoquer des fissures, des portes ou fenêtres qui coincent, des cloisons qui se décollent ou des canalisations enterrées qui cassent. Les fuites d'eau, un mauvais drainage ou des arbres trop proches aggravent le phénomène."
           }
-        ]
+        ],
+        "conseillers": false
       },
       {
         "question": "Ma maison est-elle concernée ?",
@@ -109,7 +111,8 @@
             "text": "Pour savoir ce qui fragilise sa maison et les gestes simples pour la protéger, l'habitant peut faire le test de vulnérabilité : 10 étapes, environ 5 minutes, sans inscription, sur fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga.",
             "test_vulnerabilite": true
           }
-        ]
+        ],
+        "conseillers": false
       },
       {
         "question": "J'ai des fissures, que dois-je faire ?",
@@ -127,7 +130,8 @@
           {
             "text": "Sources : service-public.gouv.fr (fiche F3078), code des assurances art. L125-1."
           }
-        ]
+        ],
+        "conseillers": false
       },
       {
         "question": "Comment protéger ma maison ?",
@@ -142,7 +146,8 @@
           {
             "text": "Un diagnostic par un professionnel permet de savoir quels travaux sont utiles pour sa maison."
           }
-        ]
+        ],
+        "conseillers": false
       },
       {
         "question": "Existe-t-il une aide ?",
@@ -171,7 +176,8 @@
             "test_vulnerabilite": true,
             "text": "Le test de vulnérabilité en ligne reste utile pour connaître les points faibles de sa maison."
           }
-        ]
+        ],
+        "conseillers": false
       },
       {
         "question": "Qui peut répondre à mes questions ?",
@@ -188,7 +194,8 @@
             "pour": ["hors"],
             "text": "Pour une question d'assurance, son assureur. Pour la carte des risques, Géorisques. Pour un signalement de dégâts, l'accueil de la mairie."
           }
-        ]
+        ],
+        "conseillers": true
       },
       {
         "question": "Comment savoir si je suis éligible au Fonds Prévention Argile ?",
@@ -205,9 +212,11 @@
             "pour": ["hors"],
             "text": "Le fonds n'est ouvert que dans les 11 départements de l'expérimentation, dont votre département ne fait pas partie pour le moment."
           }
-        ]
+        ],
+        "conseillers": false
       }
-    ]
+    ],
+    "conseillers_intro": "Un conseiller local, missionné par l'État dans le département, répond gratuitement :"
   },
   "outils": {
     "title": "Tous les outils du kit",
@@ -405,5 +414,11 @@
       "pied": "Testez votre vulnérabilité sur",
       "url": "https://fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga"
     }
+  },
+  "conseiller": {
+    "title_un": "Votre conseiller local",
+    "title_plusieurs": "Vos conseillers locaux",
+    "text": "Un conseiller mandaté par l'État vous informe et répond à vos questions gratuitement dans le cadre du Fonds de prévention argile.",
+    "plusieurs": "Plusieurs structures selon votre secteur :"
   }
 }

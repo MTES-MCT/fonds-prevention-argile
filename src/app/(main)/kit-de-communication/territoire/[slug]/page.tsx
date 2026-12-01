@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { PageKit } from "@/features/kit-communication/components/PageKit";
 import { titreTerritoire } from "@/features/kit-communication/domain/etat-kit";
 import { urlKitTerritoire } from "@/features/kit-communication/domain/kit-routes";
+import { trouverStructuresLocales } from "@/features/kit-communication/services/structures-locales.service";
 import { trouverKitTerritoire } from "@/features/kit-communication/services/territoire-kit.service";
 
 import content from "../content/content.json";
@@ -40,5 +41,7 @@ export default async function KitTerritoirePage({ params }: KitTerritoirePagePro
   if (!kit) notFound();
   if (slug !== kit.slug) permanentRedirect(urlKitTerritoire(kit.territoire));
 
-  return <PageKit territoire={kit.territoire} etat={kit.etat} />;
+  const structures = kit.etat === "pilote" ? await trouverStructuresLocales(kit.territoire) : [];
+
+  return <PageKit territoire={kit.territoire} etat={kit.etat} structures={structures} />;
 }

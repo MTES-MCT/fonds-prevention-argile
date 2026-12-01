@@ -5,7 +5,7 @@
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { INDEX_TERRITOIRES_URL, type IndexTerritoiresBrut } from "../domain/index-territoires";
+import { COMMUNES_EPCI_URL, INDEX_TERRITOIRES_URL, type IndexTerritoiresBrut } from "../domain/index-territoires";
 
 const GEO_API_URL = "https://geo.api.gouv.fr";
 const NOMBRE_MIN_COMMUNES = 30_000;
@@ -15,6 +15,7 @@ interface CommuneGeo {
   nom: string;
   code: string;
   codesPostaux?: string[];
+  codeEpci?: string;
   population?: number;
 }
 
@@ -36,7 +37,7 @@ const parPopulation = (a: { population?: number }, b: { population?: number }) =
 
 async function main() {
   const [communes, epcis] = await Promise.all([
-    lire<CommuneGeo>("/communes?fields=nom,code,codesPostaux,population&type=commune-actuelle"),
+    lire<CommuneGeo>("/communes?fields=nom,code,codesPostaux,codeEpci,population&type=commune-actuelle"),
     lire<EpciGeo>("/epcis?fields=nom,code,codesDepartements,population"),
   ]);
 
@@ -52,9 +53,22 @@ async function main() {
     epcis: epcis.sort(parPopulation).map((epci) => [epci.nom, epci.code, (epci.codesDepartements ?? []).join(" ")]),
   };
 
-  const fichier = resolve(process.cwd(), "public", INDEX_TERRITOIRES_URL.slice(1));
-  writeFileSync(fichier, JSON.stringify(index));
-  console.log(`${index.communes.length} communes et ${index.epcis.length} intercommunalités écrites dans ${fichier}`);
+  const ecrire = (url: string, contenu: unknown) => {
+    const fichier = resolve(process.cwd(), "public", url.slice(1));
+    writeFileSync(fichier, JSON.stringify(contenu));
+    return fichier;
+  };
+
+  const communesEpci = Object.fromEntries(
+    communes.flatMap((commune) => (commune.codeEpci ? [[commune.code, commune.codeEpci]] : []))
+  );
+
+  console.log(
+    `${index.communes.length} communes et ${index.epcis.length} intercommunalités écrites dans ${ecrire(INDEX_TERRITOIRES_URL, index)}`
+  );
+  console.log(
+    `${Object.keys(communesEpci).length} rattachements écrits dans ${ecrire(COMMUNES_EPCI_URL, communesEpci)}`
+  );
 }
 
 main().catch((erreur: unknown) => {
