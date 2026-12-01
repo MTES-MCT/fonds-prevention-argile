@@ -28,7 +28,7 @@ export default function ComprendreLeRgaPage() {
   // Toute la page mène au simulateur de vulnérabilité, hors production (ADR-0030).
   if (!isVulnerabiliteRgaActive()) notFound();
 
-  const { hero, cta, sol, maison, environnement, agir, en_savoir_plus } = content;
+  const { hero, cta, sol, maison, environnement, agir, en_savoir_plus, credits } = content;
 
   return (
     <>
@@ -119,6 +119,15 @@ export default function ComprendreLeRgaPage() {
                 </a>
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="fr-container fr-py-4w">
+        <div className="fr-grid-row">
+          <div className={COLONNE_TEXTE}>
+            <p className="fr-text--xs fr-mb-1w text-(--text-mention-grey)">{credits.avertissement}</p>
+            <p className="fr-text--xs fr-mb-0 text-(--text-mention-grey)">{credits.mention}</p>
           </div>
         </div>
       </section>
