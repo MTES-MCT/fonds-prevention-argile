@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { BACKOFFICE_PREFIXES } from "@/shared/components/BackofficeNavigation";
+import { estCheminBackoffice } from "@/shared/components/BackofficeNavigation/backoffice-prefixes";
 
 import { NAVIGATION_PUBLIQUE } from "./navigation-publique.config";
 
@@ -11,7 +11,7 @@ import { NAVIGATION_PUBLIQUE } from "./navigation-publique.config";
 export function NavigationPublique() {
   const pathname = usePathname();
 
-  if (BACKOFFICE_PREFIXES.some((prefixe) => pathname.startsWith(prefixe))) {
+  if (estCheminBackoffice(pathname)) {
     return null;
   }
 

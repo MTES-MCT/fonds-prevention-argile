@@ -7,7 +7,7 @@ interface TunnelLayoutProps {
   children: ReactNode;
 }
 
-/** Parcours sans sortie : le header ne propose rien d'autre que l'aide. */
+/** Parcours sans connexion ni compte : le header ne propose que l'aide et le menu principal. */
 export default function TunnelLayout({ children }: TunnelLayoutProps) {
   return (
     <>

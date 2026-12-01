@@ -12,9 +12,6 @@ vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
 vi.mock("@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-disponibilite", () => ({
   isVulnerabiliteRgaActive: vi.fn(),
 }));
-// Le module de la navigation backoffice, importé pour ses préfixes, charge des server actions.
-vi.mock("@/features/backoffice/espace-agent/dossiers/actions", () => ({ getNombreDossiersAction: vi.fn() }));
-vi.mock("@/features/auth/hooks", () => ({}));
 
 function afficher(chemin: string, vulnerabiliteActive = true) {
   vi.mocked(usePathname).mockReturnValue(chemin);

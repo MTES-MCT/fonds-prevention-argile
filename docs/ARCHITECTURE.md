@@ -69,7 +69,7 @@ Sous-modules notables :
 | Groupe                  | Rôle                                                                                                                                                                                                                                                                                                                                                   |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `(main)`                | Site public + parcours demandeur (accueil, parcours, mon-compte et ses données de simulation, pages légales, statistiques publiques `/stats` — [ADR-0035](adr/0035-page-statistiques-publiques.md), avis de satisfaction `/avis`, infographie de sensibilisation `/comprendre-le-rga`, kit de communication des collectivités `/kit-de-communication`) |
-| `(tunnel)`              | Simulateurs d'éligibilité (`/simulateur`) et de vulnérabilité (`/vulnerabilite-rga`) : header réduit à l'aide, sans navigation — [ADR-0040](adr/0040-tunnel-simulateur-adresse-en-deux-ecrans.md)                                                                                                                                                      |
+| `(tunnel)`              | Simulateurs d'éligibilité (`/simulateur`) et de vulnérabilité (`/vulnerabilite-rga`) : header réduit à l'aide et au menu principal — [ADR-0040](adr/0040-tunnel-simulateur-adresse-en-deux-ecrans.md)                                                                                                                                                  |
 | `(backoffice)`          | Espaces agents privés ProConnect (`espace-agent`, `administration`)                                                                                                                                                                                                                                                                                    |
 | `(embed)`               | Pages embarquées pour partenaires (iframes) — voir `docs/partners/`                                                                                                                                                                                                                                                                                    |
 | `api/auth`              | Callbacks et logout FranceConnect / ProConnect                                                                                                                                                                                                                                                                                                         |
@@ -79,7 +79,7 @@ Sous-modules notables :
 
 Le site public porte un menu principal (`shared/components/NavigationPublique`) : prestations éligibles,
 simulateur de vulnérabilité là où il est en ligne, conseiller local, collectivités. Le backoffice garde ses
-deux rangées (ADR-0015), le tunnel n'a pas de menu.
+deux rangées (ADR-0015). Le tunnel porte le même menu, sans les boutons de connexion (ADR-0040 amendé).
 
 Le contrôle d'accès aux routes est détaillé dans
 [docs/security/RBAC-ROLES.md](security/RBAC-ROLES.md).
