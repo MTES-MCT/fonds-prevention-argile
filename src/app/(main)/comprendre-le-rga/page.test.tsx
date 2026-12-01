@@ -65,6 +65,19 @@ describe("page « Ma maison est-elle vulnérable au RGA ? »", () => {
     expect(reperes.at(-1)).toMatch(/^5Empêcher les racines/);
   });
 
+  it("crédite l'illustratrice et rappelle que l'infographie ne remplace pas un diagnostic", () => {
+    render(<ComprendreLeRgaPage />);
+
+    expect(
+      screen.getByText(/ne remplacent pas un diagnostic de vulnérabilité réalisé par un professionnel/)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Fonds de prévention argile, un dispositif expérimental de l'État / Illustrations et graphisme : Oriane Lesaffre / Janvier 2027."
+      )
+    ).toBeInTheDocument();
+  });
+
   it("répond 404 quand le simulateur de vulnérabilité est désactivé, comme en production", () => {
     active.mockReturnValue(false);
 

@@ -182,5 +182,9 @@
     "text": "Pour aller plus loin :",
     "label": "le dossier « Retrait-gonflement des argiles » de Géorisques",
     "url": "https://www.georisques.gouv.fr/consulter-les-dossiers-thematiques/retrait-gonflement-des-argiles?utm_source=fonds-prevention-argile"
+  },
+  "credits": {
+    "avertissement": "Ces informations sont générales et indicatives. Elles ne remplacent pas un diagnostic de vulnérabilité réalisé par un professionnel.",
+    "mention": "Fonds de prévention argile, un dispositif expérimental de l'État / Illustrations et graphisme : Oriane Lesaffre / Janvier 2027."
   }
 }
