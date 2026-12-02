@@ -29,8 +29,8 @@ interface SelecteurTerritoireProps {
   id: string;
   label: string;
   textes: TextesSelecteurTerritoire;
-  /** Liste rendue dans le flux plutôt qu'en surimpression : une modale rognerait ce qui dépasse. */
-  listeEnLigne?: boolean;
+  /** Présentation de la modale : libellé courant, ni loupe ni exemples, liste rendue dans le flux pour ne pas être rognée. */
+  compact?: boolean;
   onChoisi?: () => void;
 }
 
@@ -51,7 +51,7 @@ const MESSAGES = {
 
 const cleTerritoire = ({ type, code }: TerritoireKit) => `${type}-${code}`;
 
-export function SelecteurTerritoire({ id, label, textes, listeEnLigne = false, onChoisi }: SelecteurTerritoireProps) {
+export function SelecteurTerritoire({ id, label, textes, compact = false, onChoisi }: SelecteurTerritoireProps) {
   const router = useRouter();
   const [saisie, setSaisie] = useState("");
   const [propositions, setPropositions] = useState<Propositions | null>(null);
@@ -140,9 +140,13 @@ export function SelecteurTerritoire({ id, label, textes, listeEnLigne = false, o
       : undefined;
 
   return (
-    <form className="fr-mt-4w max-w-[37rem]" role="search" autoComplete="off" onSubmit={valider}>
-      <label className="fr-label fr-mb-2w" htmlFor={id}>
-        <span className="fr-h5 fr-mb-0 block">{label}</span>
+    <form
+      className={`max-w-[37rem] ${compact ? "fr-mt-3w" : "fr-mt-4w"}`}
+      role="search"
+      autoComplete="off"
+      onSubmit={valider}>
+      <label className={`fr-label ${compact ? "fr-mb-1w" : "fr-mb-2w"}`} htmlFor={id}>
+        {compact ? label : <span className="fr-h5 fr-mb-0 block">{label}</span>}
       </label>
       <ChampSuggestions
         id={id}
@@ -156,7 +160,8 @@ export function SelecteurTerritoire({ id, label, textes, listeEnLigne = false, o
         ouverte={propositions !== null}
         libelleListe={textes.propositions_label}
         message={message}
-        listeEnLigne={listeEnLigne}
+        listeEnLigne={compact}
+        loupe={!compact}
         action={
           <button
             type="submit"
@@ -175,27 +180,29 @@ export function SelecteurTerritoire({ id, label, textes, listeEnLigne = false, o
         onFermeture={fermer}
         onFocus={prechargerTerritoires}
       />
-      <p className="fr-text--sm fr-mt-1w fr-mb-0 text-(--text-mention-grey)">
-        {textes.exemples_label}{" "}
-        {textes.exemples.map((exemple, index) => (
-          <Fragment key={exemple.code}>
-            {index > 0 && ", "}
-            <button
-              type="button"
-              className="fr-link fr-link--sm"
-              onClick={() =>
-                choisir({
-                  type: "commune",
-                  nom: exemple.nom,
-                  code: exemple.code,
-                  codesDepartement: [exemple.code.slice(0, 2)],
-                })
-              }>
-              {exemple.nom}
-            </button>
-          </Fragment>
-        ))}
-      </p>
+      {!compact && (
+        <p className="fr-text--sm fr-mt-1w fr-mb-0 text-(--text-mention-grey)">
+          {textes.exemples_label}{" "}
+          {textes.exemples.map((exemple, index) => (
+            <Fragment key={exemple.code}>
+              {index > 0 && ", "}
+              <button
+                type="button"
+                className="fr-link fr-link--sm"
+                onClick={() =>
+                  choisir({
+                    type: "commune",
+                    nom: exemple.nom,
+                    code: exemple.code,
+                    codesDepartement: [exemple.code.slice(0, 2)],
+                  })
+                }>
+                {exemple.nom}
+              </button>
+            </Fragment>
+          ))}
+        </p>
+      )}
     </form>
   );
 }

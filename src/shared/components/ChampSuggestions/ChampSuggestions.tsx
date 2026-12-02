@@ -22,6 +22,8 @@ interface ChampSuggestionsProps {
   action?: ReactNode;
   /** Liste rendue dans le flux plutôt qu'en surimpression : une modale rognerait ce qui dépasse. */
   listeEnLigne?: boolean;
+  /** Loupe dans le champ ; à retirer quand le bouton accolé suffit à dire ce que fait le champ. */
+  loupe?: boolean;
   onSaisie: (valeur: string) => void;
   onChoix: (cle: string) => void;
   onFermeture: () => void;
@@ -48,6 +50,7 @@ export function ChampSuggestions({
   name,
   action,
   listeEnLigne = false,
+  loupe = true,
   onSaisie,
   onChoix,
   onFermeture,
@@ -90,7 +93,7 @@ export function ChampSuggestions({
         if (!event.currentTarget.contains(event.relatedTarget)) onFermeture();
       }}>
       <div className={action ? "fr-input-wrap fr-input-wrap--addon" : undefined}>
-        <div className="fr-input-wrap fr-icon-search-line grow">
+        <div className={`fr-input-wrap grow ${loupe ? "fr-icon-search-line" : ""}`}>
           <input
             className={`fr-input ${action ? CHAMP_ACCOLE : ""}`}
             type="text"

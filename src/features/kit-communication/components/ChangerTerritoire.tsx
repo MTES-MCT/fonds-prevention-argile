@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { SelecteurTerritoire, type TextesSelecteurTerritoire } from "./SelecteurTerritoire";
 
 interface ChangerTerritoireProps {
-  textes: { changer: string; modale_text: string; modale_label: string; fermer: string };
+  textes: { changer: string; modale_text: string; modale_label: string; modale_placeholder: string; fermer: string };
   selecteur: TextesSelecteurTerritoire;
 }
 
@@ -51,8 +51,8 @@ export function ChangerTerritoire({ textes, selecteur }: ChangerTerritoireProps)
                   <SelecteurTerritoire
                     id="territoire-modale"
                     label={textes.modale_label}
-                    textes={selecteur}
-                    listeEnLigne
+                    textes={{ ...selecteur, placeholder: textes.modale_placeholder }}
+                    compact
                     onChoisi={fermer}
                   />
                 </div>
