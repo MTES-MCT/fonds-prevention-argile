@@ -31,6 +31,8 @@ interface SelecteurTerritoireProps {
   textes: TextesSelecteurTerritoire;
   /** Présentation de la modale : libellé courant, ni loupe ni exemples, liste rendue dans le flux pour ne pas être rognée. */
   compact?: boolean;
+  /** Loupe dans le champ ; par défaut, absente de la présentation compacte seulement. */
+  loupe?: boolean;
   onChoisi?: () => void;
 }
 
@@ -51,7 +53,14 @@ const MESSAGES = {
 
 const cleTerritoire = ({ type, code }: TerritoireKit) => `${type}-${code}`;
 
-export function SelecteurTerritoire({ id, label, textes, compact = false, onChoisi }: SelecteurTerritoireProps) {
+export function SelecteurTerritoire({
+  id,
+  label,
+  textes,
+  compact = false,
+  loupe = !compact,
+  onChoisi,
+}: SelecteurTerritoireProps) {
   const router = useRouter();
   const [saisie, setSaisie] = useState("");
   const [propositions, setPropositions] = useState<Propositions | null>(null);
@@ -161,7 +170,7 @@ export function SelecteurTerritoire({ id, label, textes, compact = false, onChoi
         libelleListe={textes.propositions_label}
         message={message}
         listeEnLigne={compact}
-        loupe={!compact}
+        loupe={loupe}
         action={
           <button
             type="submit"

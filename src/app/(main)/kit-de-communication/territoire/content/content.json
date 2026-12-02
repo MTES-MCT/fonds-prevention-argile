@@ -15,7 +15,7 @@
     "changer": "Changer de territoire",
     "modale_text": "Tous les éléments du kit de communication seront mis à jour pour le nouveau territoire.",
     "modale_label": "Nom ou code postal",
-    "modale_placeholder": "Ex : Commune, EPCI, CP…",
+    "territoire_placeholder": "Ex : Commune, EPCI, CP…",
     "fermer": "Annuler",
     "alerte_hors": {
       "title": "Votre territoire n'est pas dans l'expérimentation",

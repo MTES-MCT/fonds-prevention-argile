@@ -149,7 +149,8 @@ function EnTete({ territoire, etat, testEnLigne, structures = [], pageHabitants 
             <SelecteurTerritoire
               id="territoire-kit"
               label={entete.territoire_label}
-              textes={contenuAccueil.selecteur}
+              textes={{ ...contenuAccueil.selecteur, placeholder: entete.territoire_placeholder }}
+              loupe={false}
             />
           </div>
         </div>

@@ -44,7 +44,9 @@ describe("PageKit", () => {
     render(<PageKit territoire={null} etat="generique" />);
 
     expect(screen.getByRole("heading", { level: 1, name: content.entete.title })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: content.entete.territoire_label })).toBeInTheDocument();
+    const champ = screen.getByRole("combobox", { name: content.entete.territoire_label });
+    expect(champ).toHaveAttribute("placeholder", content.entete.territoire_placeholder);
+    expect(champ.parentElement).not.toHaveClass("fr-icon-search-line");
     expect(screen.queryByText(content.entete.badge_pilote)).not.toBeInTheDocument();
     expect(screen.queryByText(content.entete.badge_hors)).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: content.commencer.affiche.title_generique })).toBeInTheDocument();

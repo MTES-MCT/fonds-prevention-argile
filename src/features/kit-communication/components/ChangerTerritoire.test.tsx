@@ -26,7 +26,7 @@ describe("ChangerTerritoire", () => {
     expect(within(modale).getByText(entete.modale_text)).toBeInTheDocument();
 
     const champ = within(modale).getByRole("combobox", { name: entete.modale_label, hidden: true });
-    expect(champ).toHaveAttribute("placeholder", entete.modale_placeholder);
+    expect(champ).toHaveAttribute("placeholder", entete.territoire_placeholder);
     expect(champ.parentElement).not.toHaveClass("fr-icon-search-line");
     expect(
       within(modale).queryByText(contenuAccueil.selecteur.exemples_label, { exact: false })
