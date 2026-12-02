@@ -79,6 +79,33 @@ describe("PageOutil", () => {
     );
   });
 
+  it("renvoie depuis le bulletin vers les outils qui le complètent", () => {
+    render(<PageOutil outil="bulletin" contenu={CONTENUS_OUTILS.bulletin} territoire={CHATEAUROUX} etat="pilote" />);
+
+    expect(screen.getByRole("heading", { level: 2, name: "Pour aller plus loin" })).toBeInTheDocument();
+    // Ces deux outils ne sont pas encore livrés : leurs liens, du menu comme du texte, mènent au kit Notion.
+    const renvois = screen.getByRole("heading", { name: "Pour aller plus loin" }).nextElementSibling as HTMLElement;
+    expect(within(renvois).getByRole("link", { name: "QR code" })).toHaveAttribute("href", "/kit");
+    expect(within(renvois).getByRole("link", { name: "Visuels" })).toHaveAttribute("href", "/kit");
+  });
+
+  it("garde à compléter le prénom et la signature d'une campagne e-mail", () => {
+    render(
+      <PageOutil
+        outil="campagne"
+        contenu={CONTENUS_OUTILS.campagne}
+        territoire={CHATEAUROUX}
+        etat="pilote"
+        structures={[ADIL]}
+      />
+    );
+
+    expect(message("version-a")).toHaveTextContent("Bonjour [Prénom],");
+    expect(message("version-a")).toHaveTextContent("à titre expérimental dans l'Indre,");
+    expect(message("version-b")).toHaveTextContent("Adil 36 répond à vos questions");
+    expect(message("version-b")).toHaveTextContent("[Signature]");
+  });
+
   it("ne rend rien pour un outil absent du catalogue", () => {
     const { container } = render(<PageOutil outil="inconnu" contenu={contenu} territoire={null} etat="generique" />);
     expect(container).toBeEmptyDOMElement();

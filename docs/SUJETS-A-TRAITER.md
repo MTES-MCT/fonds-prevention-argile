@@ -342,18 +342,19 @@ en production tels quels : un bouton qui ne répond pas passe pour une panne.
 
 **Préalable** : l'équipe arrête le format de l'affiche, le contenu de la fiche mémo et celui de l'archive.
 
-### Livrer les 17 pages d'outils restantes du kit
+### Livrer les 14 pages d'outils restantes du kit
 
 Chaque outil a sa page, générique (`/kit-de-communication/outils/[outil]`) et par territoire
-(`/kit-de-communication/territoire/[slug]/outils/[outil]`), avec un menu latéral entre outils. Seule
-« PanneauPocket et IntraMuros » est livrée. Les liens vers les 17 autres passent par `urlOutilKit`
+(`/kit-de-communication/territoire/[slug]/outils/[outil]`), avec un menu latéral entre outils. Les quatre
+outils faits de messages sont livrés (PanneauPocket, réseaux sociaux, bulletin, campagne e-mail). Les liens
+vers les 14 autres passent par `urlOutilKit`
 (`kit-routes.ts`) et mènent encore au kit Notion (`/kit`). Livrer un outil : son contenu dans
 `outils/content/`, son identifiant dans `OUTILS_LIVRES`.
 
 Le gabarit ne sait rendre que des messages à copier. Les outils d'une autre nature (affiche, flyers,
 vidéos, code du simulateur, tableau des éléments de langage) demandent chacun leur rendu.
 
-**Préalable** : valider la page PanneauPocket, puis choisir l'ordre des outils. Le bloc « Besoin d'aide »
+**Préalable** : valider les quatre pages livrées, puis choisir l'ordre des outils. Le bloc « Besoin d'aide »
 donne l'adresse de contact du site ; le prototype y mettait l'adresse d'une personne de l'équipe, à
 confirmer avant de la publier.
 

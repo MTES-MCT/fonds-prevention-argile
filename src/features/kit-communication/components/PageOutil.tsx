@@ -1,8 +1,10 @@
+import Link from "next/link";
+
 import contenuAccueil from "@/app/(main)/kit-de-communication/content/content.json";
 import content from "@/app/(main)/kit-de-communication/territoire/content/content.json";
 
 import { titreTerritoire, type EtatKit } from "../domain/etat-kit";
-import { urlKitTerritoire } from "../domain/kit-routes";
+import { urlKitTerritoire, urlOutilKit } from "../domain/kit-routes";
 import { trouverOutil, valeursDuTerritoire } from "../domain/outils-kit";
 import type { StructureLocale } from "../domain/structure-locale";
 import type { TerritoireKit } from "../domain/territoire";
@@ -23,7 +25,11 @@ export interface MessageOutil {
 export interface ContenuOutil {
   lead: string;
   messages: MessageOutil[];
+  /** Renvois vers d'autres outils, sous les messages. */
+  suite?: { title: string; liens: { texte: string; outil: string }[] };
 }
+
+const LIEN_FLECHE = "fr-link fr-icon-arrow-right-line fr-link--icon-right";
 
 interface PageOutilProps {
   outil: string;
@@ -104,6 +110,21 @@ export function PageOutil({ outil, contenu, territoire, etat, structures = [] }:
                 <BoutonCopier cibleId={`message-${message.id}`} label={commencer.copier} labelCopie={commencer.copie} />
               </div>
             ))}
+            {contenu.suite && (
+              <>
+                <h2 className="fr-h4">{contenu.suite.title}</h2>
+                <ul>
+                  {contenu.suite.liens.map((lien) => (
+                    <li key={lien.outil}>
+                      {lien.texte}{" "}
+                      <Link className={LIEN_FLECHE} href={urlOutilKit(lien.outil, territoire)}>
+                        {trouverOutil(lien.outil)?.outil.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
             <div className="fr-mt-8w fr-p-3w fr-p-md-6w bg-(--background-alt-blue-france)">
               <h2 className="fr-h3 fr-mb-3w">{textes.aide.title}</h2>
               <p className="fr-text--lg fr-mb-0">
