@@ -8,10 +8,11 @@ import { RepartitionDossiersCards } from "./RepartitionDossiersCards";
 import { SourcesAcquisitionTable } from "./SourcesAcquisitionTable";
 import { EvolutionDemandeurs } from "@/shared/components/EvolutionDemandeurs";
 import { filterUsersByDepartement } from "../filters/departements/departementFilter.utils";
-import { filterUsersByPeriode } from "../filters/periode/periodeFilter.utils";
+import { filterUsersByPeriode, getFenetreEvolution } from "../filters/periode/periodeFilter.utils";
 import { excludeArchivedUsers, keepOnlyArchivedUsers } from "../filters/archivage/archivageFilter.utils";
 import { getTableauDeBordStatsAction } from "@/features/backoffice/administration/tableau-de-bord/actions/tableau-de-bord.actions";
 import { aggregerEvolution } from "@/shared/utils/evolution-temporelle";
+import { DSStatus } from "@/shared/domain/value-objects/ds-status.enum";
 import type { UserWithParcoursDetails } from "@/features/backoffice";
 import type {
   PeriodeId,
@@ -59,11 +60,30 @@ export function StatistiquesDemandesTab({ users, periodeId, codeDepartement }: S
   const archivedOnlyUsers = useMemo(() => keepOnlyArchivedUsers(filteredUsers), [filteredUsers]);
 
   const evolution = useMemo(() => {
-    const dates = filteredUsers
-      .map((u) => u.parcours?.createdAt ?? u.user.createdAt)
-      .filter((d): d is Date => d instanceof Date);
-    return aggregerEvolution(dates);
-  }, [filteredUsers]);
+    const usersDuDepartement = codeDepartement ? filterUsersByDepartement(users, codeDepartement) : users;
+    // Un dossier se compte à la date de la décision DDT, pas à la création du compte du demandeur.
+    const datesAcceptation = (etape: "eligibilite" | "diagnostic") =>
+      usersDuDepartement
+        .map((u) => u.dossiers[etape])
+        .filter((d) => d?.dsStatus === DSStatus.ACCEPTE)
+        .map((d) => d?.processedAt)
+        .filter((date): date is Date => date instanceof Date);
+
+    // Pas `filteredUsers` : en semaines ou en mois, la fenêtre remonte au début du premier pas.
+    return aggregerEvolution(
+      [
+        {
+          nom: "Comptes créés",
+          dates: usersDuDepartement
+            .map((u) => u.parcours?.createdAt ?? u.user.createdAt)
+            .filter((d): d is Date => d instanceof Date),
+        },
+        { nom: "Éligibilités acceptées", dates: datesAcceptation("eligibilite") },
+        { nom: "Paiements du diagnostic acceptés", dates: datesAcceptation("diagnostic") },
+      ],
+      getFenetreEvolution(periodeId)
+    );
+  }, [users, periodeId, codeDepartement]);
 
   return (
     <div>
