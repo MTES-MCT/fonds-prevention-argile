@@ -1,5 +1,12 @@
 export type GranulariteEvolution = "jour" | "semaine" | "mois";
 
+/** Plage comptée sur le graphique : `debut` inclus, `fin` exclue. */
+export interface FenetreEvolution {
+  granularite: GranulariteEvolution;
+  debut: Date;
+  fin: Date;
+}
+
 /** Dates d'un évènement à compter sur le graphique, sous le nom de sa courbe. */
 export interface SerieDates {
   nom: string;
@@ -19,14 +26,14 @@ export interface EvolutionDemandeurs {
 }
 
 /** Début UTC du pas contenant la date : le jour même, le lundi de la semaine ou le 1er du mois. */
-function debutDuPas(date: Date, granularite: GranulariteEvolution): Date {
+export function debutDuPas(date: Date, granularite: GranulariteEvolution): Date {
   const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
   if (granularite === "semaine") d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
   if (granularite === "mois") d.setUTCDate(1);
   return d;
 }
 
-function pasSuivant(date: Date, granularite: GranulariteEvolution): Date {
+export function pasSuivant(date: Date, granularite: GranulariteEvolution): Date {
   const d = new Date(date);
   if (granularite === "mois") d.setUTCMonth(d.getUTCMonth() + 1);
   else d.setUTCDate(d.getUTCDate() + (granularite === "semaine" ? 7 : 1));
@@ -40,27 +47,25 @@ const FORMATS: Record<GranulariteEvolution, Intl.DateTimeFormatOptions> = {
   mois: { month: "short", year: "numeric", timeZone: "UTC" },
 };
 
-/** Agrège chaque série au pas donné, sur un axe commun allant de la première à la dernière date. */
-export function aggregerEvolution(series: SerieDates[], granularite: GranulariteEvolution): EvolutionDemandeurs {
-  const toutes = series.flatMap((s) => s.dates.map((d) => d.getTime()));
-  if (toutes.length === 0) {
+/** Agrège chaque série sur tous les pas de la fenêtre ; axe vide quand aucune date n'y tombe. */
+export function aggregerEvolution(
+  series: SerieDates[],
+  { granularite, debut, fin }: FenetreEvolution
+): EvolutionDemandeurs {
+  const retenues = series.map(({ nom, dates }) => ({ nom, dates: dates.filter((d) => d >= debut && d < fin) }));
+  if (retenues.every((s) => s.dates.length === 0)) {
     return { labels: [], series: series.map(({ nom }) => ({ nom, counts: [] })), granularite };
   }
 
   const cles: string[] = [];
-  const fin = debutDuPas(new Date(Math.max(...toutes)), granularite);
-  for (
-    let pas = debutDuPas(new Date(Math.min(...toutes)), granularite);
-    pas <= fin;
-    pas = pasSuivant(pas, granularite)
-  ) {
+  for (let pas = debutDuPas(debut, granularite); pas < fin; pas = pasSuivant(pas, granularite)) {
     cles.push(pas.toISOString().slice(0, 10));
   }
   const index = new Map(cles.map((cle, i) => [cle, i]));
 
   return {
     labels: cles.map((cle) => new Date(cle).toLocaleDateString("fr-FR", FORMATS[granularite])),
-    series: series.map(({ nom, dates }) => {
+    series: retenues.map(({ nom, dates }) => {
       const counts = cles.map(() => 0);
       for (const date of dates) {
         const i = index.get(debutDuPas(date, granularite).toISOString().slice(0, 10));

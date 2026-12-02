@@ -35,7 +35,11 @@ export function EvolutionDemandeurs({ evolution }: EvolutionDemandeursProps) {
     };
   }, [evolution.labels, seriesVisibles]);
 
-  const pas = { jour: "jour", semaine: "semaine (lundi)", mois: "mois" }[evolution.granularite];
+  const pas = {
+    jour: "jour",
+    semaine: "semaine (lundi), hors semaine en cours",
+    mois: "mois, hors mois en cours",
+  }[evolution.granularite];
   const sousTitre = `Comptes créés, dossiers d'éligibilité et demandes de paiement du diagnostic acceptés par la DDT, par ${pas}`;
 
   return (
