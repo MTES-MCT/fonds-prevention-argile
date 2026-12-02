@@ -29,6 +29,7 @@ function versStructure(allerVers: AllersVers): StructureLocale {
     email: allerVers.emails[0] ?? null,
     telephone: allerVers.telephone || null,
     adresse: allerVers.adresse || null,
+    horaires: allerVers.horaires?.trim() || null,
     zone: allerVers.libelleZone?.trim() || null,
   };
 }

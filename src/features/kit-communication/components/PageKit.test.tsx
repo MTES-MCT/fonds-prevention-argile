@@ -26,6 +26,7 @@ const ADIL: StructureLocale = {
   email: "rga@adil36.example",
   telephone: "02 00 00 00 00",
   adresse: "1 place de la Mairie",
+  horaires: "Du lundi au vendredi : 9h - 12h30",
   zone: null,
 };
 const ALOHE: StructureLocale = { ...ADIL, nom: "Alohé", zone: "Pour la métropole de Nancy" };
@@ -152,11 +153,20 @@ describe("PageKit", () => {
 
     expect(screen.getByRole("heading", { level: 2, name: content.conseiller.title_un })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: ADIL.email as string })).toHaveAttribute("href", `mailto:${ADIL.email}`);
-    expect(screen.getByText(ADIL.adresse as string)).toBeInTheDocument();
+    expect(screen.getAllByText(ADIL.adresse as string).length).toBeGreaterThan(0);
 
     const message = document.getElementById("message-panneaupocket") as HTMLElement;
     expect(message).toHaveTextContent("Et Adil 36 répond à toutes vos questions");
-    expect(message).toHaveTextContent("Adil 36 : 📞 02 00 00 00 00 ✉️ rga@adil36.example");
+    expect(message.innerHTML).toContain("📧 <span");
+    for (const ligne of [
+      "📧 rga@adil36.example",
+      "📞 02 00 00 00 00",
+      "📍 1 place de la Mairie",
+      "🕘 Du lundi au vendredi : 9h - 12h30",
+    ]) {
+      expect(message).toHaveTextContent(ligne);
+    }
+    expect(message).not.toHaveTextContent("[numéro]");
     expect(within(message).getAllByText("Adil 36")[0].className).toContain("--background-contrast-info");
     expect(screen.getByText(content.commencer.legende_complete)).toBeInTheDocument();
     expect(screen.queryByText(content.commencer.legende_a_completer)).not.toBeInTheDocument();
@@ -199,6 +209,37 @@ describe("PageKit", () => {
 
     rerender(<PageKit territoire={BLOIS} etat="hors" risque={risque} />);
     expect(screen.queryByRole("heading", { name: /Risque argile/ })).not.toBeInTheDocument();
+  });
+
+  it("n'écrit que les coordonnées connues de la structure, et laisse le bloc à compléter sans elle", () => {
+    const sansAdresse = { ...ADIL, adresse: null, horaires: null };
+    const { rerender } = render(<PageKit territoire={CHATEAUROUX} etat="pilote" structures={[sansAdresse]} />);
+    const message = () => document.getElementById("message-panneaupocket") as HTMLElement;
+
+    expect(message()).toHaveTextContent("📞 02 00 00 00 00");
+    expect(message()).not.toHaveTextContent("📍");
+    expect(message()).not.toHaveTextContent("🕘");
+
+    rerender(<PageKit territoire={CHATEAUROUX} etat="pilote" />);
+    expect(message()).toHaveTextContent(sansInsecable(content.commencer.contact.generique));
+  });
+
+  it("rappelle sur l'affiche les sécheresses classées de la commune, quand son historique est connu", () => {
+    const risque = {
+      centre: { lat: 46.8, lon: 1.69 },
+      echelle: "commune" as const,
+      total: 2,
+      secheresses: [
+        { codeNor: "INTE2014522A", dateDebut: "2019-07-01", datePublicationJo: "2020-07-10" },
+        { codeNor: "INTX9110334A", dateDebut: "1989-05-01", datePublicationJo: "1991-12-27" },
+      ],
+    };
+    const phrase = "À Châteauroux, 2 sécheresses ont été classées catastrophe naturelle depuis 1989.";
+    const { rerender } = render(<PageKit territoire={CHATEAUROUX} etat="pilote" risque={risque} />);
+    expect(screen.getByText(phrase)).toBeInTheDocument();
+
+    rerender(<PageKit territoire={CHATEAUROUX} etat="pilote" />);
+    expect(screen.queryByText(phrase)).not.toBeInTheDocument();
   });
 
   it("n'affiche pas de bloc conseiller sans structure connue", () => {

@@ -7,6 +7,7 @@ const ADIL: StructureLocale = {
   email: "rga@adil36.example",
   telephone: "02 00 00 00 00",
   adresse: null,
+  horaires: null,
   zone: null,
 };
 

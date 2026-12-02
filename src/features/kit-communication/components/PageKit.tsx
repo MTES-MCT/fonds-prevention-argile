@@ -13,7 +13,7 @@ import { getDepartementName } from "@/shared/constants/departements.constants";
 
 import { titreTerritoire, type EtatKit } from "../domain/etat-kit";
 import { urlOutilKit } from "../domain/kit-routes";
-import type { RisqueTerritoire } from "../domain/risque-territoire";
+import { phraseSecheresses, type RisqueTerritoire } from "../domain/risque-territoire";
 import { valeursDesChamps, type StructureLocale } from "../domain/structure-locale";
 import type { TerritoireKit } from "../domain/territoire";
 import { BoutonCopier } from "./BoutonCopier";
@@ -200,27 +200,65 @@ function EnTete({ territoire, etat, testEnLigne, structures = [], pageHabitants 
   );
 }
 
+/** Coordonnées de la structure qui couvre seule le territoire : une ligne par information connue. */
+function ContactStructure({ structure }: { structure: StructureLocale }) {
+  const { contact } = content.commencer;
+  const lignes = [
+    [contact.email, structure.email],
+    [contact.telephone, structure.telephone],
+    [contact.adresse, structure.adresse],
+    [contact.horaires, structure.horaires],
+  ].filter((ligne): ligne is [string, string] => Boolean(ligne[1]));
+
+  return (
+    <>
+      <strong className={COMPLETE}>{structure.nom}</strong>
+      {lignes.map(([pictogramme, valeur]) => (
+        <Fragment key={pictogramme}>
+          {"\n"}
+          {pictogramme} <span className={COMPLETE}>{valeur}</span>
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
 function BoiteMessage({
   id,
   paragraphes,
   valeurs = {},
+  contact = false,
+  structure,
 }: {
   id: string;
   paragraphes: string[];
   valeurs?: Record<string, string>;
+  /** Le message se termine par les coordonnées de la structure locale. */
+  contact?: boolean;
+  /** Structure qui couvre seule le territoire ; absente, les coordonnées restent à compléter. */
+  structure?: StructureLocale;
 }) {
   return (
     <div id={id} className="fr-p-3w fr-mb-2w bg-(--background-contrast-grey)">
       {paragraphes.map((paragraphe, rang) => (
-        <p key={rang} className={`whitespace-pre-line ${rang === paragraphes.length - 1 ? "fr-mb-0" : ""}`}>
+        <p key={rang} className={`whitespace-pre-line ${!contact && rang === paragraphes.length - 1 ? "fr-mb-0" : ""}`}>
           <TexteACompleter texte={paragraphe} valeurs={valeurs} />
         </p>
       ))}
+      {contact && (
+        <p className="whitespace-pre-line fr-mb-0">
+          {structure ? (
+            <ContactStructure structure={structure} />
+          ) : (
+            <TexteACompleter texte={content.commencer.contact.generique} valeurs={valeurs} />
+          )}
+        </p>
+      )}
     </div>
   );
 }
 
-function Messages({ valeurs }: { valeurs: Record<string, string> }) {
+function Messages({ valeurs, structure }: { valeurs: Record<string, string>; structure?: StructureLocale }) {
   const { commencer } = content;
 
   return (
@@ -250,7 +288,13 @@ function Messages({ valeurs }: { valeurs: Record<string, string> }) {
           aria-labelledby={`onglet-${canal.id}`}
           tabIndex={0}>
           <h4 className="fr-h5 fr-mb-2w">{canal.title}</h4>
-          <BoiteMessage id={`message-${canal.id}`} paragraphes={canal.paragraphes} valeurs={valeurs} />
+          <BoiteMessage
+            id={`message-${canal.id}`}
+            paragraphes={canal.paragraphes}
+            valeurs={valeurs}
+            contact={"contact" in canal}
+            structure={structure}
+          />
           <BoutonCopier cibleId={`message-${canal.id}`} label={commencer.copier} labelCopie={commencer.copie} />
           <p className="fr-mt-4w fr-mb-0">
             <Link className={LIEN_FLECHE} href={urlOutilKit(canal.id)}>
@@ -263,7 +307,7 @@ function Messages({ valeurs }: { valeurs: Record<string, string> }) {
   );
 }
 
-function Affiche({ etat }: { etat: EtatKit }) {
+function Affiche({ etat, secheresses }: { etat: EtatKit; secheresses?: string | null }) {
   const { affiche } = content.commencer;
   const hors = content.hors.affiche;
   const titres = { pilote: affiche.title_personnalisee, generique: affiche.title_generique, hors: hors.title };
@@ -302,6 +346,11 @@ function Affiche({ etat }: { etat: EtatKit }) {
           width={affiche.image.width}
         />
         <p className="fr-my-2w">{affiche.text}</p>
+        {secheresses && (
+          <p className="fr-mb-2w px-4 py-3 font-bold bg-(--background-contrast-error) text-(--text-default-error)">
+            {secheresses}
+          </p>
+        )}
         <p className="fr-text--lg font-bold fr-mb-2w">{etat === "hors" ? hors.accroche : affiche.aide}</p>
         <div className="flex gap-4 items-center border-t border-(--border-default-grey) fr-pt-2w">
           <Image alt="" height={80} src={affiche.qr_code} width={80} />
@@ -550,7 +599,13 @@ export function PageKit({ territoire, etat, structures = [], pageHabitants, risq
   const { commencer, fil_ariane } = content;
   const testEnLigne = isVulnerabiliteRgaActive();
   const valeurs = valeursDesChamps(structures);
-  const champs = commencer.canaux.flatMap((canal) => canal.paragraphes.join(" ").match(new RegExp(CHAMP, "g")) ?? []);
+  // Seule sur le territoire, la structure donne ses coordonnées aux messages ; à plusieurs, la collectivité choisit.
+  const structure = structures.length === 1 ? structures[0] : undefined;
+  const textes = commencer.canaux.flatMap((canal) => [
+    ...canal.paragraphes,
+    ...("contact" in canal && !structure ? [commencer.contact.generique] : []),
+  ]);
+  const champs = textes.join(" ").match(new RegExp(CHAMP, "g")) ?? [];
   const resteACompleter = champs.some((champ) => !valeurs[champ]);
 
   return (
@@ -597,10 +652,13 @@ export function PageKit({ territoire, etat, structures = [], pageHabitants, risq
             <div className="fr-grid-row fr-grid-row--gutters">
               <div className="fr-col-12 fr-col-lg-7">
                 <h3 className="fr-h3">{commencer.messages_title}</h3>
-                <Messages valeurs={valeurs} />
+                <Messages valeurs={valeurs} structure={structure} />
               </div>
               <div className="fr-col-12 fr-col-lg-5">
-                <Affiche etat={etat} />
+                <Affiche
+                  etat={etat}
+                  secheresses={territoire && phraseSecheresses(territoire, risque, commencer.affiche.secheresses)}
+                />
               </div>
             </div>
           </div>

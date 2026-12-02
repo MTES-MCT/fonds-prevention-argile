@@ -334,14 +334,6 @@ d'épisodes, sans tableau.
 **Préalable** : choisir entre étendre l'import à toutes les communes des départements pilotes (import
 hebdomadaire 2,6 fois plus long) et se replier sur la carte et le total de l'intercommunalité.
 
-### Textes du kit qui dépendent du territoire
-
-La maquette reprend le nom du territoire et ses sécheresses sur l'affiche (« À Châteauroux, 10 sécheresses
-ont été classées catastrophe naturelle depuis 1989 »), et met l'adresse et les horaires du conseiller dans
-le message. Rien de tout cela n'est fait ; les horaires ont été retirés de `StructureLocale`.
-
-**Préalable** : le bloc « Risque argile » validé, puisque l'affiche lit les mêmes données.
-
 ### Brancher les trois boutons posés sans action sur la page du kit
 
 « Télécharger l'affiche A4 (PDF) », « Imprimer une fiche mémo » et « Télécharger tout le kit (.zip) »

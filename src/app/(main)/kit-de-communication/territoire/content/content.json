@@ -34,6 +34,13 @@
     "copier": "Copier le message",
     "copie": "Message copié",
     "tous_les_messages": "Voir tous les messages : aides financières, diagnostic…",
+    "contact": {
+      "generique": "[Nom de la structure locale] : 📞 [numéro] ✉️ [e-mail]",
+      "email": "📧",
+      "telephone": "📞",
+      "adresse": "📍",
+      "horaires": "🕘"
+    },
     "canaux": [
       {
         "id": "panneaupocket",
@@ -42,18 +49,18 @@
         "paragraphes": [
           "🏠 Votre maison est-elle exposée au risque sécheresse et aux fissures ?\nDans notre département, l'État finance jusqu'à 90 % du coût d'un diagnostic et jusqu'à 80 % du coût des travaux de prévention.",
           "👉 En 2 minutes, vous saurez si vous avez droit aux aides de l'État en cliquant ici : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=panneaupocket",
-          "Et [nom de la structure locale] répond à toutes vos questions !",
-          "[Nom de la structure locale] : 📞 [numéro] ✉️ [e-mail]"
-        ]
+          "Et [nom de la structure locale] répond à toutes vos questions !"
+        ],
+        "contact": true
       },
       {
         "id": "reseaux",
         "onglet": "Réseaux sociaux",
         "title": "Message de lancement",
         "paragraphes": [
-          "🏠 Votre maison est-elle exposée aux fissures liées aux sécheresses ?\nL'État finance jusqu'à 90 % d'un diagnostic et jusqu'à 80 % de travaux préventifs pour les propriétaires occupants situés en zone à risque. Et [nom de la structure locale] répond à toutes vos questions !\n👉 Testez votre éligibilité en 2 minutes en cliquant ici : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=rs",
-          "[Nom de la structure locale] : 📞 [numéro] ✉️ [e-mail]"
-        ]
+          "🏠 Votre maison est-elle exposée aux fissures liées aux sécheresses ?\nL'État finance jusqu'à 90 % d'un diagnostic et jusqu'à 80 % de travaux préventifs pour les propriétaires occupants situés en zone à risque. Et [nom de la structure locale] répond à toutes vos questions !\n👉 Testez votre éligibilité en 2 minutes en cliquant ici : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=rs"
+        ],
+        "contact": true
       },
       {
         "id": "bulletin",
@@ -69,6 +76,10 @@
       "title_personnalisee": "Affiche personnalisée A4 à imprimer",
       "title_generique": "Affiche A4 générique à imprimer",
       "telecharger": "Télécharger l'affiche A4 (PDF)",
+      "secheresses": {
+        "un": "{lieu}, 1 sécheresse a été classée catastrophe naturelle, en {annee}.",
+        "plusieurs": "{lieu}, {nombre} sécheresses ont été classées catastrophe naturelle depuis {annee}."
+      },
       "apercu_label": "Aperçu de l'affiche A4",
       "service": "Fonds Prévention Argile",
       "baseline": ["Retrait Gonflement des Argiles", "Aides aux ménages"],
