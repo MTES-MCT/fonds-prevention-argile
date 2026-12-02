@@ -79,7 +79,8 @@ Sous-modules notables :
 
 Le site public porte un menu principal (`shared/components/NavigationPublique`) : prestations éligibles,
 simulateur de vulnérabilité là où il est en ligne, conseiller local, collectivités. Le backoffice garde ses
-deux rangées (ADR-0015). Le tunnel porte le même menu, sans les boutons de connexion (ADR-0040 amendé).
+deux rangées (ADR-0015). Le tunnel porte le même menu, sans les boutons de connexion (ADR-0040 amendé). Les pages de
+prestations (`/travaux-eligibles/…`) y ajoutent un menu latéral par catégorie, tiré de la même liste.
 
 Le contrôle d'accès aux routes est détaillé dans
 [docs/security/RBAC-ROLES.md](security/RBAC-ROLES.md).

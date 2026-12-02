@@ -4,8 +4,8 @@ import contentLancezVous from "../content/lancez-vous-section.json";
 
 export default function LancezVousSection() {
   return (
-    <section className="fr-container-fluid fr-py-10w bg-[var(--background-alt-blue-france)]">
-      <div className="fr-container">
+    <section className="fr-my-8w fr-p-3w fr-p-md-6w bg-(--background-alt-blue-france)">
+      <div>
         <div className="fr-grid-row items-center gap-6 md:gap-0">
           {/* Zone texte */}
           <div className="fr-col-12 fr-col-md-6">

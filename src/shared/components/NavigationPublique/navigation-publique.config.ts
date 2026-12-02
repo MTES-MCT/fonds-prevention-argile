@@ -21,24 +21,58 @@ export interface EntreeNavigation {
 
 export const PREFIXE_PRESTATIONS = "/travaux-eligibles";
 
+export interface CategoriePrestations {
+  id: string;
+  label: string;
+  liens: LienNavigation[];
+}
+
 // Libellés courts : les titres des pages tiennent sur deux à trois lignes dans un menu.
-export const PRESTATIONS_ELIGIBLES: LienNavigation[] = [
+export const CATEGORIES_PRESTATIONS: CategoriePrestations[] = [
   {
-    label: "Repérage des fuites des réseaux d'eau enterrés",
-    href: `${PREFIXE_PRESTATIONS}/reperage-fuite-reseaux-eaux`,
+    id: "gestion-des-eaux",
+    label: "Gestion des eaux",
+    liens: [
+      {
+        label: "Repérage des fuites des réseaux d'eau enterrés",
+        href: `${PREFIXE_PRESTATIONS}/reperage-fuite-reseaux-eaux`,
+      },
+      {
+        label: "Canalisations d'évacuation des eaux pluviales",
+        href: `${PREFIXE_PRESTATIONS}/pose-canalisation-evacuation-eaux-pluviales`,
+      },
+      { label: "Test de perméabilité du sol", href: `${PREFIXE_PRESTATIONS}/test-permeabilite-sol` },
+      { label: "Infiltration des eaux à la parcelle", href: `${PREFIXE_PRESTATIONS}/dispositif-infiltration-eaux` },
+      { label: "Drainage des eaux déporté", href: `${PREFIXE_PRESTATIONS}/drainage-eaux-deportees` },
+    ],
   },
   {
-    label: "Canalisations d'évacuation des eaux pluviales",
-    href: `${PREFIXE_PRESTATIONS}/pose-canalisation-evacuation-eaux-pluviales`,
+    id: "gestion-de-la-vegetation",
+    label: "Gestion de la végétation",
+    liens: [
+      { label: "Écran anti-racines", href: `${PREFIXE_PRESTATIONS}/installation-ecran-anti-racine` },
+      { label: "Suppression des systèmes racinaires", href: `${PREFIXE_PRESTATIONS}/suppression-systemes-racinaires` },
+    ],
   },
-  { label: "Test de perméabilité du sol", href: `${PREFIXE_PRESTATIONS}/test-permeabilite-sol` },
-  { label: "Infiltration des eaux à la parcelle", href: `${PREFIXE_PRESTATIONS}/dispositif-infiltration-eaux` },
-  { label: "Drainage des eaux déporté", href: `${PREFIXE_PRESTATIONS}/drainage-eaux-deportees` },
-  { label: "Écran anti-racines", href: `${PREFIXE_PRESTATIONS}/installation-ecran-anti-racine` },
-  { label: "Suppression des systèmes racinaires", href: `${PREFIXE_PRESTATIONS}/suppression-systemes-racinaires` },
-  { label: "Membrane d'imperméabilisation", href: `${PREFIXE_PRESTATIONS}/pose-membrane-impermeabilite` },
-  { label: "Trottoir imperméable périphérique", href: `${PREFIXE_PRESTATIONS}/pose-trottoir-impermeable-peripherique` },
+  {
+    id: "impermeabilisation-du-sol",
+    label: "Imperméabilisation du sol au droit des fondations",
+    liens: [
+      { label: "Membrane d'imperméabilisation", href: `${PREFIXE_PRESTATIONS}/pose-membrane-impermeabilite` },
+      {
+        label: "Trottoir imperméable périphérique",
+        href: `${PREFIXE_PRESTATIONS}/pose-trottoir-impermeable-peripherique`,
+      },
+    ],
+  },
 ];
+
+export const PRESTATIONS_ELIGIBLES: LienNavigation[] = CATEGORIES_PRESTATIONS.flatMap(({ liens }) => liens);
+
+/** Catégorie d'une page de prestation, d'après son chemin. */
+export function categorieDeLaPrestation(href: string): CategoriePrestations | undefined {
+  return CATEGORIES_PRESTATIONS.find(({ liens }) => liens.some((lien) => lien.href === href));
+}
 
 export const NAVIGATION_PUBLIQUE: EntreeNavigation[] = [
   { id: "prestations", label: "Prestations éligibles", prefixe: PREFIXE_PRESTATIONS, liens: PRESTATIONS_ELIGIBLES },

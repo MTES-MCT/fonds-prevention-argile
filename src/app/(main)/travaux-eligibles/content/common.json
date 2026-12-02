@@ -4,6 +4,14 @@
   "pourquoi_solution_efficace_title": "💪 Quel est l'objectif de cette solution ?",
   "quand_mettre_en_oeuvre_title": "📆 Quand mettre en oeuvre cette solution ?",
   "a_retenir_title": "À retenir",
+  "menu": {
+    "label": "Prestations éligibles",
+    "bouton_mobile": "Dans cette rubrique"
+  },
+  "fil_ariane": {
+    "accueil": "Accueil",
+    "prestations": "Prestations éligibles"
+  },
   "autres_travaux_section": {
     "title": "Les autres travaux éligibles",
     "travaux_tabs": [
