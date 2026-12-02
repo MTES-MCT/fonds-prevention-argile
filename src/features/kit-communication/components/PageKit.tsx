@@ -19,6 +19,7 @@ import type { TerritoireKit } from "../domain/territoire";
 import { BoutonCopier } from "./BoutonCopier";
 import { ChangerTerritoire } from "./ChangerTerritoire";
 import { FilArianeKit } from "./FilArianeKit";
+import { BoiteMessage, LegendesChamps, champsDe } from "./MessageKit";
 import { RisqueArgile } from "./RisqueArgile";
 import { SelecteurTerritoire } from "./SelecteurTerritoire";
 
@@ -46,28 +47,7 @@ interface BlocFaq {
   test_vulnerabilite?: boolean;
 }
 
-const A_COMPLETER = "bg-(--background-contrast-warning) text-(--text-default-warning) px-0.5 rounded-sm";
-const COMPLETE = "bg-(--background-contrast-info) px-0.5 rounded-sm";
-const LEGENDE = "inline-flex gap-1 fr-text--xs fr-mb-1w px-2 py-0.5 rounded-sm";
-const CHAMP = /(\[[^\]]+\])/;
 const LIEN_FLECHE = "fr-link fr-icon-arrow-right-line fr-link--icon-right";
-
-/** Remplace les champs entre crochets par les valeurs du territoire, en bleu ; ceux qui restent à compléter, en orange. */
-function TexteACompleter({ texte, valeurs }: { texte: string; valeurs: Record<string, string> }) {
-  return (
-    <>
-      {texte.split(CHAMP).map((morceau, index) =>
-        morceau.startsWith("[") ? (
-          <span key={index} className={valeurs[morceau] ? COMPLETE : A_COMPLETER}>
-            {valeurs[morceau] ?? morceau}
-          </span>
-        ) : (
-          <Fragment key={index}>{morceau}</Fragment>
-        )
-      )}
-    </>
-  );
-}
 
 function ConseillersAContacter({ structures }: { structures: StructureLocale[] }) {
   const { conseiller } = content;
@@ -200,65 +180,15 @@ function EnTete({ territoire, etat, testEnLigne, structures = [], pageHabitants 
   );
 }
 
-/** Coordonnées de la structure qui couvre seule le territoire : une ligne par information connue. */
-function ContactStructure({ structure }: { structure: StructureLocale }) {
-  const { contact } = content.commencer;
-  const lignes = [
-    [contact.email, structure.email],
-    [contact.telephone, structure.telephone],
-    [contact.adresse, structure.adresse],
-    [contact.horaires, structure.horaires],
-  ].filter((ligne): ligne is [string, string] => Boolean(ligne[1]));
-
-  return (
-    <>
-      <strong className={COMPLETE}>{structure.nom}</strong>
-      {lignes.map(([pictogramme, valeur]) => (
-        <Fragment key={pictogramme}>
-          {"\n"}
-          {pictogramme} <span className={COMPLETE}>{valeur}</span>
-        </Fragment>
-      ))}
-    </>
-  );
-}
-
-function BoiteMessage({
-  id,
-  paragraphes,
-  valeurs = {},
-  contact = false,
+function Messages({
+  valeurs,
   structure,
+  territoire,
 }: {
-  id: string;
-  paragraphes: string[];
-  valeurs?: Record<string, string>;
-  /** Le message se termine par les coordonnées de la structure locale. */
-  contact?: boolean;
-  /** Structure qui couvre seule le territoire ; absente, les coordonnées restent à compléter. */
+  valeurs: Record<string, string>;
   structure?: StructureLocale;
+  territoire: TerritoireKit | null;
 }) {
-  return (
-    <div id={id} className="fr-p-3w fr-mb-2w bg-(--background-contrast-grey)">
-      {paragraphes.map((paragraphe, rang) => (
-        <p key={rang} className={`whitespace-pre-line ${!contact && rang === paragraphes.length - 1 ? "fr-mb-0" : ""}`}>
-          <TexteACompleter texte={paragraphe} valeurs={valeurs} />
-        </p>
-      ))}
-      {contact && (
-        <p className="whitespace-pre-line fr-mb-0">
-          {structure ? (
-            <ContactStructure structure={structure} />
-          ) : (
-            <TexteACompleter texte={content.commencer.contact.generique} valeurs={valeurs} />
-          )}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function Messages({ valeurs, structure }: { valeurs: Record<string, string>; structure?: StructureLocale }) {
   const { commencer } = content;
 
   return (
@@ -297,7 +227,7 @@ function Messages({ valeurs, structure }: { valeurs: Record<string, string>; str
           />
           <BoutonCopier cibleId={`message-${canal.id}`} label={commencer.copier} labelCopie={commencer.copie} />
           <p className="fr-mt-4w fr-mb-0">
-            <Link className={LIEN_FLECHE} href={urlOutilKit(canal.id)}>
+            <Link className={LIEN_FLECHE} href={urlOutilKit(canal.id, territoire)}>
               {commencer.tous_les_messages}
             </Link>
           </p>
@@ -367,10 +297,11 @@ function Affiche({ etat, secheresses }: { etat: EtatKit; secheresses?: string | 
 }
 
 function FaqHabitants({
+  territoire,
   etat,
   testEnLigne,
   structures,
-}: Omit<VarianteProps, "territoire" | "structures"> & { structures: StructureLocale[] }) {
+}: Omit<VarianteProps, "structures"> & { structures: StructureLocale[] }) {
   const { faq } = content;
 
   return (
@@ -381,7 +312,7 @@ function FaqHabitants({
             <h2 className="fr-h3">{faq.title}</h2>
             {etat !== "hors" && (
               <p>
-                <Link className={LIEN_FLECHE} href={urlOutilKit("langage")}>
+                <Link className={LIEN_FLECHE} href={urlOutilKit("langage", territoire)}>
                   {faq.tous_les_elements}
                 </Link>
               </p>
@@ -453,11 +384,11 @@ function FaqHabitants({
   );
 }
 
-function Outils() {
+function Outils({ territoire }: { territoire: TerritoireKit | null }) {
   const { outils } = content;
 
   return (
-    <section className="fr-py-8w bg-(--background-alt-blue-france)">
+    <section id="outils" className="fr-py-8w bg-(--background-alt-blue-france) section-anchor">
       <div className="fr-container">
         <div className="flex flex-wrap items-start justify-between gap-x-6">
           <div>
@@ -479,7 +410,7 @@ function Outils() {
                     <div className="fr-tile__body">
                       <div className="fr-tile__content">
                         <h4 className="fr-tile__title">
-                          <Link href={urlOutilKit(outil.id)}>{outil.title}</Link>
+                          <Link href={urlOutilKit(outil.id, territoire)}>{outil.title}</Link>
                         </h4>
                         <p className="fr-tile__desc">{outil.text}</p>
                       </div>
@@ -605,8 +536,7 @@ export function PageKit({ territoire, etat, structures = [], pageHabitants, risq
     ...canal.paragraphes,
     ...("contact" in canal && !structure ? [commencer.contact.generique] : []),
   ]);
-  const champs = textes.join(" ").match(new RegExp(CHAMP, "g")) ?? [];
-  const resteACompleter = champs.some((champ) => !valeurs[champ]);
+  const resteACompleter = champsDe(textes).some((champ) => !valeurs[champ]);
 
   return (
     <>
@@ -635,24 +565,11 @@ export function PageKit({ territoire, etat, structures = [], pageHabitants, risq
           <div className="fr-container">
             <h2 className="fr-mb-1w">{commencer.title}</h2>
             <p>{commencer.text}</p>
-            <div className="flex flex-col items-start fr-mb-3w">
-              {Object.keys(valeurs).length > 0 && (
-                <p className={`${LEGENDE} bg-(--background-contrast-info) text-(--text-default-info)`}>
-                  <span className="fr-icon-info-fill fr-icon--sm" aria-hidden="true" />
-                  {commencer.legende_complete}
-                </p>
-              )}
-              {resteACompleter && (
-                <p className={`${LEGENDE} ${A_COMPLETER}`}>
-                  <span className="fr-icon-warning-fill fr-icon--sm" aria-hidden="true" />
-                  {commencer.legende_a_completer}
-                </p>
-              )}
-            </div>
+            <LegendesChamps complete={Object.keys(valeurs).length > 0} aCompleter={resteACompleter} />
             <div className="fr-grid-row fr-grid-row--gutters">
               <div className="fr-col-12 fr-col-lg-7">
                 <h3 className="fr-h3">{commencer.messages_title}</h3>
-                <Messages valeurs={valeurs} structure={structure} />
+                <Messages valeurs={valeurs} structure={structure} territoire={territoire} />
               </div>
               <div className="fr-col-12 fr-col-lg-5">
                 <Affiche
@@ -665,8 +582,8 @@ export function PageKit({ territoire, etat, structures = [], pageHabitants, risq
         </section>
       )}
 
-      <FaqHabitants etat={etat} testEnLigne={testEnLigne} structures={structures} />
-      {etat !== "hors" && <Outils />}
+      <FaqHabitants territoire={territoire} etat={etat} testEnLigne={testEnLigne} structures={structures} />
+      {etat !== "hors" && <Outils territoire={territoire} />}
     </>
   );
 }
