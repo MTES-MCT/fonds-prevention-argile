@@ -120,21 +120,29 @@ describe("PageKit", () => {
     }
   });
 
-  it("fait passer par un seul point les liens vers les outils, qui mènent au kit Notion faute de pages", () => {
-    render(<PageKit territoire={null} etat="generique" />);
+  it("mène chaque lien d'outil à sa page si elle est livrée, sinon au kit Notion", () => {
+    render(<PageKit territoire={CHATEAUROUX} etat="pilote" />);
 
-    const versOutils = [
-      ...screen.getAllByRole("link", { name: content.commencer.tous_les_messages, hidden: true }),
-      screen.getByRole("link", { name: content.faq.tous_les_elements }),
-      ...content.outils.categories
-        .flatMap((categorie) => categorie.outils)
-        .map((outil) => screen.getByRole("link", { name: outil.title })),
-    ];
-
-    expect(versOutils).toHaveLength(3 + 1 + 18);
-    for (const lien of versOutils) {
-      expect(lien).toHaveAttribute("href", urlOutilKit("langage"));
+    const outils = content.outils.categories.flatMap((categorie) => categorie.outils);
+    for (const outil of outils) {
+      expect(screen.getByRole("link", { name: outil.title })).toHaveAttribute(
+        "href",
+        urlOutilKit(outil.id, CHATEAUROUX)
+      );
     }
+    expect(urlOutilKit("panneaupocket", CHATEAUROUX)).toBe(
+      "/kit-de-communication/territoire/chateauroux-36044/outils/panneaupocket"
+    );
+    expect(urlOutilKit("affiche", CHATEAUROUX)).toBe("/kit");
+
+    const tousLesMessages = screen.getAllByRole("link", { name: content.commencer.tous_les_messages, hidden: true });
+    expect(tousLesMessages.map((lien) => lien.getAttribute("href"))).toEqual(
+      content.commencer.canaux.map((canal) => urlOutilKit(canal.id, CHATEAUROUX))
+    );
+    expect(screen.getByRole("link", { name: content.faq.tous_les_elements })).toHaveAttribute(
+      "href",
+      urlOutilKit("langage", CHATEAUROUX)
+    );
   });
 
   it("ne renvoie nulle part au test de vulnérabilité tant qu'il n'est pas en ligne", () => {

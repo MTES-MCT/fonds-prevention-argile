@@ -463,6 +463,16 @@
       "non_disponible": "Non disponible"
     }
   },
+  "page_outil": {
+    "menu_title": "Tous les outils",
+    "retour_kit": "Territoire",
+    "personnaliser": "Personnaliser avec mon territoire",
+    "aide": {
+      "title": "Besoin d'aide ? Ne restez pas seul dans votre coin.",
+      "text": "Écrivez-nous :",
+      "email": "contact@fonds-prevention-argile.beta.gouv.fr"
+    }
+  },
   "page_habitants": {
     "title_avant": "La page",
     "title_apres": "pour vos habitants existe déjà",

@@ -118,6 +118,17 @@ describe("SelecteurTerritoire", () => {
     expect(push).toHaveBeenLastCalledWith("/kit-de-communication/territoire/nancy-54395");
   });
 
+  it("ouvre le même outil pour le territoire choisi quand il est affiché depuis une page d'outil", async () => {
+    rechercherTerritoires.mockReturnValue(trouver([LUDRES]));
+    const user = userEvent.setup();
+    render(<SelecteurTerritoire id="territoire" label="Votre territoire" textes={TEXTES} outil="panneaupocket" />);
+
+    await user.type(screen.getByRole("combobox", { name: "Votre territoire" }), "Lud");
+    await user.click(await screen.findByRole("option", { name: /Ludres/ }));
+
+    expect(push).toHaveBeenLastCalledWith("/kit-de-communication/territoire/ludres-54328/outils/panneaupocket");
+  });
+
   it("referme la liste à la touche Échap, sans quitter la page", async () => {
     rechercherTerritoires.mockReturnValue(trouver([LUDRES]));
     const user = userEvent.setup();

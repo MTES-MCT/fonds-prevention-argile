@@ -13,11 +13,13 @@ interface ChangerTerritoireProps {
     fermer: string;
   };
   selecteur: TextesSelecteurTerritoire;
+  /** Outil affiché : le territoire choisi ouvre ce même outil. */
+  outil?: string;
 }
 
 const ID_MODALE = "modale-territoire";
 
-export function ChangerTerritoire({ textes, selecteur }: ChangerTerritoireProps) {
+export function ChangerTerritoire({ textes, selecteur, outil }: ChangerTerritoireProps) {
   const modale = useRef<HTMLDialogElement>(null);
 
   // La page suivante garde la même modale dans le DOM : sans la refermer, elle resterait ouverte sur le nouveau kit.
@@ -59,6 +61,7 @@ export function ChangerTerritoire({ textes, selecteur }: ChangerTerritoireProps)
                     label={textes.modale_label}
                     textes={{ ...selecteur, placeholder: textes.territoire_placeholder }}
                     compact
+                    outil={outil}
                     onChoisi={fermer}
                   />
                 </div>

@@ -5,7 +5,9 @@ import {
   KIT_COLLECTIVITES_URL,
   KIT_RETOUR_EXPERIENCE_PUY_DE_DOME_URL,
   KIT_TERRITOIRE_URL,
+  OUTILS_LIVRES,
   urlKitTerritoire,
+  urlOutilKit,
 } from "@/features/kit-communication/domain/kit-routes";
 import { getAllDepartements, getAllEpcis, getAllCommunes } from "@/features/seo";
 import { isVulnerabiliteRgaActive } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-disponibilite";
@@ -169,6 +171,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       : [];
   });
 
+  // Pages génériques des outils du kit ; leurs versions par territoire ne sont pas indexées.
+  const outilsKit: MetadataRoute.Sitemap = OUTILS_LIVRES.map((outil) => ({
+    url: `${BASE_URL}${urlOutilKit(outil)}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.5,
+  }));
+
   return [
     ...staticPages,
     ...travauxPages,
@@ -177,5 +187,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...epcisPages,
     ...communesPages,
     ...kitsDepartements,
+    ...outilsKit,
   ];
 }

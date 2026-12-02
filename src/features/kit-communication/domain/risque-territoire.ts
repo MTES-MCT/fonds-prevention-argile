@@ -32,6 +32,12 @@ const LIEUX: Record<string, string> = {
 // Sans article, un département se dit « en » (« en Meurthe-et-Moselle »), sauf ces deux-là.
 const DEPARTEMENTS_EN_A = ["75", "976"];
 
+/** « dans l'Indre », « en Dordogne », « à Paris ». */
+export function lieuDepartement(code: string, nom: string): string {
+  if (DEPARTEMENTS_EN_A.includes(code)) return `à ${nom}`;
+  return `${LIEUX[getArticleDepartement(code)] ?? "dans le "}${nom}`;
+}
+
 /** « à Châteauroux », « au Blanc », « aux Ulis » : l'article d'une commune se contracte avec « à ». */
 export function lieuCommune(nom: string): string {
   if (nom.startsWith("Le ")) return `au ${nom.slice(3)}`;
@@ -43,8 +49,7 @@ export function lieuCommune(nom: string): string {
 export function suiteTitreRisque({ type, nom, code }: TerritoireKit): string {
   if (type === "commune") return ` ${lieuCommune(nom)}`;
   if (type === "epci") return `\u00a0: ${nom}`;
-  if (DEPARTEMENTS_EN_A.includes(code)) return ` à ${nom}`;
-  return ` ${LIEUX[getArticleDepartement(code)] ?? "dans le "}${nom}`;
+  return ` ${lieuDepartement(code, nom)}`;
 }
 
 /** Date d'un arrêté (« 2019-07-01 ») au format français. */

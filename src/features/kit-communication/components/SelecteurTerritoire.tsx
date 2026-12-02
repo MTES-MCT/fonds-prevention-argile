@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChampSuggestions } from "@/shared/components/ChampSuggestions";
 
 import { territoireNomme } from "../domain/index-territoires";
-import { urlKitTerritoire } from "../domain/kit-routes";
+import { urlKitTerritoire, urlOutilKit } from "../domain/kit-routes";
 import { libelleTerritoire, type TerritoireKit } from "../domain/territoire";
 import {
   LONGUEUR_MIN_RECHERCHE,
@@ -33,6 +33,8 @@ interface SelecteurTerritoireProps {
   compact?: boolean;
   /** Loupe dans le champ ; par défaut, absente de la présentation compacte seulement. */
   loupe?: boolean;
+  /** Outil affiché : le territoire choisi ouvre ce même outil plutôt que la page de son kit. */
+  outil?: string;
   onChoisi?: () => void;
 }
 
@@ -59,6 +61,7 @@ export function SelecteurTerritoire({
   textes,
   compact = false,
   loupe = !compact,
+  outil,
   onChoisi,
 }: SelecteurTerritoireProps) {
   const router = useRouter();
@@ -122,7 +125,7 @@ export function SelecteurTerritoire({
 
   const ouvrirKit = (territoire?: TerritoireKit) => {
     onChoisi?.();
-    router.push(urlKitTerritoire(territoire));
+    router.push(outil ? urlOutilKit(outil, territoire) : urlKitTerritoire(territoire));
   };
 
   const choisir = (territoire: TerritoireKit) => {
