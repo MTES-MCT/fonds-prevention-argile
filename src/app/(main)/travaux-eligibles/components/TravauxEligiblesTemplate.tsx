@@ -4,8 +4,11 @@ import { categorieDeLaPrestation } from "@/shared/components/NavigationPublique/
 
 import LancezVousSection from "./LancezVousSection";
 import MenuPrestations from "./MenuPrestations";
+import PartagerPage from "./PartagerPage";
 import contentCommon from "../content/common.json";
 import { findPhaseByPageUrl, phaseBadgeClassName, phaseDescription, phaseLabel } from "../utils/phase.utils";
+
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://fonds-prevention-argile.beta.gouv.fr";
 
 interface TravauxEligiblesTemplateProps {
   title: string;
@@ -246,6 +249,8 @@ export default function TravauxEligiblesTemplate({
                 </div>
               </div>
             </section>
+
+            <PartagerPage url={`${BASE_URL}${pageLink}`} titre={title} />
           </div>
         </div>
       </div>

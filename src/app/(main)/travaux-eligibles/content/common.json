@@ -12,6 +12,16 @@
     "accueil": "Accueil",
     "prestations": "Prestations éligibles"
   },
+  "partager": {
+    "title": "Partager la page",
+    "facebook": "Partager sur Facebook",
+    "x": "Partager sur X (anciennement Twitter)",
+    "linkedin": "Partager sur LinkedIn",
+    "courriel": "Partager par email",
+    "copier": "Copier dans le presse-papier",
+    "copie": "Adresse copiée dans le presse-papier",
+    "nouvelle_fenetre": "nouvelle fenêtre"
+  },
   "autres_travaux_section": {
     "title": "Les autres travaux éligibles",
     "travaux_tabs": [
