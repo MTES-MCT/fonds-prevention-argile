@@ -13,11 +13,13 @@ import { getDepartementName } from "@/shared/constants/departements.constants";
 
 import { titreTerritoire, type EtatKit } from "../domain/etat-kit";
 import { urlOutilKit } from "../domain/kit-routes";
+import type { RisqueTerritoire } from "../domain/risque-territoire";
 import { valeursDesChamps, type StructureLocale } from "../domain/structure-locale";
 import type { TerritoireKit } from "../domain/territoire";
 import { BoutonCopier } from "./BoutonCopier";
 import { ChangerTerritoire } from "./ChangerTerritoire";
 import { FilArianeKit } from "./FilArianeKit";
+import { RisqueArgile } from "./RisqueArgile";
 import { SelecteurTerritoire } from "./SelecteurTerritoire";
 
 interface PageKitProps {
@@ -27,6 +29,8 @@ interface PageKitProps {
   structures?: StructureLocale[];
   /** Adresse de la page d'information des habitants du territoire, quand le site en publie une. */
   pageHabitants?: string | null;
+  /** Carte et sécheresses classées du territoire, quand le site a ses données. */
+  risque?: RisqueTerritoire | null;
 }
 
 interface VarianteProps extends PageKitProps {
@@ -542,7 +546,7 @@ function CommuniquerHors() {
   );
 }
 
-export function PageKit({ territoire, etat, structures = [], pageHabitants }: PageKitProps) {
+export function PageKit({ territoire, etat, structures = [], pageHabitants, risque }: PageKitProps) {
   const { commencer, fil_ariane } = content;
   const testEnLigne = isVulnerabiliteRgaActive();
   const valeurs = valeursDesChamps(structures);
@@ -561,6 +565,8 @@ export function PageKit({ territoire, etat, structures = [], pageHabitants }: Pa
           pageHabitants={pageHabitants}
         />
       </div>
+
+      {territoire && etat === "pilote" && risque && <RisqueArgile territoire={territoire} risque={risque} />}
 
       {etat === "hors" ? (
         testEnLigne && (

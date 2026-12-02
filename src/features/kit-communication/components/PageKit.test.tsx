@@ -14,6 +14,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-disponibilite", () => ({
   isVulnerabiliteRgaActive,
 }));
+vi.mock("./CarteRisque", () => ({ CarteRisque: () => <div data-testid="carte" /> }));
 vi.mock("../services/recherche-territoires.service", () => ({
   LONGUEUR_MIN_RECHERCHE: 2,
   prechargerTerritoires: vi.fn(),
@@ -186,6 +187,18 @@ describe("PageKit", () => {
 
     rerender(<PageKit territoire={CHATEAUROUX} etat="pilote" />);
     expect(document.getElementById("lien-page-habitants")).not.toBeInTheDocument();
+  });
+
+  it("montre le risque du territoire quand le site a ses données, sur un territoire éligible seulement", () => {
+    const risque = { centre: { lat: 46.8, lon: 1.69 }, echelle: "commune" as const, total: 0, secheresses: [] };
+    const { rerender } = render(<PageKit territoire={CHATEAUROUX} etat="pilote" risque={risque} />);
+    expect(screen.getByRole("heading", { level: 2, name: "Risque argile à Châteauroux" })).toBeInTheDocument();
+
+    rerender(<PageKit territoire={CHATEAUROUX} etat="pilote" />);
+    expect(screen.queryByRole("heading", { name: /Risque argile/ })).not.toBeInTheDocument();
+
+    rerender(<PageKit territoire={BLOIS} etat="hors" risque={risque} />);
+    expect(screen.queryByRole("heading", { name: /Risque argile/ })).not.toBeInTheDocument();
   });
 
   it("n'affiche pas de bloc conseiller sans structure connue", () => {

@@ -423,6 +423,35 @@
     "title_un": "Votre conseiller à contacter",
     "title_plusieurs": "Vos conseillers à contacter"
   },
+  "risque": {
+    "title": "Risque argile",
+    "commune": {
+      "un": "sécheresse classée en catastrophe naturelle dans ma commune",
+      "plusieurs": "sécheresses classées en catastrophe naturelle dans ma commune",
+      "aucune": "Aucune sécheresse classée en catastrophe naturelle dans ma commune à ce jour"
+    },
+    "epci": {
+      "un": "épisode de sécheresse classé en catastrophe naturelle dans mon intercommunalité",
+      "plusieurs": "épisodes de sécheresse classés en catastrophe naturelle dans mon intercommunalité",
+      "aucune": "Aucune sécheresse classée en catastrophe naturelle dans mon intercommunalité à ce jour"
+    },
+    "departement": {
+      "un": "épisode de sécheresse classé en catastrophe naturelle dans mon département",
+      "plusieurs": "épisodes de sécheresse classés en catastrophe naturelle dans mon département",
+      "aucune": "Aucune sécheresse classée en catastrophe naturelle dans mon département à ce jour"
+    },
+    "detail_par_commune": "Le détail des arrêtés s'affiche sur le kit de chaque commune.",
+    "plus_recentes": "plus récentes sur",
+    "table": {
+      "caption": "Sécheresses classées en catastrophe naturelle",
+      "code_nor": "Code NOR",
+      "libelle": "Libellé",
+      "debut": "Début le",
+      "journal_officiel": "Journal officiel du",
+      "secheresse": "Sécheresse",
+      "non_disponible": "Non disponible"
+    }
+  },
   "page_habitants": {
     "title_avant": "La page",
     "title_apres": "pour vos habitants existe déjà",
