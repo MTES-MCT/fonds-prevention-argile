@@ -323,6 +323,25 @@ propre liste.
 **Préalable** : une recette du champ du kit, puis décider si la sélection multiple entre dans le
 composant ou reste à part.
 
+### Carte et sécheresses classées : 2 596 communes des départements pilotes sans données
+
+Le bloc « Risque argile à … » du kit réutilise les données des pages habitants : centre de la carte
+(`features/seo/data/generated`) et arrêtés de catastrophe naturelle, importés pour les 300 communes les
+plus peuplées de chaque département pilote. Les 2 596 autres communes de ces départements n'ont ni l'un
+ni l'autre : leur kit n'affiche pas le bloc. Une intercommunalité ou un département n'affiche qu'un total
+d'épisodes, sans tableau.
+
+**Préalable** : choisir entre étendre l'import à toutes les communes des départements pilotes (import
+hebdomadaire 2,6 fois plus long) et se replier sur la carte et le total de l'intercommunalité.
+
+### Textes du kit qui dépendent du territoire
+
+La maquette reprend le nom du territoire et ses sécheresses sur l'affiche (« À Châteauroux, 10 sécheresses
+ont été classées catastrophe naturelle depuis 1989 »), et met l'adresse et les horaires du conseiller dans
+le message. Rien de tout cela n'est fait ; les horaires ont été retirés de `StructureLocale`.
+
+**Préalable** : le bloc « Risque argile » validé, puisque l'affiche lit les mêmes données.
+
 ### Brancher les trois boutons posés sans action sur la page du kit
 
 « Télécharger l'affiche A4 (PDF) », « Imprimer une fiche mémo » et « Télécharger tout le kit (.zip) »
