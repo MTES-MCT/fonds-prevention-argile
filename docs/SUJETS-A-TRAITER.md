@@ -326,8 +326,8 @@ composant ou reste à part.
 ### Carte et sécheresses classées : 2 596 communes des départements pilotes sans données
 
 Le bloc « Risque argile à … » du kit réutilise les données des pages habitants : centre de la carte
-(`features/seo/data/generated`) et arrêtés de catastrophe naturelle, importés pour les 300 communes les
-plus peuplées de chaque département pilote. Les 2 596 autres communes de ces départements n'ont ni l'un
+(`features/seo/data/generated`) et arrêtés de catastrophe naturelle, importés pour les 150 communes les
+plus peuplées de chaque département pilote (dans le Nord, aucune commune de moins de 3 500 habitants). Les 2 596 autres communes de ces départements n'ont ni l'un
 ni l'autre : leur kit n'affiche pas le bloc. Une intercommunalité ou un département n'affiche qu'un total
 d'épisodes, sans tableau.
 
