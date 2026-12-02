@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 
 import content from "@/app/(main)/kit-de-communication/territoire/content/content.json";
 
+import { urlOutilKit } from "../domain/kit-routes";
 import type { StructureLocale } from "../domain/structure-locale";
 import type { TerritoireKit } from "../domain/territoire";
 import { PageKit } from "./PageKit";
@@ -103,6 +104,33 @@ describe("PageKit", () => {
     expect(screen.queryByText(sansInsecable(reponseAide("pilote")))).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: content.outils.title })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: content.faq.tous_les_elements })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: content.faq.fiche_memo })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: content.outils.telecharger })).not.toBeInTheDocument();
+  });
+
+  it("pose les boutons de téléchargement et d'impression de la maquette, sans action pour l'instant", () => {
+    render(<PageKit territoire={null} etat="generique" />);
+
+    for (const libelle of [content.commencer.affiche.telecharger, content.faq.fiche_memo, content.outils.telecharger]) {
+      expect(screen.getByRole("button", { name: libelle })).toHaveAttribute("type", "button");
+    }
+  });
+
+  it("fait passer par un seul point les liens vers les outils, qui mènent au kit Notion faute de pages", () => {
+    render(<PageKit territoire={null} etat="generique" />);
+
+    const versOutils = [
+      ...screen.getAllByRole("link", { name: content.commencer.tous_les_messages, hidden: true }),
+      screen.getByRole("link", { name: content.faq.tous_les_elements }),
+      ...content.outils.categories
+        .flatMap((categorie) => categorie.outils)
+        .map((outil) => screen.getByRole("link", { name: outil.title })),
+    ];
+
+    expect(versOutils).toHaveLength(3 + 1 + 18);
+    for (const lien of versOutils) {
+      expect(lien).toHaveAttribute("href", urlOutilKit("langage"));
+    }
   });
 
   it("ne renvoie nulle part au test de vulnérabilité tant qu'il n'est pas en ligne", () => {

@@ -323,6 +323,23 @@ propre liste.
 **Préalable** : une recette du champ du kit, puis décider si la sélection multiple entre dans le
 composant ou reste à part.
 
+### Brancher les trois boutons posés sans action sur la page du kit
+
+« Télécharger l'affiche A4 (PDF) », « Imprimer une fiche mémo » et « Télécharger tout le kit (.zip) »
+sont affichés comme sur la maquette, mais ne font rien (`BoutonAVenir`, `PageKit.tsx`). À ne pas mettre
+en production tels quels : un bouton qui ne répond pas passe pour une panne.
+
+**Préalable** : l'équipe arrête le format de l'affiche, le contenu de la fiche mémo et celui de l'archive.
+
+### Livrer les pages des 18 outils du kit
+
+Tous les liens vers un outil (tuiles, « Voir tous les messages », « Voir tous les éléments de langage »)
+passent par `urlOutilKit` (`kit-routes.ts`) et mènent au kit Notion (`/kit`) tant que la page de l'outil
+n'est pas déclarée livrée. Le prototype donne un écran par outil, avec un menu latéral entre outils.
+
+**Préalable** : décider une page par outil ou une page unique à ancres, et si l'adresse porte le
+territoire, les outils étant annoncés comme personnalisés.
+
 ## Sécurité et dépendances
 
 ### Migration Next 16, ESLint 10, `@vitejs/plugin-react` 6, remplacement de `@react-email/components`

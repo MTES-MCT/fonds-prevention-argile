@@ -67,6 +67,7 @@
     "affiche": {
       "title_personnalisee": "Affiche personnalisée A4 à imprimer",
       "title_generique": "Affiche A4 générique à imprimer",
+      "telecharger": "Télécharger l'affiche A4 (PDF)",
       "apercu_label": "Aperçu de l'affiche A4",
       "service": "Fonds Prévention Argile",
       "baseline": ["Retrait Gonflement des Argiles", "Aides aux ménages"],
@@ -87,6 +88,7 @@
   "faq": {
     "title": "Réponses simples aux questions fréquentes des habitants",
     "tous_les_elements": "Voir tous les éléments de langage",
+    "fiche_memo": "Imprimer une fiche mémo",
     "questions": [
       {
         "question": "Qu'est-ce que le retrait-gonflement des argiles ?",
@@ -221,6 +223,7 @@
   "outils": {
     "title": "Tous les outils du kit",
     "text": "18 outils prêts à l'emploi et personnalisés pour votre territoire.",
+    "telecharger": "Télécharger tout le kit (.zip)",
     "categories": [
       {
         "title": "Messages à publier",

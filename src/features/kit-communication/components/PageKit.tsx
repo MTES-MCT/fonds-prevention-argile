@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -12,7 +12,7 @@ import { VULNERABILITE_RGA_URL } from "@/features/vulnerabilite-rga/domain/value
 import { getDepartementName } from "@/shared/constants/departements.constants";
 
 import { titreTerritoire, type EtatKit } from "../domain/etat-kit";
-import { KIT_ACCES_URL } from "../domain/kit-routes";
+import { urlOutilKit } from "../domain/kit-routes";
 import { valeursDesChamps, type StructureLocale } from "../domain/structure-locale";
 import type { TerritoireKit } from "../domain/territoire";
 import { BoutonCopier } from "./BoutonCopier";
@@ -128,6 +128,15 @@ function PageHabitants({ nom, url }: { nom: string; url: string }) {
   );
 }
 
+/** Bouton posé sans action : le format de l'affiche, de la fiche mémo et de l'archive reste à définir en équipe. */
+function BoutonAVenir({ className, children }: { className: string; children: ReactNode }) {
+  return (
+    <button type="button" className={`fr-btn fr-btn--icon-left ${className}`}>
+      {children}
+    </button>
+  );
+}
+
 function EnTete({ territoire, etat, testEnLigne, structures = [], pageHabitants }: VarianteProps) {
   const { entete } = content;
 
@@ -239,7 +248,7 @@ function Messages({ valeurs }: { valeurs: Record<string, string> }) {
           <BoiteMessage id={`message-${canal.id}`} paragraphes={canal.paragraphes} valeurs={valeurs} />
           <BoutonCopier cibleId={`message-${canal.id}`} label={commencer.copier} labelCopie={commencer.copie} />
           <p className="fr-mt-4w fr-mb-0">
-            <Link className={LIEN_FLECHE} href={KIT_ACCES_URL}>
+            <Link className={LIEN_FLECHE} href={urlOutilKit(canal.id)}>
               {commencer.tous_les_messages}
             </Link>
           </p>
@@ -298,6 +307,7 @@ function Affiche({ etat }: { etat: EtatKit }) {
           </p>
         </div>
       </div>
+      <BoutonAVenir className="fr-btn--secondary fr-icon-file-pdf-line fr-mt-3w">{affiche.telecharger}</BoutonAVenir>
     </>
   );
 }
@@ -317,10 +327,13 @@ function FaqHabitants({
             <h2 className="fr-h3">{faq.title}</h2>
             {etat !== "hors" && (
               <p>
-                <Link className={LIEN_FLECHE} href={KIT_ACCES_URL}>
+                <Link className={LIEN_FLECHE} href={urlOutilKit("langage")}>
                   {faq.tous_les_elements}
                 </Link>
               </p>
+            )}
+            {etat !== "hors" && (
+              <BoutonAVenir className="fr-btn--tertiary fr-icon-printer-line">{faq.fiche_memo}</BoutonAVenir>
             )}
           </div>
           <div className="fr-col-12 fr-col-lg-8">
@@ -392,8 +405,15 @@ function Outils() {
   return (
     <section className="fr-py-8w bg-(--background-alt-blue-france)">
       <div className="fr-container">
-        <h2 className="fr-mb-1w">{outils.title}</h2>
-        <p>{outils.text}</p>
+        <div className="flex flex-wrap items-start justify-between gap-x-6">
+          <div>
+            <h2 className="fr-mb-1w">{outils.title}</h2>
+            <p>{outils.text}</p>
+          </div>
+          <BoutonAVenir className="fr-btn--secondary fr-btn--sm fr-icon-download-line fr-mb-3w">
+            {outils.telecharger}
+          </BoutonAVenir>
+        </div>
         {outils.categories.map((categorie) => (
           <Fragment key={categorie.title}>
             <h3 className="fr-h4 fr-mt-6w fr-mb-1w">{categorie.title}</h3>
@@ -405,7 +425,7 @@ function Outils() {
                     <div className="fr-tile__body">
                       <div className="fr-tile__content">
                         <h4 className="fr-tile__title">
-                          <Link href={KIT_ACCES_URL}>{outil.title}</Link>
+                          <Link href={urlOutilKit(outil.id)}>{outil.title}</Link>
                         </h4>
                         <p className="fr-tile__desc">{outil.text}</p>
                       </div>
