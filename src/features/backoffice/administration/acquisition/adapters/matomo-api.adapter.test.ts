@@ -28,6 +28,7 @@ import {
   fetchMatomoCountByDimension,
   fetchMatomoEvents,
   fetchMatomoEventsByDepartment,
+  fetchMatomoEventsParSousPeriode,
   fetchMatomoSimulationsGroupedByDimension,
   fetchMatomoUniqueVisitors,
   fetchMatomoUniqueVisitorsSeries,
@@ -421,6 +422,64 @@ describe("fetchMatomoEvents — cumul des sous-périodes", () => {
     const result = await fetchMatomoEvents({ period: "month", date: "2026-01-01,2026-02-28" });
 
     expect(result.get("simulateur_result_eligible")).toBe(20);
+  });
+});
+
+describe("fetchMatomoEventsParSousPeriode", () => {
+  stubberFetch();
+
+  it("garde les compteurs de chaque mois au lieu de les sommer", async () => {
+    mockFetch.mockResolvedValue(
+      jsonResponse({
+        "2025-12": [],
+        "2026-01": [ligneEvent("simulateur_result_eligible", 156), ligneEvent("simulateur_result_non_eligible", 452)],
+        "2026-02": [ligneEvent("simulateur_result_eligible", "411")],
+      })
+    );
+
+    const result = await fetchMatomoEventsParSousPeriode({ period: "month", date: "2025-12-01,2026-02-28" });
+
+    expect([...result.keys()]).toEqual(["2025-12", "2026-01", "2026-02"]);
+    expect(result.get("2025-12")?.size).toBe(0);
+    expect(result.get("2026-01")?.get("simulateur_result_non_eligible")).toBe(452);
+    expect(result.get("2026-02")?.get("simulateur_result_eligible")).toBe(411);
+  });
+
+  it("transmet la période, la plage et le segment", async () => {
+    mockFetch.mockResolvedValue(jsonResponse({}));
+
+    await fetchMatomoEventsParSousPeriode({
+      period: "month",
+      date: "2025-10-01,2026-11-30",
+      segment: "dimension5==36",
+    });
+
+    const [, requestInit] = mockFetch.mock.calls[0];
+    const body = new URLSearchParams(requestInit.body as string);
+    expect(body.get("method")).toBe("Events.getAction");
+    expect(body.get("period")).toBe("month");
+    expect(body.get("date")).toBe("2025-10-01,2026-11-30");
+    expect(body.get("segment")).toBe("dimension5==36");
+  });
+
+  it("rejette un tableau plat, qui ne porte aucun mois", async () => {
+    mockFetch.mockResolvedValue(jsonResponse([ligneEvent("simulateur_result_eligible", 5)]));
+
+    await expect(fetchMatomoEventsParSousPeriode({ period: "month", date: "2026-01-01,2026-01-31" })).rejects.toThrow(
+      /pas de sous-periodes/
+    );
+  });
+
+  it("rejette un mois non tabulaire ou un compteur non numérique, au lieu d'un mois à zéro", async () => {
+    mockFetch.mockResolvedValue(jsonResponse({ "2026-01": { result: "error" } }));
+    await expect(fetchMatomoEventsParSousPeriode({ period: "month", date: "2026-01-01,2026-01-31" })).rejects.toThrow(
+      /non tabulaire/
+    );
+
+    mockFetch.mockResolvedValue(jsonResponse({ "2026-02": [ligneEvent("simulateur_result_eligible", "abc")] }));
+    await expect(fetchMatomoEventsParSousPeriode({ period: "month", date: "2026-02-01,2026-02-28" })).rejects.toThrow(
+      /non numerique/
+    );
   });
 });
 
