@@ -23,6 +23,8 @@ import MotifsIneligibiliteCard from "./simulateur/MotifsIneligibiliteCard";
 import TopSimulationsCard from "./simulateur/TopSimulationsCard";
 import SimulationsParDepartementTable from "./simulateur/SimulationsParDepartementTable";
 import { useTopDepartementsMatomo } from "./simulateur/useTopDepartementsMatomo";
+import EvolutionSimulationsMensuelle from "./simulateur/EvolutionSimulationsMensuelle";
+import { useEvolutionSimulations } from "./simulateur/useEvolutionSimulations";
 import SiteVitrineTab from "./site-vitrine/SiteVitrineTab";
 import { AdminBreadcrumb } from "../../shared/components/AdminBreadcrumb";
 import {
@@ -52,6 +54,12 @@ export default function AcquisitionPanel() {
     erreur: topDeptsErreur,
     reessayer: reessayerTopDepts,
   } = useTopDepartementsMatomo(periodeId, codeDepartement, partner);
+  const {
+    points: evolutionSimulations,
+    loading: evolutionLoading,
+    erreur: evolutionErreur,
+    reessayer: reessayerEvolution,
+  } = useEvolutionSimulations(codeDepartement, partner);
   const [topCommunesMatomo, setTopCommunesMatomo] = useState<CommuneSimulationsStats[] | null>(null);
   const [topCommunesLoading, setTopCommunesLoading] = useState(true);
   const [matomoStats, setMatomoStats] = useState<Statistiques | null>(null);
@@ -225,6 +233,14 @@ export default function AcquisitionPanel() {
                 matomoLoaded={matomoLoaded}
                 loading={loading}
               />
+              <div className="fr-mt-4w">
+                <EvolutionSimulationsMensuelle
+                  points={evolutionSimulations}
+                  loading={evolutionLoading}
+                  erreur={evolutionErreur}
+                  onReessayer={reessayerEvolution}
+                />
+              </div>
               <div className="fr-grid-row fr-grid-row--gutters fr-mt-4w">
                 <div className="fr-col-12 fr-col-lg-6">
                   <DetailEtapesFunnel funnel={matomoStats?.funnelSimulateurRGA ?? null} loading={funnelLoading} />
