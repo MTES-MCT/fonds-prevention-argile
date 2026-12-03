@@ -76,6 +76,7 @@ export function categorieDeLaPrestation(href: string): CategoriePrestations | un
 
 export const NAVIGATION_PUBLIQUE: EntreeNavigation[] = [
   { id: "prestations", label: "Prestations éligibles", prefixe: PREFIXE_PRESTATIONS, liens: PRESTATIONS_ELIGIBLES },
+  { id: "eligibilite", label: "Simulateur d'éligibilité", prefixe: ROUTES.simulateur, href: ROUTES.simulateur },
   {
     id: "vulnerabilite",
     label: "Simulateur de vulnérabilité",
@@ -83,6 +84,6 @@ export const NAVIGATION_PUBLIQUE: EntreeNavigation[] = [
     href: VULNERABILITE_RGA_URL,
     estDisponible: isVulnerabiliteRgaActive,
   },
-  { id: "amo", label: "Trouver mon AMO", prefixe: ROUTES.conseillers, href: ROUTES.conseillers },
+  { id: "conseiller", label: "Trouver mon conseiller local", prefixe: ROUTES.conseillers, href: ROUTES.conseillers },
   { id: "collectivites", label: "Collectivités", prefixe: KIT_COLLECTIVITES_URL, href: KIT_COLLECTIVITES_URL },
 ];

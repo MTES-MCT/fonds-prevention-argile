@@ -78,7 +78,7 @@ Sous-modules notables :
 | `api/rga`, `api/health` | Requêtes spatiales RGA, healthcheck                                                                                                                                                                                                                                                                                                                    |
 
 Le site public porte un menu principal (`shared/components/NavigationPublique`) : prestations éligibles,
-simulateur de vulnérabilité là où il est en ligne, conseiller local, collectivités. Le backoffice garde ses
+simulateur d'éligibilité, simulateur de vulnérabilité là où il est en ligne, conseiller local, collectivités. Le backoffice garde ses
 deux rangées (ADR-0015). Le tunnel porte le même menu, sans les boutons de connexion (ADR-0040 amendé). Les pages de
 prestations (`/travaux-eligibles/…`) y ajoutent un menu latéral par catégorie, tiré de la même liste.
 

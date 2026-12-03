@@ -24,17 +24,18 @@ describe("NavigationPublique", () => {
     vi.clearAllMocks();
   });
 
-  it("propose les quatre entrées de la maquette, reliées aux pages existantes", () => {
+  it("propose les cinq entrées du menu, reliées aux pages existantes", () => {
     afficher("/");
 
     const menu = within(screen.getByRole("navigation", { name: "Menu principal" }));
 
     expect(menu.getByRole("button", { name: "Prestations éligibles" })).toHaveAttribute("aria-expanded", "false");
+    expect(menu.getByRole("link", { name: "Simulateur d'éligibilité" })).toHaveAttribute("href", "/simulateur");
     expect(menu.getByRole("link", { name: "Simulateur de vulnérabilité" })).toHaveAttribute(
       "href",
       "/vulnerabilite-rga"
     );
-    expect(menu.getByRole("link", { name: "Trouver mon AMO" })).toHaveAttribute(
+    expect(menu.getByRole("link", { name: "Trouver mon conseiller local" })).toHaveAttribute(
       "href",
       "/trouver-mon-conseiller-local"
     );
@@ -45,6 +46,7 @@ describe("NavigationPublique", () => {
     afficher("/", false);
 
     expect(screen.queryByRole("link", { name: "Simulateur de vulnérabilité" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Simulateur d'éligibilité" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Collectivités" })).toBeInTheDocument();
   });
 
@@ -60,7 +62,7 @@ describe("NavigationPublique", () => {
     afficher("/kit-de-communication/retour-experience/puy-de-dome");
 
     expect(screen.getByRole("link", { name: "Collectivités" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "Trouver mon AMO" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Trouver mon conseiller local" })).not.toHaveAttribute("aria-current");
     expect(screen.getByRole("button", { name: "Prestations éligibles" })).not.toHaveAttribute("aria-current");
   });
 
