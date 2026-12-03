@@ -1,25 +1,17 @@
 import { getArticleDepartement } from "@/shared/utils/departements.utils";
+import type { LigneHistoriqueCatnat } from "@/features/seo/catnat/domain";
 import type { Coordinates } from "@/shared/types";
 
 import type { TerritoireKit } from "./territoire";
-
-export interface SecheresseClassee {
-  /** Absent d'une reconnaissance que Géorisques n'a pas encore publiée. */
-  codeNor: string | null;
-  dateDebut: string;
-  datePublicationJo: string;
-}
 
 export interface RisqueTerritoire {
   centre: Coordinates;
   echelle: TerritoireKit["type"];
   /** Sécheresses reconnues : arrêtés de la commune, ou épisodes distincts d'un EPCI ou d'un département. */
   total: number;
-  /** Arrêtés de la commune, du plus récent au plus ancien ; vide pour un EPCI ou un département. */
-  secheresses: SecheresseClassee[];
+  /** Décisions de la commune, reconnues ou non, de la plus récente à la plus ancienne ; vide pour un EPCI ou un département. */
+  historique: LigneHistoriqueCatnat[];
 }
-
-export const NB_SECHERESSES_AFFICHEES = 5;
 
 // L'article connu des départements est celui du complément de nom (« de l'Indre ») : on en tire le lieu.
 const LIEUX: Record<string, string> = {
@@ -52,12 +44,6 @@ export function suiteTitreRisque({ type, nom, code }: TerritoireKit): string {
   return ` ${lieuDepartement(code, nom)}`;
 }
 
-/** Date d'un arrêté (« 2019-07-01 ») au format français. */
-export function dateArrete(date: string): string {
-  const [annee, mois, jour] = date.slice(0, 10).split("-");
-  return `${jour}/${mois}/${annee}`;
-}
-
 export interface ModelesPhraseSecheresses {
   un: string;
   plusieurs: string;
@@ -69,12 +55,15 @@ export function phraseSecheresses(
   risque: RisqueTerritoire | null | undefined,
   modeles: ModelesPhraseSecheresses
 ): string | null {
-  if (territoire.type !== "commune" || !risque || risque.secheresses.length === 0) return null;
+  if (territoire.type !== "commune" || !risque || risque.total === 0) return null;
 
   const lieu = lieuCommune(territoire.nom);
-  const annee = risque.secheresses.map(({ dateDebut }) => dateDebut.slice(0, 4)).sort()[0];
-  return (risque.secheresses.length > 1 ? modeles.plusieurs : modeles.un)
+  const annee = risque.historique
+    .filter(({ decision }) => decision === "reconnue")
+    .map(({ dateDebut }) => dateDebut.slice(0, 4))
+    .sort()[0];
+  return (risque.total > 1 ? modeles.plusieurs : modeles.un)
     .replace("{lieu}", lieu.charAt(0).toUpperCase() + lieu.slice(1))
-    .replace("{nombre}", String(risque.secheresses.length))
+    .replace("{nombre}", String(risque.total))
     .replace("{annee}", annee);
 }

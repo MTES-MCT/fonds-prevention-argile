@@ -451,17 +451,7 @@
       "plusieurs": "épisodes de sécheresse classés en catastrophe naturelle dans mon département",
       "aucune": "Aucune sécheresse classée en catastrophe naturelle dans mon département à ce jour"
     },
-    "detail_par_commune": "Le détail des arrêtés s'affiche sur le kit de chaque commune.",
-    "plus_recentes": "plus récentes sur",
-    "table": {
-      "caption": "Sécheresses classées en catastrophe naturelle",
-      "code_nor": "Code NOR",
-      "libelle": "Libellé",
-      "debut": "Début le",
-      "journal_officiel": "Journal officiel du",
-      "secheresse": "Sécheresse",
-      "non_disponible": "Non disponible"
-    }
+    "detail_par_commune": "Le détail des arrêtés s'affiche sur le kit de chaque commune."
   },
   "page_outil": {
     "menu_title": "Tous les outils",

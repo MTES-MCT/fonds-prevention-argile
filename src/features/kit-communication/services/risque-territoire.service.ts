@@ -13,19 +13,18 @@ export async function trouverRisqueTerritoire({ type, code }: TerritoireKit): Pr
   if (type === "departement") {
     const centre = getDepartementByCode(code)?.centre;
     if (!centre) return null;
-    return { centre, echelle: type, total: await getTotalCatnatForDepartementAction(code), secheresses: [] };
+    return { centre, echelle: type, total: await getTotalCatnatForDepartementAction(code), historique: [] };
   }
   if (type === "epci") {
     const centre = getEpciBySiren(code)?.centre;
     if (!centre) return null;
-    return { centre, echelle: type, total: await getTotalCatnatForEpciAction(code), secheresses: [] };
+    return { centre, echelle: type, total: await getTotalCatnatForEpciAction(code), historique: [] };
   }
 
   const centre = getAllCommunes().find(({ codeInsee }) => codeInsee === code)?.centre;
   if (!centre) return null;
 
-  const secheresses = (await getCatnatForCommuneAction(code))
-    .filter(({ decision }) => decision === "reconnue")
-    .map(({ codeNor, dateDebut, datePublicationJo }) => ({ codeNor, dateDebut, datePublicationJo }));
-  return { centre, echelle: type, total: secheresses.length, secheresses };
+  const historique = await getCatnatForCommuneAction(code);
+  const total = historique.filter(({ decision }) => decision === "reconnue").length;
+  return { centre, echelle: type, total, historique };
 }

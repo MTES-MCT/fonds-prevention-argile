@@ -32,7 +32,7 @@ describe("trouverRisqueTerritoire", () => {
     Object.values(actions).forEach((action) => action.mockReset());
   });
 
-  it("donne pour une commune ses sécheresses reconnues, sans les demandes refusées", async () => {
+  it("donne pour une commune tout son historique, et ne compte que les sécheresses reconnues", async () => {
     actions.getCatnatForCommuneAction.mockResolvedValue([
       ligne("reconnue", "2019-07-01"),
       ligne("non_reconnue", "2018-07-01"),
@@ -44,10 +44,7 @@ describe("trouverRisqueTerritoire", () => {
     expect(actions.getCatnatForCommuneAction).toHaveBeenCalledWith("36044");
     expect(risque).toMatchObject({ echelle: "commune", total: 2 });
     expect(risque?.centre).toEqual({ lat: expect.any(Number), lon: expect.any(Number) });
-    expect(risque?.secheresses).toEqual([
-      { codeNor: "INTE0000000A", dateDebut: "2019-07-01", datePublicationJo: "2020-07-10" },
-      { codeNor: "INTE0000000A", dateDebut: "2011-04-01", datePublicationJo: "2020-07-10" },
-    ]);
+    expect(risque?.historique.map(({ decision }) => decision)).toEqual(["reconnue", "non_reconnue", "reconnue"]);
   });
 
   it("donne pour un département ou une intercommunalité le total d'épisodes, sans tableau", async () => {
@@ -57,12 +54,12 @@ describe("trouverRisqueTerritoire", () => {
     expect(await trouverRisqueTerritoire(territoire("departement", "36"))).toMatchObject({
       echelle: "departement",
       total: 86,
-      secheresses: [],
+      historique: [],
     });
     expect(await trouverRisqueTerritoire(territoire("epci", "243600327"))).toMatchObject({
       echelle: "epci",
       total: 43,
-      secheresses: [],
+      historique: [],
     });
   });
 

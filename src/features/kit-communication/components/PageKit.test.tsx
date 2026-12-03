@@ -31,6 +31,15 @@ const ADIL: StructureLocale = {
 };
 const ALOHE: StructureLocale = { ...ADIL, nom: "Alohé", zone: "Pour la métropole de Nancy" };
 
+const ligne = (decision: "reconnue" | "non_reconnue", dateDebut: string) => ({
+  decision,
+  codeNor: decision === "reconnue" ? "INTE0000000A" : null,
+  dateDebut,
+  dateFin: dateDebut,
+  datePublicationJo: dateDebut,
+  motif: decision === "reconnue" ? null : "Sécheresse non caractérisée",
+});
+
 const CHATEAUROUX: TerritoireKit = { type: "commune", nom: "Châteauroux", code: "36044", codesDepartement: ["36"] };
 const BLOIS: TerritoireKit = { type: "commune", nom: "Blois", code: "41018", codesDepartement: ["41"] };
 
@@ -208,7 +217,7 @@ describe("PageKit", () => {
   });
 
   it("montre le risque du territoire quand le site a ses données, sur un territoire éligible seulement", () => {
-    const risque = { centre: { lat: 46.8, lon: 1.69 }, echelle: "commune" as const, total: 0, secheresses: [] };
+    const risque = { centre: { lat: 46.8, lon: 1.69 }, echelle: "commune" as const, total: 0, historique: [] };
     const { rerender } = render(<PageKit territoire={CHATEAUROUX} etat="pilote" risque={risque} />);
     expect(screen.getByRole("heading", { level: 2, name: "Risque argile à Châteauroux" })).toBeInTheDocument();
 
@@ -237,9 +246,10 @@ describe("PageKit", () => {
       centre: { lat: 46.8, lon: 1.69 },
       echelle: "commune" as const,
       total: 2,
-      secheresses: [
-        { codeNor: "INTE2014522A", dateDebut: "2019-07-01", datePublicationJo: "2020-07-10" },
-        { codeNor: "INTX9110334A", dateDebut: "1989-05-01", datePublicationJo: "1991-12-27" },
+      historique: [
+        ligne("non_reconnue", "2022-07-01"),
+        ligne("reconnue", "2019-07-01"),
+        ligne("reconnue", "1989-05-01"),
       ],
     };
     const phrase = "À Châteauroux, 2 sécheresses ont été classées catastrophe naturelle depuis 1989.";

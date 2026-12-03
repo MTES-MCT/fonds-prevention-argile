@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  dateArrete,
-  lieuCommune,
-  phraseSecheresses,
-  suiteTitreRisque,
-  type RisqueTerritoire,
-} from "./risque-territoire";
+import { lieuCommune, phraseSecheresses, suiteTitreRisque, type RisqueTerritoire } from "./risque-territoire";
 import type { TerritoireKit } from "./territoire";
 
 const territoire = (type: TerritoireKit["type"], nom: string, code: string): TerritoireKit => ({
@@ -48,12 +42,20 @@ describe("risque du territoire", () => {
       un: "{lieu}, 1 sécheresse en {annee}.",
       plusieurs: "{lieu}, {nombre} sécheresses depuis {annee}.",
     };
-    const secheresse = (dateDebut: string) => ({ codeNor: null, dateDebut, datePublicationJo: dateDebut });
+    const decision = (dateDebut: string, reconnue = true) => ({
+      decision: reconnue ? ("reconnue" as const) : ("non_reconnue" as const),
+      codeNor: null,
+      dateDebut,
+      dateFin: dateDebut,
+      datePublicationJo: dateDebut,
+      motif: null,
+    });
     const risque = (dates: string[], echelle: RisqueTerritoire["echelle"] = "commune"): RisqueTerritoire => ({
       centre: { lat: 0, lon: 0 },
       echelle,
       total: dates.length,
-      secheresses: dates.map(secheresse),
+      // Une demande non reconnue plus ancienne ne doit ni compter ni dater la phrase.
+      historique: [...dates.map((date) => decision(date)), decision("1980-01-01", false)],
     });
     const blanc = territoire("commune", "Le Blanc", "36018");
 
@@ -64,10 +66,5 @@ describe("risque du territoire", () => {
     expect(phraseSecheresses(blanc, risque([]), modeles)).toBeNull();
     expect(phraseSecheresses(blanc, null, modeles)).toBeNull();
     expect(phraseSecheresses(territoire("departement", "Indre", "36"), risque([], "departement"), modeles)).toBeNull();
-  });
-
-  it("écrit la date d'un arrêté au format français", () => {
-    expect(dateArrete("2019-07-01")).toBe("01/07/2019");
-    expect(dateArrete("2020-07-10T00:00:00.000Z")).toBe("10/07/2020");
   });
 });
