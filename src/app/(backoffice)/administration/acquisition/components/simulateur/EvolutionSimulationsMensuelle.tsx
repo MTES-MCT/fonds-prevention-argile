@@ -25,7 +25,7 @@ const cadre = {
   border: "1px solid var(--border-default-grey)",
 };
 
-/** Deux courbes par mois depuis la première mesure Matomo : visites avec un résultat, et celles au résultat éligible. */
+/** Deux courbes par mois depuis la première mesure Matomo, mois en cours compris et signalé comme partiel. */
 export default function EvolutionSimulationsMensuelle({
   points,
   loading,
@@ -42,7 +42,8 @@ export default function EvolutionSimulationsMensuelle({
 
   const chartData = useMemo(() => {
     if (!points || !aDesVisites || seriesVisibles.length === 0) return null;
-    const labels = points.map((p) => libelleMois(p.mois));
+    // dsfr-chart ne sait pas styler un tronçon : le mois partiel se signale dans son libellé.
+    const labels = points.map((p) => (p.enCours ? `${libelleMois(p.mois)} (en cours)` : libelleMois(p.mois)));
     return {
       x: JSON.stringify(seriesVisibles.map(() => labels)),
       y: JSON.stringify(seriesVisibles.map((s) => points.map(s.valeur))),
@@ -59,6 +60,10 @@ export default function EvolutionSimulationsMensuelle({
     });
 
   const depuis = points?.length ? ` depuis ${libelleMois(points[0].mois, "long")}` : "";
+  const moisEnCours = points?.find((p) => p.enCours);
+  const mentionMoisEnCours = moisEnCours
+    ? ` Le dernier point, ${libelleMois(moisEnCours.mois, "long")}, est le mois en cours : il est partiel.`
+    : "";
 
   return (
     <div style={cadre}>
@@ -70,11 +75,12 @@ export default function EvolutionSimulationsMensuelle({
           </button>
           <span className="fr-tooltip fr-placement" id={tooltipId} role="tooltip">
             Données Matomo, anonymes comprises : visites ayant affiché un résultat, avec ou sans création de compte.
-            Même mesure que l&apos;entonnoir. La courbe commence au premier mois où Matomo a enregistré des évènements.
+            Même mesure que l&apos;entonnoir. La courbe commence au premier mois où Matomo a enregistré des évènements
+            et finit sur le mois en cours, dont la valeur monte jusqu&apos;à la fin du mois.
           </span>
         </h2>
         <p className="fr-text--xs fr-mb-0" style={{ color: "var(--text-mention-grey)" }}>
-          Mois complets{depuis}, mois en cours exclu. Suit le département et le partenaire, pas la période.
+          {`Par mois${depuis}.${mentionMoisEnCours} Suit le département et le partenaire, pas la période.`}
         </p>
       </div>
 
@@ -100,7 +106,7 @@ export default function EvolutionSimulationsMensuelle({
 
         {!loading && !erreur && !aDesVisites && (
           <p className="fr-text--sm fr-mb-0" style={{ color: "var(--text-mention-grey)" }}>
-            Aucune visite avec un résultat sur les mois complets.
+            Aucune visite avec un résultat.
           </p>
         )}
 

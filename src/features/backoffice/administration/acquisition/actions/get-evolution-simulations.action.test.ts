@@ -18,7 +18,7 @@ import { checkBackofficePermission } from "@/features/auth/permissions/services/
 import { getEvolutionSimulations } from "../services/evolution-simulations.service";
 import { getEvolutionSimulationsAction } from "./get-evolution-simulations.action";
 
-const POINTS = [{ mois: "2026-01", total: 608, eligibles: 156 }];
+const POINTS = [{ mois: "2026-01", total: 608, eligibles: 156, enCours: false }];
 
 describe("getEvolutionSimulationsAction", () => {
   beforeEach(() => {

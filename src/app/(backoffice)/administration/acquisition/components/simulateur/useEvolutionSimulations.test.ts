@@ -8,7 +8,7 @@ vi.mock("@/features/backoffice/administration/acquisition/actions/get-evolution-
 }));
 
 const action = vi.mocked(getEvolutionSimulationsAction);
-const POINTS = [{ mois: "2026-01", total: 608, eligibles: 156 }];
+const POINTS = [{ mois: "2026-01", total: 608, eligibles: 156, enCours: false }];
 
 describe("useEvolutionSimulations", () => {
   beforeEach(() => vi.clearAllMocks());

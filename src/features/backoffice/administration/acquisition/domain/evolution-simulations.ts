@@ -5,6 +5,8 @@ export interface PointEvolutionSimulations {
   mois: string;
   total: number;
   eligibles: number;
+  /** Mois en cours : la valeur est partielle et monte jusqu'à la fin du mois. */
+  enCours: boolean;
 }
 
 const CLE_MOIS = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -15,7 +17,8 @@ const CLE_MOIS = /^\d{4}-(0[1-9]|1[0-2])$/;
  * passerait pour une absence de visites. Un mois vide après la première mesure reste à zéro.
  */
 export function construireEvolutionSimulations(
-  evenementsParMois: Map<string, Map<string, number>>
+  evenementsParMois: Map<string, Map<string, number>>,
+  moisEnCours: string
 ): PointEvolutionSimulations[] {
   const mois = [...evenementsParMois.keys()].sort();
   const cleInattendue = mois.find((cle) => !CLE_MOIS.test(cle));
@@ -30,16 +33,22 @@ export function construireEvolutionSimulations(
     const evenements = evenementsParMois.get(cle);
     const eligibles = evenements?.get(MATOMO_EVENTS.SIMULATEUR_RESULT_ELIGIBLE) ?? 0;
     const nonEligibles = evenements?.get(MATOMO_EVENTS.SIMULATEUR_RESULT_NON_ELIGIBLE) ?? 0;
-    return { mois: cle, total: eligibles + nonEligibles, eligibles };
+    return { mois: cle, total: eligibles + nonEligibles, eligibles, enCours: cle === moisEnCours };
   });
 }
 
-/** Plage Matomo des mois complets, du mois de `depuis` au mois précédant `maintenant` ; null s'il n'y en a aucun. */
-export function plageMoisComplets(depuis: Date, maintenant: Date): { debut: Date; fin: Date } | null {
+/** Plage Matomo du premier jour du mois de `depuis` à aujourd'hui : le mois en cours y est, partiel. */
+export function plageDepuisLancement(depuis: Date, maintenant: Date): { debut: Date; fin: Date } {
   // Getters locaux, comme `formaterDateMatomo` : mélanger UTC et local décalerait le mois de départ.
-  const debut = new Date(depuis.getFullYear(), depuis.getMonth(), 1);
-  const fin = new Date(maintenant.getFullYear(), maintenant.getMonth(), 0);
-  return debut > fin ? null : { debut, fin };
+  return {
+    debut: new Date(depuis.getFullYear(), depuis.getMonth(), 1),
+    fin: new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate()),
+  };
+}
+
+/** Clé Matomo du mois d'une date, dans le fuseau local comme les dates envoyées : "AAAA-MM". */
+export function cleMois(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 }
 
 /** "2026-01" → "janv. 2026", ou "janvier 2026" en format long. */

@@ -10,13 +10,14 @@ import {
 } from "../adapters/matomo-api.adapter";
 import { formaterDateMatomo } from "../domain/decoupage-periode";
 import {
+  cleMois,
   construireEvolutionSimulations,
-  plageMoisComplets,
+  plageDepuisLancement,
   type PointEvolutionSimulations,
 } from "../domain/evolution-simulations";
 
 /**
- * Visites avec un résultat par mois complet depuis le lancement, anonymes comprises.
+ * Visites avec un résultat par mois depuis le lancement, mois en cours compris, anonymes comprises.
  * Lève si Matomo échoue ou si le département demandé n'a pas de dimension configurée :
  * l'appelant affiche « Indisponible », jamais une courbe à zéro.
  */
@@ -25,8 +26,7 @@ export async function getEvolutionSimulations(
   partner?: PartnerKey | null,
   maintenant: Date = new Date()
 ): Promise<PointEvolutionSimulations[]> {
-  const plage = plageMoisComplets(SERVICE_START_DATE, maintenant);
-  if (!plage) return [];
+  const plage = plageDepuisLancement(SERVICE_START_DATE, maintenant);
 
   let segmentDepartement: string | undefined;
   if (codeDepartement) {
@@ -35,12 +35,12 @@ export async function getEvolutionSimulations(
     segmentDepartement = buildDepartementSegment(toOfficialCodeDepartement(codeDepartement), dimensionId);
   }
 
-  // Un seul appel en `month` sur des mois entiers : archives déjà calculées, aucun bord à combler (ADR-0033).
+  // Un seul appel en `month` : la plage part d'un 1er du mois et finit aujourd'hui, aucun bord ne déborde (ADR-0033).
   const evenementsParMois = await fetchMatomoEventsParSousPeriode({
     period: "month",
     date: `${formaterDateMatomo(plage.debut)},${formaterDateMatomo(plage.fin)}`,
     segment: combineSegments(segmentDepartement, buildPartnerSegment(partner)),
   });
 
-  return construireEvolutionSimulations(evenementsParMois);
+  return construireEvolutionSimulations(evenementsParMois, cleMois(maintenant));
 }

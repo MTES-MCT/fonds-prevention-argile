@@ -6,8 +6,8 @@ import EvolutionSimulationsMensuelle from "./EvolutionSimulationsMensuelle";
 vi.mock("@/shared/hooks/useDsfrChart", () => ({ useDsfrChart: () => true }));
 
 const POINTS = [
-  { mois: "2026-01", total: 608, eligibles: 156 },
-  { mois: "2026-02", total: 2538, eligibles: 411 },
+  { mois: "2026-01", total: 608, eligibles: 156, enCours: false },
+  { mois: "2026-02", total: 2538, eligibles: 411, enCours: false },
 ];
 
 const attribut = (container: HTMLElement, nom: string) =>
@@ -26,7 +26,23 @@ describe("EvolutionSimulationsMensuelle", () => {
       [608, 2538],
       [156, 411],
     ]);
-    expect(screen.getByText(/depuis janvier 2026, mois en cours exclu/)).toBeTruthy();
+    expect(screen.getByText(/^Par mois depuis janvier 2026\. Suit le département/)).toBeTruthy();
+  });
+
+  it("garde le mois en cours sur l'axe et le signale comme partiel", () => {
+    const { container } = render(
+      <EvolutionSimulationsMensuelle
+        points={[...POINTS, { mois: "2026-03", total: 295, eligibles: 63, enCours: true }]}
+        loading={false}
+      />
+    );
+
+    expect(attribut(container, "x")[0]).toEqual(["janv. 2026", "févr. 2026", "mars 2026 (en cours)"]);
+    expect(attribut(container, "y")).toEqual([
+      [608, 2538, 295],
+      [156, 411, 63],
+    ]);
+    expect(screen.getByText(/Le dernier point, mars 2026, est le mois en cours : il est partiel\./)).toBeTruthy();
   });
 
   it("retire une courbe décochée", async () => {
@@ -60,10 +76,13 @@ describe("EvolutionSimulationsMensuelle", () => {
 
   it("distingue une série sans visite d'un échec", () => {
     const { container } = render(
-      <EvolutionSimulationsMensuelle points={[{ mois: "2026-03", total: 0, eligibles: 0 }]} loading={false} />
+      <EvolutionSimulationsMensuelle
+        points={[{ mois: "2026-03", total: 0, eligibles: 0, enCours: true }]}
+        loading={false}
+      />
     );
 
-    expect(screen.getByText("Aucune visite avec un résultat sur les mois complets.")).toBeTruthy();
+    expect(screen.getByText("Aucune visite avec un résultat.")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
     expect(container.querySelector("line-chart")).toBeNull();
   });

@@ -35,16 +35,32 @@ describe("getEvolutionSimulations", () => {
     vi.mocked(fetchMatomoEventsParSousPeriode).mockResolvedValue(reponse);
   });
 
-  it("demande en un appel les mois entiers, du lancement au mois précédent", async () => {
+  it("demande en un appel tous les mois, du lancement à aujourd'hui", async () => {
     const points = await getEvolutionSimulations(undefined, null, MAINTENANT);
 
     expect(fetchMatomoEventsParSousPeriode).toHaveBeenCalledTimes(1);
     expect(fetchMatomoEventsParSousPeriode).toHaveBeenCalledWith({
       period: "month",
-      date: "2025-10-01,2026-11-30",
+      date: "2025-10-01,2026-12-03",
       segment: undefined,
     });
-    expect(points).toEqual([{ mois: "2026-01", total: 608, eligibles: 156 }]);
+    expect(points).toEqual([{ mois: "2026-01", total: 608, eligibles: 156, enCours: false }]);
+  });
+
+  it("marque le mois d'aujourd'hui comme mois en cours", async () => {
+    vi.mocked(fetchMatomoEventsParSousPeriode).mockResolvedValue(
+      new Map([
+        ["2026-11", new Map([["simulateur_result_eligible", 716]])],
+        ["2026-12", new Map([["simulateur_result_eligible", 63]])],
+      ])
+    );
+
+    const points = await getEvolutionSimulations(undefined, null, MAINTENANT);
+
+    expect(points.map((p) => [p.mois, p.enCours])).toEqual([
+      ["2026-11", false],
+      ["2026-12", true],
+    ]);
   });
 
   it("filtre sur le département au format officiel", async () => {
