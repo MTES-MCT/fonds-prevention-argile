@@ -29,14 +29,14 @@ export function RisqueArgile({ territoire, risque }: RisqueArgileProps) {
       <div className="fr-container">
         <div className="fr-p-3w bg-(--background-default-grey)">
           <div className="fr-grid-row fr-grid-row--gutters">
-            <div className="fr-col-12 fr-col-lg-5">
+            <div className="fr-col-12 fr-col-lg-4">
               <h2 className="fr-h5">
                 {textes.title}
                 {suiteTitreRisque(territoire)}
               </h2>
               <CarteRisque centre={risque.centre} echelle={risque.echelle} />
             </div>
-            <div className="fr-col-12 fr-col-lg-7">
+            <div className="fr-col-12 fr-col-lg-8">
               {risque.historique.length > 0 ? (
                 // Même tableau que la page habitants de la commune : reconnaissances et demandes non reconnues.
                 <CatnatHistorique lignes={risque.historique} nomCommune={territoire.nom} />
