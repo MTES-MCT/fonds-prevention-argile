@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { getServerEnv, getClientEnv } from "@/shared/config/env.config";
 import type {
+  GranulariteVisites,
   MatomoVisitsResponse,
   MatomoEventActionResponse,
   VisiteursUniquesDates,
@@ -20,6 +21,11 @@ export function buildPartnerSegment(partner?: PartnerKey | null): string | undef
   const host = PARTNER_REFERRERS[partner];
   if (!host) return undefined;
   return `referrerName==${host}`;
+}
+
+/** Segment Matomo filtrant sur la Custom Dimension département. */
+export function buildDepartementSegment(codeDepartement: string, dimensionId: number): string {
+  return `dimension${dimensionId}==${codeDepartement}`;
 }
 
 /**
@@ -446,21 +452,30 @@ function sumEventCounts(data: MatomoEventActionApiResponse, methode: string): Ma
   const rowsPerPeriode = Array.isArray(data) ? [data] : Object.values(data ?? {});
 
   for (const rows of rowsPerPeriode) {
-    if (!Array.isArray(rows)) {
-      throw new Error(`Reponse Matomo inattendue (${methode}): sous-periode non tabulaire`);
-    }
-    for (const row of rows) {
-      // Number(...) : sur une reponse multi-sous-periode, Matomo serialise parfois nb_visits en
-      // string — sans conversion, `0 + "234"` concatene ("0234") au lieu d'additionner.
-      const valeur = Number(row.nb_visits);
-      if (!Number.isFinite(valeur)) {
-        throw new Error(`Reponse Matomo inattendue (${methode}): compteur non numerique`);
-      }
-      eventCounts.set(row.label, (eventCounts.get(row.label) ?? 0) + valeur);
+    for (const [label, valeur] of compterLignesEvents(rows, methode)) {
+      eventCounts.set(label, (eventCounts.get(label) ?? 0) + valeur);
     }
   }
 
   return eventCounts;
+}
+
+/** `nb_visits` par label d'event pour les lignes d'une seule sous-période. */
+function compterLignesEvents(rows: unknown, methode: string): Map<string, number> {
+  if (!Array.isArray(rows)) {
+    throw new Error(`Reponse Matomo inattendue (${methode}): sous-periode non tabulaire`);
+  }
+  const compteurs = new Map<string, number>();
+  for (const row of rows as MatomoEventActionResponse[]) {
+    // Number(...) : sur une reponse multi-sous-periode, Matomo serialise parfois nb_visits en
+    // string — sans conversion, `0 + "234"` concatene ("0234") au lieu d'additionner.
+    const valeur = Number(row.nb_visits);
+    if (!Number.isFinite(valeur)) {
+      throw new Error(`Reponse Matomo inattendue (${methode}): compteur non numerique`);
+    }
+    compteurs.set(row.label, (compteurs.get(row.label) ?? 0) + valeur);
+  }
+  return compteurs;
 }
 
 /**
@@ -535,6 +550,42 @@ export async function fetchMatomoEvents(options?: {
 }
 
 /**
+ * Même comptage que `fetchMatomoEvents`, mais gardé par sous-période au lieu d'être sommé :
+ * une entrée par clé Matomo ("2026-01" en `month`), vide si la sous-période n'a aucun évènement.
+ */
+export async function fetchMatomoEventsParSousPeriode(options: {
+  period: GranulariteVisites;
+  date: string;
+  segment?: string;
+}): Promise<Map<string, Map<string, number>>> {
+  const config = getMatomoConfig();
+  const methode = "Events.getAction (par sous-periode)";
+
+  const data = await fetchMatomoApi<MatomoEventActionApiResponse>(
+    {
+      module: "API",
+      method: "Events.getAction",
+      idSite: config.siteId,
+      period: options.period,
+      date: options.date,
+      format: "JSON",
+      token_auth: config.apiToken,
+      flat: "1",
+      segment: options.segment,
+    },
+    config.apiUrl,
+    "label-visites"
+  );
+
+  // Un tableau plat est la réponse d'une seule période : la série n'aurait qu'un point sans date.
+  if (Array.isArray(data) || data === null || typeof data !== "object") {
+    throw new Error(`Reponse Matomo inattendue (${methode}): pas de sous-periodes`);
+  }
+
+  return new Map(Object.entries(data).map(([cle, rows]) => [cle, compterLignesEvents(rows, methode)]));
+}
+
+/**
  * Récupère le nombre d'events Matomo par action, filtré par département via Custom Dimension.
  * Retourne une Map<eventName, count> en un seul appel API.
  *
@@ -548,7 +599,7 @@ export async function fetchMatomoEventsByDepartment(
   options?: { period?: string; date?: string; extraSegment?: string }
 ): Promise<Map<string, number>> {
   const config = getMatomoConfig();
-  const baseSegment = `dimension${dimensionId}==${codeDepartement}`;
+  const baseSegment = buildDepartementSegment(codeDepartement, dimensionId);
   const segment = combineSegments(baseSegment, options?.extraSegment) ?? baseSegment;
 
   const data = await fetchMatomoApi<MatomoEventActionApiResponse>(
