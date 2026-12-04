@@ -15,6 +15,7 @@ import SavoirSiConcerneSection from "./components/SavoirSiConcerneSection";
 import QuelsSontTravauxEligiblesSection from "./components/QuelsSontTravauxEligiblesSection";
 import PourEnSavoirPlusSection from "./components/PourEnSavoirPlusSection";
 import FaqSection from "./components/FaqSection";
+import CollectivitesSection from "./components/CollectivitesSection";
 import QuiSommesNousSection from "./components/QuiSommesNousSection";
 import ConseillersLocauxAllersVersSection from "./components/ConseillersLocauxAllersVersSection";
 
@@ -50,6 +51,7 @@ export default function Home() {
         <QuelsSontTravauxEligiblesSection />
         <PourEnSavoirPlusSection />
         <FaqSection />
+        <CollectivitesSection />
         <QuiSommesNousSection />
       </div>
     </>

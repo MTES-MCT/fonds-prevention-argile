@@ -309,6 +309,55 @@ de dépôt avec la palette Tailwind (`border-blue-500`, `bg-blue-50`) au lieu de
 **Préalable** : un composant partagé, paramétré par le modèle, le texte, l'action et la case de purge,
 puis une recette des imports AMO et Aller-vers, déjà validés et donc à retester.
 
+## Kit de communication
+
+### Reprendre les autres listes de suggestions avec `ChampSuggestions`
+
+Le champ de territoire du kit repose depuis le 1er décembre 2026 sur `ChampSuggestions`
+(`src/shared/components/ChampSuggestions`), calqué sur le champ « Territoire » de la page d'accueil
+d'[Aides-territoires](https://aides-territoires.beta.gouv.fr/) : une ligne par proposition, la nature
+entre parenthèses (« Nancy (Commune - 54000, 54100) »), sans titre de groupe. `SelectMultiple`
+(administration des structures) et `AddressAutocompleteInput` (création de dossier) gardent chacun leur
+propre liste.
+
+**Préalable** : une recette du champ du kit, puis décider si la sélection multiple entre dans le
+composant ou reste à part.
+
+### Carte et sécheresses classées : 2 596 communes des départements pilotes sans données
+
+Le bloc « Risque argile à … » du kit réutilise les données des pages habitants : centre de la carte
+(`features/seo/data/generated`) et arrêtés de catastrophe naturelle, importés pour les 150 communes les
+plus peuplées de chaque département pilote (dans le Nord, aucune commune de moins de 3 500 habitants). Les 2 596 autres communes de ces départements n'ont ni l'un
+ni l'autre : leur kit n'affiche pas le bloc. Une intercommunalité ou un département n'affiche qu'un total
+d'épisodes, sans tableau.
+
+**Préalable** : choisir entre étendre l'import à toutes les communes des départements pilotes (import
+hebdomadaire 2,6 fois plus long) et se replier sur la carte et le total de l'intercommunalité.
+
+### Brancher les trois boutons posés sans action sur la page du kit
+
+« Télécharger l'affiche A4 (PDF) », « Imprimer une fiche mémo » et « Télécharger tout le kit (.zip) »
+sont affichés comme sur la maquette, mais ne font rien (`BoutonAVenir`, `PageKit.tsx`). À ne pas mettre
+en production tels quels : un bouton qui ne répond pas passe pour une panne.
+
+**Préalable** : l'équipe arrête le format de l'affiche, le contenu de la fiche mémo et celui de l'archive.
+
+### Livrer les 14 pages d'outils restantes du kit
+
+Chaque outil a sa page, générique (`/kit-de-communication/outils/[outil]`) et par territoire
+(`/kit-de-communication/territoire/[slug]/outils/[outil]`), avec un menu latéral entre outils. Les quatre
+outils faits de messages sont livrés (PanneauPocket, réseaux sociaux, bulletin, campagne e-mail). Les liens
+vers les 14 autres passent par `urlOutilKit`
+(`kit-routes.ts`) et mènent encore au kit Notion (`/kit`). Livrer un outil : son contenu dans
+`outils/content/`, son identifiant dans `OUTILS_LIVRES`.
+
+Le gabarit ne sait rendre que des messages à copier. Les outils d'une autre nature (affiche, flyers,
+vidéos, code du simulateur, tableau des éléments de langage) demandent chacun leur rendu.
+
+**Préalable** : valider les quatre pages livrées, puis choisir l'ordre des outils. Le bloc « Besoin d'aide »
+donne l'adresse de contact du site ; le prototype y mettait l'adresse d'une personne de l'équipe, à
+confirmer avant de la publier.
+
 ## Sécurité et dépendances
 
 ### Migration Next 16, ESLint 10, `@vitejs/plugin-react` 6, remplacement de `@react-email/components`

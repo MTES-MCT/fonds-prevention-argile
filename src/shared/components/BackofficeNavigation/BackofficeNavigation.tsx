@@ -11,6 +11,7 @@ import { AGENT_TABS } from "@/features/backoffice/espace-agent/shared/domain/val
 import type { AmoTab } from "@/features/backoffice/espace-agent/shared/domain/types/amo-tab.types";
 import { getNombreDossiersAction } from "@/features/backoffice/espace-agent/dossiers/actions";
 import { CountBadge } from "@/shared/components/CountBadge";
+import { estCheminBackoffice } from "./backoffice-prefixes";
 
 /**
  * Navigation backoffice unifiée (ADR-0015).
@@ -23,7 +24,6 @@ import { CountBadge } from "@/shared/components/CountBadge";
  * site public). La nav n'est qu'un affichage ; la barrière reste les gardes de
  * layout / page / Server Actions.
  */
-const BACKOFFICE_PREFIXES = ["/administration", "/espace-agent"];
 
 const ADMIN_ROOT = "/administration";
 
@@ -114,7 +114,7 @@ export function BackofficeNavigation() {
   const showAgent = useCanAccessEspaceAgent();
 
   // Garde de chemin : hors backoffice (site public), aucune barre.
-  if (!BACKOFFICE_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+  if (!estCheminBackoffice(pathname)) {
     return null;
   }
 

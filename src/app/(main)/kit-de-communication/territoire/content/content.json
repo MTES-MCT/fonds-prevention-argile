@@ -1,0 +1,475 @@
+{
+  "meta": {
+    "title": "Kit de communication de votre territoire | Fonds Prévention Argile",
+    "description": "Messages prêts à publier, affiche, réponses aux questions des habitants et tous les outils pour informer sur le risque argile et les aides de l'État."
+  },
+  "fil_ariane": {
+    "kit": "Collectivités",
+    "page": "Territoire"
+  },
+  "entete": {
+    "title": "Kit de communication",
+    "territoire_label": "Votre territoire",
+    "badge_pilote": "Département pilote du fonds",
+    "badge_hors": "Hors expérimentation",
+    "changer": "Changer de territoire",
+    "modale_text": "Tous les éléments du kit de communication seront mis à jour pour le nouveau territoire.",
+    "modale_label": "Nom ou code postal",
+    "territoire_placeholder": "Ex : Commune, EPCI, CP…",
+    "fermer": "Annuler",
+    "alerte_hors": {
+      "title": "Votre territoire n'est pas dans l'expérimentation",
+      "avant_departement": "Le fonds est ouvert dans 11 départements pilotes, dont votre département",
+      "apres_departement": "ne fait pas partie pour le moment : vos habitants ne peuvent pas bénéficier de ses aides.",
+      "informer": "Vous pouvez tout de même les informer sur le risque argile.",
+      "informer_et_orienter": "Vous pouvez tout de même les informer sur le risque argile et les orienter vers le test de vulnérabilité."
+    }
+  },
+  "commencer": {
+    "title": "Pour commencer en quelques minutes",
+    "text": "Deux actions simples : publier un message et installer une affiche A4.",
+    "legende_a_completer": "Les champs surlignés en orange sont à compléter selon votre territoire",
+    "messages_title": "Publier un message",
+    "onglets_label": "Canal de diffusion",
+    "copier": "Copier le message",
+    "copie": "Message copié",
+    "tous_les_messages": "Voir tous les messages : aides financières, diagnostic…",
+    "contact": {
+      "generique": "[Nom de la structure locale] : 📞 [numéro] ✉️ [e-mail]",
+      "email": "📧",
+      "telephone": "📞",
+      "adresse": "📍",
+      "horaires": "🕘"
+    },
+    "canaux": [
+      {
+        "id": "panneaupocket",
+        "onglet": "PanneauPocket, IntraMuros",
+        "title": "Message de lancement",
+        "paragraphes": [
+          "🏠 Votre maison est-elle exposée au risque sécheresse et aux fissures ?\nDans notre département, l'État finance jusqu'à 90 % du coût d'un diagnostic et jusqu'à 80 % du coût des travaux de prévention.",
+          "👉 En 2 minutes, vous saurez si vous avez droit aux aides de l'État en cliquant ici : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=panneaupocket",
+          "Et [nom de la structure locale] répond à toutes vos questions !"
+        ],
+        "contact": true
+      },
+      {
+        "id": "reseaux",
+        "onglet": "Réseaux sociaux",
+        "title": "Message de lancement",
+        "paragraphes": [
+          "🏠 Votre maison est-elle exposée aux fissures liées aux sécheresses ?\nL'État finance jusqu'à 90 % d'un diagnostic et jusqu'à 80 % de travaux préventifs pour les propriétaires occupants situés en zone à risque. Et [nom de la structure locale] répond à toutes vos questions !\n👉 Testez votre éligibilité en 2 minutes en cliquant ici : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=rs"
+        ],
+        "contact": true
+      },
+      {
+        "id": "bulletin",
+        "onglet": "Bulletin municipal",
+        "title": "Sécheresse : des aides pour protéger votre maison",
+        "paragraphes": [
+          "Les épisodes de sécheresse peuvent fragiliser certaines maisons construites sur des sols argileux et provoquer l'apparition de fissures. Pour aider les propriétaires à agir avant que les dégâts ne deviennent importants, l'État expérimente un dispositif d'aide dans notre département. Selon votre situation, il peut financer de 50 à 90 % du coût d'un diagnostic et des travaux de prévention, avec un accompagnement par des professionnels. Depuis le 1er mai 2026, les conditions d'accès ont été élargies afin de permettre à davantage de propriétaires de protéger leur logement.",
+          "Comment en bénéficier ?\n– Testez votre éligibilité en 3 minutes sur le site officiel du Fonds de prévention argile : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=bulletin\n– Renseignez-vous auprès de votre conseiller local de [nom de la structure locale] qui répond à toutes vos questions.\n📞 [numéro]\n✉️ [e-mail]"
+        ]
+      }
+    ],
+    "affiche": {
+      "title_personnalisee": "Affiche personnalisée A4 à imprimer",
+      "title_generique": "Affiche A4 générique à imprimer",
+      "telecharger": "Télécharger l'affiche A4 (PDF)",
+      "secheresses": {
+        "un": "{lieu}, 1 sécheresse a été classée catastrophe naturelle, en {annee}.",
+        "plusieurs": "{lieu}, {nombre} sécheresses ont été classées catastrophe naturelle depuis {annee}."
+      },
+      "apercu_label": "Aperçu de l'affiche A4",
+      "service": "Fonds Prévention Argile",
+      "baseline": ["Retrait Gonflement des Argiles", "Aides aux ménages"],
+      "title": "Fissures, sécheresse : protégez votre maison et vos proches",
+      "image": {
+        "src": "/images/kit-de-communication/hero.webp",
+        "width": 1020,
+        "height": 752
+      },
+      "text": "Le sol argileux bouge avec la sécheresse et les pluies. Des gestes simples limitent les dégâts.",
+      "aide": "Une aide de l'État peut vous aider à faire diagnostiquer votre maison.",
+      "qr_code": "/images/kit-de-communication/qr-code-site.png",
+      "pied_eligible": "Testez votre éligibilité et contactez votre conseiller local sur :",
+      "site": "https://fonds-prevention-argile.beta.gouv.fr"
+    },
+    "legende_complete": "Les champs surlignés en bleu sont complétés selon votre territoire (le surlignage n'apparaîtra pas sur les documents téléchargés)"
+  },
+  "faq": {
+    "title": "Réponses simples aux questions fréquentes des habitants",
+    "tous_les_elements": "Voir tous les éléments de langage",
+    "fiche_memo": "Imprimer une fiche mémo",
+    "questions": [
+      {
+        "question": "Qu'est-ce que le retrait-gonflement des argiles ?",
+        "blocs": [
+          {
+            "text": "Certains sols contiennent de l'argile. Quand il fait sec, ils se rétractent ; quand il pleut, ils gonflent. Ces mouvements répétés sous les fondations peuvent provoquer des fissures, des portes ou fenêtres qui coincent, des cloisons qui se décollent ou des canalisations enterrées qui cassent. Les fuites d'eau, un mauvais drainage ou des arbres trop proches aggravent le phénomène."
+          }
+        ],
+        "conseillers": false
+      },
+      {
+        "question": "Ma maison est-elle concernée ?",
+        "blocs": [
+          {
+            "text": "La carte d'exposition est consultable sur",
+            "lien": {
+              "label": "Géorisques",
+              "href": "https://www.georisques.gouv.fr"
+            }
+          },
+          {
+            "text": "Pour savoir ce qui fragilise sa maison et les gestes simples pour la protéger, l'habitant peut faire le test de vulnérabilité : 10 étapes, environ 5 minutes, sans inscription, sur fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga.",
+            "test_vulnerabilite": true
+          }
+        ],
+        "conseillers": false
+      },
+      {
+        "question": "J'ai des fissures, que dois-je faire ?",
+        "blocs": [
+          {
+            "text": "1. Signaler les dégâts en mairie : la commune peut demander à la préfecture la reconnaissance de l'état de catastrophe naturelle, dans un délai de 24 mois après l'événement."
+          },
+          {
+            "text": "2. Si un arrêté de catastrophe naturelle est publié, déclarer le sinistre à son assureur au plus tard 30 jours après sa publication."
+          },
+          {
+            "pour": ["pilote", "generique"],
+            "text": "À noter (départements de l'expérimentation) : le fonds de prévention s'adresse aux maisons peu ou pas sinistrées. Une demande d'indemnisation en cours rend inéligible, et des fissures de plus de 5 mm excluent la phase travaux."
+          },
+          {
+            "text": "Sources : service-public.gouv.fr (fiche F3078), code des assurances art. L125-1."
+          }
+        ],
+        "conseillers": false
+      },
+      {
+        "question": "Comment protéger ma maison ?",
+        "blocs": [
+          {
+            "liste": [
+              "L'eau : éloigner les eaux de pluie des murs, faire rechercher les fuites des canalisations enterrées.",
+              "La végétation : éviter les arbres près de la maison, ou poser un écran anti-racines.",
+              "Le sol autour des fondations : un trottoir ou une membrane étanche limite l'assèchement."
+            ]
+          },
+          {
+            "text": "Un diagnostic par un professionnel permet de savoir quels travaux sont utiles pour sa maison."
+          }
+        ],
+        "conseillers": false
+      },
+      {
+        "question": "Existe-t-il une aide ?",
+        "blocs": [
+          {
+            "pour": ["pilote"],
+            "text": "Oui, dans votre département. Le Fonds de prévention argile finance, sous conditions :"
+          },
+          {
+            "pour": ["pilote"],
+            "liste": [
+              "un diagnostic de la maison, pris en charge de 70 à 90 % selon les revenus ;",
+              "puis, si le diagnostic le recommande, des travaux de prévention, pris en charge de 50 à 80 %."
+            ]
+          },
+          {
+            "pour": ["generique"],
+            "text": "Dans les 11 départements de l'expérimentation (Allier, Alpes-de-Haute-Provence, Dordogne, Gers, Indre, Lot-et-Garonne, Meurthe-et-Moselle, Nord, Puy-de-Dôme, Tarn, Tarn-et-Garonne), le Fonds de prévention argile finance, sous conditions, un diagnostic de la maison (70 à 90 % selon les revenus) puis des travaux de prévention (50 à 80 %)."
+          },
+          {
+            "pour": ["hors"],
+            "text": "L'État expérimente une aide à la prévention dans 11 départements : Allier, Alpes-de-Haute-Provence, Dordogne, Gers, Indre, Lot-et-Garonne, Meurthe-et-Moselle, Nord, Puy-de-Dôme, Tarn, Tarn-et-Garonne. Ailleurs, il n'existe pas d'aide de ce fonds à ce jour."
+          },
+          {
+            "pour": ["hors"],
+            "test_vulnerabilite": true,
+            "text": "Le test de vulnérabilité en ligne reste utile pour connaître les points faibles de sa maison."
+          }
+        ],
+        "conseillers": false
+      },
+      {
+        "question": "Qui peut répondre à mes questions ?",
+        "blocs": [
+          {
+            "pour": ["pilote", "generique"],
+            "text": "Dans les départements de l'expérimentation, un conseiller local missionné par l'État répond gratuitement. Ses coordonnées sont sur",
+            "lien": {
+              "label": "Trouver mon conseiller local",
+              "href": "/trouver-mon-conseiller-local"
+            }
+          },
+          {
+            "pour": ["hors"],
+            "text": "Pour une question d'assurance, son assureur. Pour la carte des risques, Géorisques. Pour un signalement de dégâts, l'accueil de la mairie."
+          }
+        ],
+        "conseillers": true
+      },
+      {
+        "question": "Comment savoir si je suis éligible au Fonds Prévention Argile ?",
+        "blocs": [
+          {
+            "pour": ["pilote", "generique"],
+            "text": "Conditions principales : être propriétaire et y habiter, maison individuelle non mitoyenne de 15 ans ou plus, en zone d'exposition forte, assurance habitation en cours, plafonds de ressources."
+          },
+          {
+            "pour": ["pilote", "generique"],
+            "text": "Le simulateur d'éligibilité vérifie ces critères en ligne sur fonds-prevention-argile.beta.gouv.fr/simulateur ; si le foyer est éligible, il poursuit sa demande en ligne."
+          },
+          {
+            "pour": ["hors"],
+            "text": "Le fonds n'est ouvert que dans les 11 départements de l'expérimentation, dont votre département ne fait pas partie pour le moment."
+          }
+        ],
+        "conseillers": false
+      }
+    ],
+    "conseillers_intro": "Un conseiller local, missionné par l'État dans le département, répond gratuitement :"
+  },
+  "outils": {
+    "title": "Tous les outils du kit",
+    "text": "18 outils prêts à l'emploi et personnalisés pour votre territoire.",
+    "telecharger": "Télécharger tout le kit (.zip)",
+    "categories": [
+      {
+        "title": "Messages à publier",
+        "text": "Textes courts à copier-coller sur vos canaux.",
+        "outils": [
+          {
+            "id": "panneaupocket",
+            "icon": "fr-icon-question-answer-line",
+            "title": "PanneauPocket et IntraMuros",
+            "text": "Messages courts à diffuser sur votre territoire"
+          },
+          {
+            "id": "reseaux",
+            "icon": "fr-icon-chat-3-line",
+            "title": "Posts réseaux sociaux",
+            "text": "Séries de posts prêts à être publiés sur vos réseaux sociaux"
+          },
+          {
+            "id": "bulletin",
+            "icon": "fr-icon-newspaper-line",
+            "title": "Bulletin municipal",
+            "text": "Article court pour le bulletin municipal ou le magazine d'une commune"
+          },
+          {
+            "id": "article",
+            "icon": "fr-icon-article-line",
+            "title": "Article pour votre site",
+            "text": "Un article complet pour le site d'une commune (simulateur intégré)"
+          },
+          {
+            "id": "campagne",
+            "icon": "fr-icon-mail-line",
+            "title": "Campagne e-mail",
+            "text": "Deux versions d'un e-mail à envoyer à vos habitants pour les informer"
+          }
+        ]
+      },
+      {
+        "title": "Supports à imprimer ou partager",
+        "text": "Affiches, flyers, visuels et vidéos libres d'usage.",
+        "outils": [
+          {
+            "id": "affiche",
+            "icon": "fr-icon-file-text-line",
+            "title": "Affiche",
+            "text": "À imprimer pour l'accueil de la mairie, les commerces, etc."
+          },
+          {
+            "id": "flyers",
+            "icon": "fr-icon-file-line",
+            "title": "Flyers",
+            "text": "Plusieurs modèles de flyers à adapter, et quelques exemples"
+          },
+          {
+            "id": "banniere",
+            "icon": "fr-icon-mail-send-line",
+            "title": "Bannière mail et signature",
+            "text": "Deux façons de mettre en avant le fonds dans vos e-mails"
+          },
+          {
+            "id": "visuels",
+            "icon": "fr-icon-image-line",
+            "title": "Visuels",
+            "text": "Des illustrations, schémas et photos libres d'usage pour votre communication"
+          },
+          {
+            "id": "qrcode",
+            "icon": "fr-icon-qr-code-line",
+            "title": "QR code",
+            "text": "Lien vers le simulateur d'éligibilité, à placer sur vos supports imprimés"
+          },
+          {
+            "id": "videos",
+            "icon": "fr-icon-play-circle-line",
+            "title": "Vidéos pédagogiques",
+            "text": "Explications simples du retrait-gonflement des argiles"
+          },
+          {
+            "id": "integrer",
+            "icon": "fr-icon-code-s-slash-line",
+            "title": "Intégrer le simulateur",
+            "text": "Le simulateur d'éligibilité, directement sur le site de votre collectivité"
+          }
+        ]
+      },
+      {
+        "title": "Réunions publiques et médias",
+        "text": "Organiser une réunion et mobiliser la presse locale.",
+        "outils": [
+          {
+            "id": "reunion",
+            "icon": "fr-icon-team-line",
+            "title": "Organiser une réunion publique",
+            "text": "Un des meilleurs moyens de faire connaître le fonds et de répondre aux questions"
+          },
+          {
+            "id": "presentation",
+            "icon": "fr-icon-presentation-line",
+            "title": "Présentation du fonds",
+            "text": "Texte de présentation complet du dispositif pour un dossier, un site ou un document"
+          },
+          {
+            "id": "communique",
+            "icon": "fr-icon-megaphone-line",
+            "title": "Communiqué de presse",
+            "text": "Quelques exemples qui ont bien fonctionné auprès des médias locaux"
+          },
+          {
+            "id": "webinaire",
+            "icon": "fr-icon-computer-line",
+            "title": "Inviter au webinaire",
+            "text": "Un e-mail et un visuel pour inviter d'autres collectivités au webinaire du jeudi"
+          }
+        ]
+      },
+      {
+        "title": "Les bons mots",
+        "text": "Choisir les mots pour pousser à l'action.",
+        "outils": [
+          {
+            "id": "langage",
+            "icon": "fr-icon-questionnaire-line",
+            "title": "Éléments de langage",
+            "text": "Les termes et messages qui parlent aux habitants, et les mots simples à employer"
+          },
+          {
+            "id": "temoignages",
+            "icon": "fr-icon-quote-line",
+            "title": "Témoignages",
+            "text": "Des témoignages de demandeurs accompagnés, à l'appui de votre discours"
+          }
+        ]
+      }
+    ]
+  },
+  "hors": {
+    "vulnerabilite": {
+      "title": "Orientez vos habitants vers le test de vulnérabilité",
+      "text": "Vos habitants ne peuvent pas bénéficier des aides du fonds, mais ils peuvent découvrir la vulnérabilité de leur logement face au retrait-gonflement des argiles. En répondant à quelques questions sur l'environnement de leur maison, ils identifient ses facteurs aggravants et obtiennent des pistes d'actions concrètes.",
+      "etapes": [
+        "Ils répondent à quelques questions simples",
+        "Ils identifient les points critiques et de vigilance de leur logement",
+        "Ils obtiennent des bonnes pratiques face au risque argile et savent si un diagnostic de vulnérabilité est nécessaire"
+      ],
+      "cta": "Découvrir le test de vulnérabilité",
+      "mention": "Résultat en 5 minutes - Sans inscription",
+      "exemple": {
+        "title": "Exemple de résultat",
+        "decompte": [
+          {
+            "categorie": "critique",
+            "label": "2 points critiques"
+          },
+          {
+            "categorie": "vigilance",
+            "label": "1 point de vigilance"
+          }
+        ],
+        "points": [
+          {
+            "categorie": "critique",
+            "text": "Supprimer le gravier en pied de façade"
+          },
+          {
+            "categorie": "critique",
+            "text": "Faire expertiser l'arbre proche des fondations"
+          },
+          {
+            "categorie": "vigilance",
+            "text": "Vérifier le raccordement et l'étanchéité du récupérateur d'eau"
+          }
+        ]
+      }
+    },
+    "communiquer": {
+      "title": "Vous souhaitez communiquer auprès de vos administrés ?",
+      "text": "Deux actions simples : publier un message et installer une affiche A4",
+      "messages_title": "Publier un message",
+      "messages_text": "À publier sur PanneauPocket, IntraMuros, vos réseaux sociaux ou dans votre bulletin.",
+      "message": {
+        "title": "Message de lancement",
+        "paragraphes": [
+          "🏠 Votre maison est-elle exposée aux fissures liées aux sécheresses ?\nLes sols argileux se rétractent quand il fait sec et gonflent quand il pleut. Ces mouvements peuvent fragiliser les fondations et faire apparaître des fissures.",
+          "👉 En 5 minutes et sans inscription, le test de vulnérabilité vous indique les points faibles de votre maison et les bonnes pratiques pour la protéger :\nhttps://fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga"
+        ]
+      }
+    },
+    "affiche": {
+      "title": "Affiche personnalisée A4 à imprimer",
+      "accroche": "Découvrez rapidement si votre maison est vulnérable.",
+      "pied": "Testez votre vulnérabilité sur",
+      "url": "https://fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga"
+    }
+  },
+  "conseiller": {
+    "title_un": "Votre conseiller à contacter",
+    "title_plusieurs": "Vos conseillers à contacter"
+  },
+  "risque": {
+    "title": "Risque argile",
+    "commune": {
+      "un": "sécheresse classée en catastrophe naturelle dans ma commune",
+      "plusieurs": "sécheresses classées en catastrophe naturelle dans ma commune",
+      "aucune": "Aucune sécheresse classée en catastrophe naturelle dans ma commune à ce jour"
+    },
+    "epci": {
+      "un": "épisode de sécheresse classé en catastrophe naturelle dans mon intercommunalité",
+      "plusieurs": "épisodes de sécheresse classés en catastrophe naturelle dans mon intercommunalité",
+      "aucune": "Aucune sécheresse classée en catastrophe naturelle dans mon intercommunalité à ce jour"
+    },
+    "departement": {
+      "un": "épisode de sécheresse classé en catastrophe naturelle dans mon département",
+      "plusieurs": "épisodes de sécheresse classés en catastrophe naturelle dans mon département",
+      "aucune": "Aucune sécheresse classée en catastrophe naturelle dans mon département à ce jour"
+    },
+    "detail_par_commune": "Le détail des arrêtés s'affiche sur le kit de chaque commune."
+  },
+  "page_outil": {
+    "menu_title": "Tous les outils",
+    "retour_kit": "Territoire",
+    "personnaliser": "Personnaliser avec mon territoire",
+    "aide": {
+      "title": "Besoin d'aide ? Ne restez pas seul dans votre coin.",
+      "text": "Écrivez-nous :",
+      "email": "contact@fonds-prevention-argile.beta.gouv.fr"
+    }
+  },
+  "page_habitants": {
+    "title_avant": "La page",
+    "title_apres": "pour vos habitants existe déjà",
+    "text": "Vous pouvez diffuser ce lien aux habitants concernés directement.",
+    "copier": "Copier le lien",
+    "copie": "Lien copié",
+    "ouvrir": "Ouvrir la page",
+    "nouvelle_fenetre": "nouvelle fenêtre"
+  }
+}
