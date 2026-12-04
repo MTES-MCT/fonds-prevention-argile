@@ -902,6 +902,11 @@ function extractCodeDepartement(rgaSimulationData: unknown, rgaSimulationDataAge
   return normalizeCodeDepartement(rawCode);
 }
 
+// Un dossier archivé reste figé sur sa dernière étape : il ne « fait » plus cette étape.
+function whereEtapeEnCours(etape: Step) {
+  return [eq(parcoursPrevention.currentStep, etape), isNull(parcoursPrevention.archivedAt)];
+}
+
 /**
  * Calcule les statistiques par département : simulations, éligibilité, dossiers DN, transformation.
  * Toujours global (pas de filtre département) pour permettre le classement.
@@ -909,7 +914,8 @@ function extractCodeDepartement(rgaSimulationData: unknown, rgaSimulationDataAge
 async function getTopDepartementsStats(
   debut: Date,
   fin: Date,
-  partner?: PartnerKey | null
+  partner?: PartnerKey | null,
+  etape?: Step
 ): Promise<DepartementStats[]> {
   const partnerCond = whereParcoursPartner(partner);
 
@@ -920,6 +926,7 @@ async function getTopDepartementsStats(
     isNotNull(parcoursPrevention.rgaSimulationData),
   ];
   if (partnerCond) parcoursConditions.push(partnerCond);
+  if (etape) parcoursConditions.push(...whereEtapeEnCours(etape));
 
   const parcours = await db
     .select({
@@ -1070,7 +1077,8 @@ async function getTopCommunesStats(
   debut: Date,
   fin: Date,
   codeDepartement?: string,
-  partner?: PartnerKey | null
+  partner?: PartnerKey | null,
+  etape?: Step
 ): Promise<CommuneSimulationsStats[]> {
   const conditions = [
     gte(parcoursPrevention.createdAt, debut),
@@ -1079,6 +1087,7 @@ async function getTopCommunesStats(
   ];
   const partnerCond = whereParcoursPartner(partner);
   if (partnerCond) conditions.push(partnerCond);
+  if (etape) conditions.push(...whereEtapeEnCours(etape));
 
   const parcours = await db
     .select({
@@ -1470,7 +1479,8 @@ function computeEligibiliteCounts(
 export async function getEligibiliteStats(
   periodeId: PeriodeId,
   codeDepartement?: string,
-  partner?: PartnerKey | null
+  partner?: PartnerKey | null,
+  etape?: Step
 ): Promise<EligibiliteStats> {
   const { debut, fin } = getDateRange(periodeId);
   const previousRange = getPreviousDateRange(periodeId);
@@ -1486,6 +1496,7 @@ export async function getEligibiliteStats(
     conditions.push(whereDepartement(codeDepartement));
   }
   if (partnerCond) conditions.push(partnerCond);
+  if (etape) conditions.push(...whereEtapeEnCours(etape));
 
   const parcoursResult = await db
     .select({
@@ -1509,6 +1520,7 @@ export async function getEligibiliteStats(
       prevConditions.push(whereDepartement(codeDepartement));
     }
     if (partnerCond) prevConditions.push(partnerCond);
+    if (etape) prevConditions.push(...whereEtapeEnCours(etape));
 
     const prevResult = await db
       .select({
@@ -1522,7 +1534,7 @@ export async function getEligibiliteStats(
   }
 
   // Top 5 départements (réutilise la fonction existante)
-  const allDepts = await getTopDepartementsStats(debut, fin, partner);
+  const allDepts = await getTopDepartementsStats(debut, fin, partner, etape);
   const top5Depts = allDepts
     .sort((a, b) => b.simulations - a.simulations)
     .slice(0, 5)
@@ -1533,7 +1545,7 @@ export async function getEligibiliteStats(
     }));
 
   // Top 5 communes (réutilise la fonction existante)
-  const topCommunes = await getTopCommunesStats(debut, fin, codeDepartement, partner);
+  const topCommunes = await getTopCommunesStats(debut, fin, codeDepartement, partner, etape);
 
   // Assembler les résultats avec variations
   const tranchesRevenus = {} as Record<TrancheRevenuRga, { valeur: number; variation: number | null }>;

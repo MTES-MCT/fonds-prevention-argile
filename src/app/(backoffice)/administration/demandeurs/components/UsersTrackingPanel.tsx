@@ -267,7 +267,9 @@ export default function UsersTrackingPanel() {
             {(canViewUserDetails || canViewStats) && (
               <div className="fr-col-auto">
                 <div className="flex items-end gap-4">
-                  {((activeTab === "tous" && canViewUserDetails) || activeTab === "carte") && (
+                  {((activeTab === "tous" && canViewUserDetails) ||
+                    activeTab === "carte" ||
+                    activeTab === "eligibilite") && (
                     <div className="fr-select-group fr-mb-0">
                       <select
                         className="fr-select"
@@ -524,7 +526,12 @@ export default function UsersTrackingPanel() {
             )}
             {activeTab === "eligibilite" && (
               <div id="tab-eligibilite-panel" role="tabpanel">
-                <DonneesEligibiliteTab users={users} periodeId={periodeId} codeDepartement={codeDepartementArchivage} />
+                <DonneesEligibiliteTab
+                  users={users}
+                  periodeId={periodeId}
+                  codeDepartement={codeDepartementArchivage}
+                  etape={selectedStep}
+                />
               </div>
             )}
             {activeTab === "carte" && (
