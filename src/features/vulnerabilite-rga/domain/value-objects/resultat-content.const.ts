@@ -37,3 +37,18 @@ export const SOURCES_VULNERABILITE_ITEMS: { label: string; texte: string }[] = [
       "coût, ont le plus d'impact. C'est le cœur de ce simulateur.",
   },
 ];
+
+export const PROFESSIONNELS_TITRE = "Vers quels professionnels vous tourner ?";
+export const PROFESSIONNELS_INTRO = "Selon les points identifiés sur votre logement, vous pouvez faire appel à :";
+export const PROFESSIONNELS_ITEMS: { label: string; precision?: string }[] = [
+  { label: "Expert technique", precision: "votre assureur peut vous recommander un expert compétent en RGA" },
+  { label: "Bureau d'études en géotechnique" },
+  { label: "Bureau d'études structures" },
+  { label: "Hydrologue, hydrogéologue" },
+  { label: "Paysagiste" },
+  { label: "Architecte" },
+];
+
+export function libelleProfessionnel(item: { label: string; precision?: string }): string {
+  return item.precision ? `${item.label} (${item.precision})` : item.label;
+}

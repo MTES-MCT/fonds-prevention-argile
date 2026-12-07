@@ -140,3 +140,37 @@ describe("ResultVulnerabilite — sections de fiches", () => {
     expect(screen.getByText(/Aucun point critique, de vigilance ou à surveiller/)).toBeInTheDocument();
   });
 });
+
+describe("ResultVulnerabilite — professionnels à consulter", () => {
+  const TITRE = "Vers quels professionnels vous tourner ?";
+
+  it("liste les six catégories de professionnels, après les fiches", () => {
+    rendre({ ...ELIGIBLE, vegetation: { vegetation_pied_facade: "presente" } });
+
+    const titre = screen.getByRole("heading", { level: 2, name: TITRE });
+    const items = within(titre.closest("section")!).getAllByRole("listitem");
+    expect(items.map((li) => li.textContent)).toEqual([
+      "Expert technique (votre assureur peut vous recommander un expert compétent en RGA)",
+      "Bureau d'études en géotechnique",
+      "Bureau d'études structures",
+      "Hydrologue, hydrogéologue",
+      "Paysagiste",
+      "Architecte",
+    ]);
+
+    const titres = screen.getAllByRole("heading", { level: 2 }).map((t) => t.textContent);
+    expect(titres.indexOf(TITRE)).toBeGreaterThan(titres.indexOf("Points critiques"));
+  });
+
+  it.each([
+    ["aucun point identifié", { ...ELIGIBLE, eaux: { reseaux_enterres: "eloignes" } }],
+    [
+      "logement hors critères du fonds",
+      { ...ELIGIBLE, adresse: { ...ADRESSE, codeDepartement: "75", aleaRga: "fort" } },
+    ],
+  ] as [string, PartialVulnerabiliteReponses][])("reste affiché : %s", (_cas, answers) => {
+    rendre(answers);
+
+    expect(screen.getByRole("heading", { level: 2, name: TITRE })).toBeInTheDocument();
+  });
+});
