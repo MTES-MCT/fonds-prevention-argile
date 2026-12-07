@@ -221,9 +221,10 @@ Dans l'ordre : la synthèse, le callout expert, la pédagogie, les fiches, les p
   catégorie (couleurs dans `CATEGORIES_AFFICHAGE.accent`, jeton DSFR à l'écran, hexadécimal dans
   le PDF, qui reprend le même repérage).
 - **Professionnels à consulter** (`ProfessionnelsAConsulter`) : toujours affichés, quel que soit le
-  résultat, y compris sans aucun point identifié. Liste fixe de six catégories (expert technique,
-  bureaux d'études géotechnique et structures, hydrologue, paysagiste, architecte), sans lien vers
-  un annuaire. Même liste dans le PDF.
+  résultat, y compris sans aucun point identifié. Six tuiles DSFR non cliquables (expert technique,
+  bureaux d'études géotechnique et structures, hydrologue, paysagiste, architecte), chacune avec un
+  pictogramme et une phrase sur le rôle du métier, sans lien vers un annuaire. Les pictogrammes sont
+  copiés du DSFR dans `public/illustrations/professionnels/`. Le PDF reprend métiers et phrases en liste.
 
 ---
 
