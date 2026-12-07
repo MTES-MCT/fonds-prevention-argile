@@ -49,12 +49,13 @@ Configurez les variables selon votre environnement. Les principales variables in
 - `DEMARCHES_SIMPLIFIEES_GRAPHQL_API_URL` : URL de l'API GRAPHQL de la plateforme Démarches Simplifiées
 - `DEMARCHES_SIMPLIFIEES_REST_API_URL` : URL de l'API Rest de la plateforme Démarches Simplifiées
 - `DEMARCHES_SIMPLIFIEES_INSTRUCTEUR_ID` : id GraphQL de l'instructeur au nom duquel l'application écrit les annotations privées (contrôle de l'avis d'imposition). DN l'exige et vérifie qu'il a accès au dossier : il doit être instructeur de **tous les groupes** des démarches d'éligibilité, et le token GraphQL doit être en **lecture et écriture**. Instance DN unique : même id en préprod et en prod
-- `DEMARCHES_SIMPLIFIEES_ID_<ETAPE>` / `DEMARCHES_SIMPLIFIEES_NOM_<ETAPE>` : identifiant et nom de chacune des quatre démarches, `<ETAPE>` valant `ELIGIBILITE`, `DIAGNOSTIC`, `DEVIS` ou `FACTURES` (huit variables, toutes obligatoires)
+- `DEMARCHES_SIMPLIFIEES_ID_ELIGIBILITE`, `DEMARCHES_SIMPLIFIEES_ID_DIAGNOSTIC`, `DEMARCHES_SIMPLIFIEES_ID_DEVIS`, `DEMARCHES_SIMPLIFIEES_ID_FACTURES` : numéros des quatre démarches du parcours dans Démarches Simplifiées, **distincts par environnement**
 - `BREVO_CONTACT_LIST_ID` : ID de la liste Brevo « cycle de vie » où les contacts sont poussés en flux (inscription, réponse AMO, update DN). **Distinct par environnement** (liste staging vs prod). Optionnel : absent = synchro de contacts désactivée. Voir [docs/emails/BREVO-LIFECYCLE.md](docs/emails/BREVO-LIFECYCLE.md)
 - `NEXT_PUBLIC_LASUITE_MESSAGES_CHANNEL_ID` : Channel du widget « Messages » de La Suite numérique (ANCT), affiché sur le site public (staging et production uniquement). **Distinct par environnement**. Optionnel : absent = widget désactivé. Voir [ADR-0023](docs/adr/0023-remplacement-crisp-par-lasuite-messages.md)
 - `NEXT_PUBLIC_MATOMO_FUNNEL_ID_VULNERABILITE` : ID du funnel Matomo du simulateur de vulnérabilité (distinct de `NEXT_PUBLIC_MATOMO_FUNNEL_ID`, qui est celui du simulateur d'éligibilité). Optionnel : absent = le widget funnel de `/administration/vulnerabilite` affiche « données non disponibles ». Voir [ADR-0031](docs/adr/0031-stats-vulnerabilite-matomo-bdd.md)
 - `SEED_AGENTS_SUPERADMINS`, `SEED_AGENTS_HYBRIDES`, `SEED_STRUCTURES_EMAIL` : identités réelles injectées par `pnpm seed:staging` (local et staging uniquement), pour qu'aucune ne soit écrite dans les fichiers de seed commités. Optionnelles. Voir [scripts/seed/README.md](scripts/seed/README.md)
 - `DB_BACKUP_DIR` : dossier des dumps proposés par `pnpm db:restore` (pseudonymisés à la restauration), **hors du dépôt**. Optionnelle. Voir [docs/ops/db-local.md](docs/ops/db-local.md)
+- `MEMORY_LOG_INTERVAL_MINUTES`, `MEMORY_LOG_TOP_ALLOCATIONS` : relevé mémoire périodique dans les logs serveur (lignes `[memoire]`), pour diagnostiquer une saturation. Optionnelles : sans la première, aucun relevé ; la seconde ajoute les fonctions dont la mémoire retenue grossit (0 à 20). Voir [docs/ops/scalingo.md](docs/ops/scalingo.md#mémoire-du-conteneur)
 
 ### Configuration AMO par département (arrêté 2026)
 
@@ -469,6 +470,23 @@ pnpm precommit
 Configuration dans `.talismanrc` pour les exceptions et les fichiers à ignorer.
 
 > **Important** : Ne jamais contourner Talisman sans vérification. Si un fichier est bloqué, vérifiez qu'il ne contient pas de données sensibles avant de l'ajouter aux exceptions.
+
+### Contrôles de sécurité en CI
+
+Chaque PR passe la détection de secrets (Talisman, sur les commits de la PR), la revue des dépendances
+qu'elle introduit (failles High ou Critical, licences) et la suite de tests, qui contient les garde-fous
+d'accès. Chaque lundi, un audit complet des dépendances ouvre une issue s'il trouve une faille grave non
+traitée, et chaque évolution de `main` régénère l'inventaire des composants (SBOM).
+
+Les en-têtes HTTP de sécurité sont contrôlés sur l'application construite à chaque PR, puis chaque jour sur
+la production et staging. Pour les contrôler à la main sur un site déployé :
+
+```bash
+pnpm audit:en-tetes https://staging.fonds-prevention-argile.beta.gouv.fr
+```
+
+Le registre complet, la procédure pour accepter une vulnérabilité et les réglages attendus du dépôt sont
+dans [docs/security/CONTROLES-CI.md](docs/security/CONTROLES-CI.md).
 
 ## 🔐 Gestion des données RGA en mode embed
 

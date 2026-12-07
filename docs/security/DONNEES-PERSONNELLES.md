@@ -236,6 +236,16 @@ Table anonyme par construction : aucun lien vers un compte, seul le département
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------- |
 | `id`, `created_at`, `code_departement`, `alea_rga`, `pente_terrain`, `reseaux_enterres`, `gravier_proprete`, `gouttieres`, `recuperateur_eau`, `arbre_proximite`, `arbre_essence`, `haies`, `vegetation_pied_facade`, `mitoyennete`, `ensoleillement` | Non personnel | Conservées        |
 
+### `avis`
+
+Avis de satisfaction : rattaché à un parcours pour une étape, anonyme pour un simulateur. Le commentaire est un texte
+libre saisi par le demandeur.
+
+| Colonnes                                                                                                               | Nature        | À la restauration                     |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------- |
+| `commentaire`                                                                                                          | Texte libre   | Remplacée par `Commentaire anonymisé` |
+| `id`, `sujet`, `note`, `origine`, `parcours_id`, `simulation_eligible`, `code_departement`, `created_at`, `updated_at` | Non personnel | Conservées                            |
+
 ### `sync_runs`
 
 | Colonnes                                                                                                                                                | Nature        | À la restauration                                                                                                                                                                                                                                                      |
@@ -256,6 +266,12 @@ Table anonyme par construction : aucun lien vers un compte, seul le département
 | Colonnes                                                                                                                                                                                     | Nature        | À la restauration               |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------- |
 | `code_national_catnat`, `date_debut_evt`, `date_fin_evt`, `date_publication_arrete`, `date_publication_jo`, `libelle_risque_jo`, `code_insee`, `libelle_commune`, `created_at`, `updated_at` | Non personnel | Conservées : référentiel public |
+
+### `catnat_decisions`
+
+| Colonnes                                                                                                                                                           | Nature        | À la restauration                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- | -------------------------------------------------------------- |
+| `code_insee`, `libelle_commune`, `date_arrete`, `date_publication_jo`, `date_debut_evt`, `date_fin_evt`, `decision`, `motif`, `source`, `created_at`, `updated_at` | Non personnel | Conservées : décisions publiées au Journal officiel (ADR-0056) |
 
 ### `rga_zones`
 

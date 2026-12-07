@@ -109,8 +109,8 @@ export const PARTNERS = {
     referrerHost: "maisons-sans-fissures.vercel.app",
     label: "Maisons sans fissures (test)",
   },
-  // Slug ci-dessous : kebab-case, ≤50 chars
   "partenaire-test": {
+    // ← slug (kebab-case, ≤50 chars)
     referrerHost: "test-partenaire.example.com", // ← host du site partenaire
     label: "Partenaire Test", // ← libellé affiché dans le filtre
   },
@@ -226,12 +226,18 @@ Si le besoin émerge, l'ajout est straightforward (~30 min) :
 - **Funnels Matomo non segmentables** : limitation de l'API Matomo, hors de notre contrôle. Workaround : utiliser les events `SIMULATEUR_STEP_*` qui sont segmentables.
 - **Cookie tiers en cas d'iframe sans navigation** : si un user ne clique jamais "Continuer" (reste dans l'iframe), aucun cookie n'est posé sur notre domaine — ce qui est conforme aux attentes (pas de compte créé = rien à attribuer).
 
-## Du simulateur de vulnérabilité au simulateur d'éligibilité
+## D'un simulateur à l'autre dans la même iframe
 
 `/embed-vulnerabilite-rga` (inactif en production) renvoie, en fin de parcours, vers `/embed-simulateur`
 et non vers `/simulateur` : seules les pages `/embed-*` s'affichent dans l'iframe d'un site tiers, les
-autres répondent `X-Frame-Options: SAMEORIGIN` (`next.config.ts`). Il transmet `?partner=` quand il
-le reçoit et que le slug est connu ; sinon le simulateur d'éligibilité retombe sur le referrer.
+autres répondent `X-Frame-Options: SAMEORIGIN` (`src/shared/config/en-tetes-http.ts`). Il transmet
+`?partner=` quand il le reçoit et que le slug est connu ; sinon le simulateur d'éligibilité retombe sur
+le referrer.
+
+Dans l'autre sens, l'écran « non éligible » de `/embed-simulateur` propose le simulateur de vulnérabilité
+vers `/embed-vulnerabilite-rga` (`urlVulnerabiliteEmbarquee`), avec le même `?partner=`. L'intégrateur
+retire cette proposition avec `?vulnerabilite=0` ; elle n'existe pas non plus tant que le simulateur de
+vulnérabilité est inactif.
 
 ## Adresse transmise par le partenaire
 

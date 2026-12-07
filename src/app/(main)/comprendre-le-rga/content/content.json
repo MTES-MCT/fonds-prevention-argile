@@ -1,0 +1,190 @@
+{
+  "hero": {
+    "title": ["Ma maison est-elle vulnérable", "au phénomène RGA ?"],
+    "subtitle": {
+      "avant": "Comprendre en",
+      "accent": "3 temps",
+      "apres": "pourquoi de plus en plus de maisons sont exposées au retrait-gonflement des argiles."
+    },
+    "encart": {
+      "question": "Vous souhaitez tester directement la vulnérabilité de votre maison ?",
+      "text": "Nous avons aussi mis en place un simulateur,",
+      "lien": "c'est par ici"
+    }
+  },
+  "cta": {
+    "label": "Estimer la vulnérabilité de mon logement",
+    "mention": "Résultat en 5 minutes - Sans inscription"
+  },
+  "sol": {
+    "title": "Le sol",
+    "lead": "Comme une éponge, l'argile réagit aux variations d'eau.",
+    "paragraphs": [
+      "Avec le retrait-gonflement des argiles, le sol peut bouger différemment d'un endroit à l'autre sous la maison, ce qui peut fragiliser ses fondations.",
+      "<strong>Cela peut provoquer des désordres :</strong> fissures, mais aussi fenêtre ou porte qui ne ferme plus, rupture de canalisation, terrasse qui s'affaisse…"
+    ],
+    "image": {
+      "src": "/images/comprendre-le-rga/le-sol.webp",
+      "alt": "Une maison fissurée posée sur un sol argileux : à gauche, sous le soleil, le sol se craquelle ; à droite, sous la pluie, il se gorge d'eau.",
+      "width": 1600,
+      "height": 1141
+    },
+    "reperes": [
+      {
+        "numero": 1,
+        "x": 24.6,
+        "y": 14.1
+      },
+      {
+        "numero": 2,
+        "x": 75.3,
+        "y": 14.1
+      }
+    ],
+    "legendes": [
+      {
+        "items": [
+          {
+            "numero": 1,
+            "text": "Quand l'argile sèche, elle peut se rétracter."
+          }
+        ]
+      },
+      {
+        "items": [
+          {
+            "numero": 2,
+            "text": "Quand elle se réhydrate, elle peut gonfler."
+          }
+        ]
+      }
+    ]
+  },
+  "maison": {
+    "title": "La maison",
+    "lead": "La structure de la maison peut impacter sa vulnérabilité.",
+    "paragraphs": [
+      "Profondeur des fondations, présence d'un sous-sol partiel, d'un garage ou d'une véranda : la structure de cette maison la rend particulièrement vulnérable au retrait-gonflement des argiles."
+    ],
+    "image": {
+      "src": "/images/comprendre-le-rga/la-maison.webp",
+      "alt": "Une maison vue en coupe : le corps principal repose sur un sous-sol partiel aux fondations profondes, l'extension sur des fondations peu profondes, et ses murs se fissurent.",
+      "width": 1600,
+      "height": 903
+    },
+    "reperes": [
+      {
+        "numero": 1,
+        "x": 18.2,
+        "y": 85
+      },
+      {
+        "numero": 2,
+        "x": 73.4,
+        "y": 77.4
+      }
+    ],
+    "legendes": [
+      {
+        "items": [
+          {
+            "numero": 1,
+            "text": "Le sous-sol partiel repose sur des fondations plus profondes et de l'argile a priori plus stable."
+          }
+        ]
+      },
+      {
+        "items": [
+          {
+            "numero": 2,
+            "text": "Les fondations de l'extension sont peu profondes : elles risquent de réagir plus fortement au retrait-gonflement des argiles que le reste de la maison, et provoquer des dégâts."
+          }
+        ]
+      }
+    ]
+  },
+  "environnement": {
+    "title": "L'environnement proche",
+    "lead": "L'environnement immédiat de la maison peut influencer l'humidité contenue dans le sol, et donc sa vulnérabilité au retrait-gonflement des argiles.",
+    "paragraphs": [],
+    "image": {
+      "src": "/images/comprendre-le-rga/environnement-proche.webp",
+      "alt": "Une maison entourée de deux arbres : à gauche, l'eau de pluie stagne au pied du mur et les racines atteignent les fondations ; à droite, un trottoir protège le sol et un écran anti-racines isole l'arbre.",
+      "width": 1600,
+      "height": 903
+    },
+    "reperes": [
+      {
+        "numero": 1,
+        "x": 30.3,
+        "y": 63.6
+      },
+      {
+        "numero": 2,
+        "x": 21.6,
+        "y": 89.6
+      },
+      {
+        "numero": 3,
+        "x": 66.8,
+        "y": 56.3
+      },
+      {
+        "numero": 4,
+        "x": 64.7,
+        "y": 80.3
+      },
+      {
+        "numero": 5,
+        "x": 77.5,
+        "y": 89.6
+      }
+    ],
+    "legendes": [
+      {
+        "titre": "Ce qui peut fragiliser votre maison :",
+        "items": [
+          {
+            "numero": 1,
+            "text": "Une mauvaise gestion des eaux pluviales."
+          },
+          {
+            "numero": 2,
+            "text": "Les arbres modifient l'humidité du sol en pompant l'eau du sol sous la maison. Le sol sous la maison est un endroit plus humide, car mieux protégé de l'évaporation."
+          }
+        ]
+      },
+      {
+        "titre": "Les bonnes pratiques pour la protéger :",
+        "items": [
+          {
+            "numero": 3,
+            "text": "Éviter l'évaporation de l'eau à proximité immédiate des fondations en protégeant le sol."
+          },
+          {
+            "numero": 4,
+            "text": "Vérifier l'absence de fuites des réseaux d'eaux enterrés et la bonne évacuation des eaux à au moins 1,5 m des fondations."
+          },
+          {
+            "numero": 5,
+            "text": "Empêcher les racines d'aller puiser l'eau contenue au niveau des fondations de la maison : éloigner les arbres de la maison, installer un écran anti-racines, tailler et débroussailler régulièrement."
+          }
+        ]
+      }
+    ],
+    "objectif": "L'objectif face au RGA est de limiter les variations d'humidité du sol, sous et autour de la maison, pour réduire les mouvements différentiels du sol."
+  },
+  "agir": {
+    "title": "Vous souhaitez connaître la vulnérabilité de votre maison et agir avant qu'il ne soit trop tard ?",
+    "text": "Faites réaliser un diagnostic de vulnérabilité, et obtenez des aides (sous conditions)."
+  },
+  "en_savoir_plus": {
+    "text": "Pour aller plus loin :",
+    "label": "le dossier « Retrait-gonflement des argiles » de Géorisques",
+    "url": "https://www.georisques.gouv.fr/consulter-les-dossiers-thematiques/retrait-gonflement-des-argiles?utm_source=fonds-prevention-argile"
+  },
+  "credits": {
+    "avertissement": "Ces informations sont générales et indicatives. Elles ne remplacent pas un diagnostic de vulnérabilité réalisé par un professionnel.",
+    "mention": "Fonds de prévention argile, un dispositif expérimental de l'État / Illustrations et graphisme : Oriane Lesaffre / Janvier 2027."
+  }
+}

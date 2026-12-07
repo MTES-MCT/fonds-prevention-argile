@@ -97,14 +97,18 @@ actif en `local`, `docker` et `staging`, **inactif en `production`** — sauf in
 
 Tous derrière la même bascule : hors des environnements actifs, aucun ne s'affiche, pour ne pas mener à un 404.
 
-| Entrée                 | Où                                                                                                      | Condition d'affichage                                                                        |
-| ---------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Bloc de la home        | `VulnerabiliteSection`, après « Comment bénéficier de l'aide de l'État »                                | bascule active ; l'aperçu de résultat est illustratif, sans score                            |
-| Lien de la home        | `LogementConcerneRgaSection`, sous le bouton principal : « Ou estimer d'abord la vulnérabilité… »       | bascule active                                                                               |
-| Écran « non éligible » | `ResultNonEligible` : callout « mais vous pouvez agir » et bouton                                       | bascule active, site principal (pas l'iframe), maison, propriétaire                          |
-| « Ma liste » du compte | `VulnerabiliteMaListe`, trois cas : à faire, points à traiter, au top                                   | bascule active, à toutes les étapes du parcours                                              |
-| Dossier côté agent     | `VulnerabiliteDossier` sur les pages dossier, demande et prospect : « Faire le test avec le demandeur » | bascule active ; AMO, Aller-vers et hybride (ni super-admin, ni analyste, ni administrateur) |
-| Résultat du compte     | `/mon-compte/vulnerabilite`, lecture seule, relu depuis la base                                         | bascule active, test rattaché au compte, sinon renvoi vers le simulateur                     |
+| Entrée                  | Où                                                                                                                                                                                                        | Condition d'affichage                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Bloc de la home         | `VulnerabiliteSection`, après « Comment bénéficier de l'aide de l'État »                                                                                                                                  | bascule active ; l'aperçu de résultat est illustratif, sans score                            |
+| Lien de la home         | `LogementConcerneRgaSection`, sous le bouton principal : « Ou estimer d'abord la vulnérabilité… »                                                                                                         | bascule active                                                                               |
+| Page de sensibilisation | `/comprendre-le-rga` : l'infographie « Ma maison est-elle vulnérable au phénomène RGA ? » en trois temps, un encart en haut de page et un bouton en bas ; lien depuis « Qu'est-ce que le RGA » de la home | bascule active, pour la page (sinon 404, hors sitemap) comme pour le lien                    |
+| Écran « non éligible »  | `ResultNonEligible` : callout « mais vous pouvez agir » et bouton                                                                                                                                         | bascule active, maison, propriétaire ; en iframe, sauf `?vulnerabilite=0`                    |
+| « Ma liste » du compte  | `VulnerabiliteMaListe`, trois cas : à faire, points à traiter, au top                                                                                                                                     | bascule active, à toutes les étapes du parcours                                              |
+| Dossier côté agent      | `VulnerabiliteDossier` sur les pages dossier, demande et prospect : « Faire le test avec le demandeur »                                                                                                   | bascule active ; AMO, Aller-vers et hybride (ni super-admin, ni analyste, ni administrateur) |
+| Résultat du compte      | `/mon-compte/vulnerabilite`, lecture seule, relu depuis la base                                                                                                                                           | bascule active, test rattaché au compte, sinon renvoi vers le simulateur                     |
+
+> La documentation partenaire (`/documentation/integration-iframe`) ne donne l'URL de l'iframe
+> `/embed-vulnerabilite-rga` que derrière la même bascule : hors des environnements actifs, la section disparaît.
 
 > `/vulnerabilite-rga` vit dans le groupe de routes `(tunnel)` ([ADR-0040](../adr/0040-tunnel-simulateur-adresse-en-deux-ecrans.md)),
 > comme `/simulateur` : header réduit à l'aide, pas de navigation. L'iframe `/embed-vulnerabilite-rga` n'est pas concernée.
@@ -115,6 +119,10 @@ L'adresse choisie dans l'un s'ouvre dans l'autre, bâtiment présélectionné, v
 `sessionStorage` ([ADR-0048](../adr/0048-adresse-partagee-entre-simulateurs.md)). L'aléa est recalculé depuis la
 BDNB et non repris de l'éligibilité ; l'EPCI, absent côté vulnérabilité, est retrouvé à l'arrivée sur l'éligibilité.
 Depuis le compte, l'adresse de la simulation d'éligibilité préremplit le test.
+
+Dans l'iframe d'un partenaire, les deux renvois restent dans l'iframe (`/embed-simulateur` ↔
+`/embed-vulnerabilite-rga`) : hors `/embed-*`, une page refuse de s'y afficher et le cadre resterait vide.
+Détail : [PARTNER-TRACKING.md](../partners/PARTNER-TRACKING.md).
 
 ---
 

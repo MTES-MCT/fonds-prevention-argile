@@ -21,7 +21,6 @@ import type {
   TableauDeBordStats,
   MatomoSimulationsStats,
   PeriodeId,
-  AlerteTendance,
   DemandesArchiveesStats,
   DemandesIneligiblesStats,
   DemandeArchiveeDetail,
@@ -48,7 +47,6 @@ import {
   fetchMatomoEvents,
   fetchMatomoEventsByDepartment,
   fetchMatomoUniqueVisitors,
-  fetchMatomoSimulationsGroupedByDepartment,
   fetchMatomoSimulationsGroupedByDimension,
   buildPartnerSegment,
 } from "@/features/backoffice/administration/acquisition/adapters/matomo-api.adapter";
@@ -59,9 +57,19 @@ import {
   decouperPeriodeMatomo,
   formaterDateMatomo,
 } from "@/features/backoffice/administration/acquisition/domain/decoupage-periode";
-import { cumulerCompteurs } from "@/features/backoffice/administration/acquisition/domain/cumul-compteurs";
-import { regrouperSimulationsParDepartement } from "@/features/backoffice/administration/acquisition/domain/simulations-departement";
-import type { GranulariteVisites } from "@/features/backoffice/administration/acquisition/domain/types/matomo.types";
+import {
+  cumulerCompteurs,
+  cumulerSimulations,
+} from "@/features/backoffice/administration/acquisition/domain/cumul-compteurs";
+import { logMatomoFailure } from "@/features/backoffice/administration/acquisition/domain/panne-matomo";
+import {
+  regrouperSimulationsParDepartement,
+  type CompteurSimulations,
+} from "@/features/backoffice/administration/acquisition/domain/simulations-departement";
+import type {
+  GranulariteVisites,
+  VisiteursUniquesDates,
+} from "@/features/backoffice/administration/acquisition/domain/types/matomo.types";
 import {
   getFenetrePeriode,
   getFenetrePeriodePrecedente,
@@ -86,18 +94,6 @@ interface SimulationsMatomoResult {
   eligible: number;
   nonEligible: number;
   total: number;
-}
-
-/**
- * Trace une panne Matomo et renvoie null, pour la distinguer d'un vrai zero cote UI.
- */
-async function logMatomoFailure<T>(promise: Promise<T>, contexte: string): Promise<T | null> {
-  try {
-    return await promise;
-  } catch (error) {
-    console.error(`[matomo] echec ${contexte}:`, error instanceof Error ? error.message : error);
-    return null;
-  }
 }
 
 /**
@@ -148,6 +144,23 @@ async function getSimulationsMatomo(
   return { eligible, nonEligible, total: eligible + nonEligible };
 }
 
+/** Rapport par dimension sur une fenêtre : sous-périodes alignées puis sommées, jamais `range` (ADR-0033). */
+async function getSimulationsParDimension(
+  dimensionId: number,
+  fenetre: FenetrePeriode,
+  granularite: GranulariteVisites,
+  partner?: PartnerKey | null
+): Promise<Map<string, CompteurSimulations>> {
+  const extraSegment = buildPartnerSegment(partner);
+  const sousPeriodes = decouperPeriodeMatomo(fenetre.debut, fenetre.dernierJour, granularite);
+  const parAppel = await Promise.all(
+    sousPeriodes.map(({ period, date }) =>
+      fetchMatomoSimulationsGroupedByDimension(dimensionId, { period, date, extraSegment })
+    )
+  );
+  return cumulerSimulations(parAppel);
+}
+
 /**
  * Recupere le nombre de visiteurs uniques depuis Matomo, avec filtrage departement optionnel.
  */
@@ -155,14 +168,14 @@ async function getUniqueVisitors(
   fenetre: FenetrePeriode,
   codeDepartement?: string,
   partner?: PartnerKey | null
-): Promise<number> {
+): Promise<VisiteursUniquesDates> {
   const dateRange = formatMatomoDateRange(fenetre);
   const segments: string[] = [];
 
   if (codeDepartement) {
     const dimensionIdStr = getClientEnv().NEXT_PUBLIC_MATOMO_DIMENSION_DEPARTEMENT_ID;
     const dimensionId = dimensionIdStr ? Number(dimensionIdStr) : null;
-    if (!dimensionId) return 0;
+    if (!dimensionId) return { valeur: 0, calculeLe: new Date().toISOString() };
 
     const codeDeptMatomo = toOfficialCodeDepartement(codeDepartement);
     segments.push(`dimension${dimensionId}==${codeDeptMatomo}`);
@@ -577,28 +590,19 @@ function calculerVariation(valeurActuelle: number, valeurPrecedente: number): nu
 }
 
 /**
- * Seuil de variation (%) au-delà duquel un motif est considéré "en hausse".
- * Modifiable pour ajuster la sensibilité de l'alerte.
- */
-const SEUIL_HAUSSE_MOTIFS = 10;
-
-/**
  * Récupère le nombre d'archivages par motif sur une période donnée
  */
 async function getArchiveReasonsDistribution(
   debut: Date,
   fin: Date,
   codeDepartement?: string,
-  partner?: PartnerKey | null,
-  // Les alertes de hausse ne portent que sur des motifs ; le tableau, lui, doit retomber sur « Dossiers archivés ».
-  inclureSansMotif = false
+  partner?: PartnerKey | null
 ): Promise<Map<string, number>> {
   const conditions = [
     isNotNull(parcoursPrevention.archivedAt),
     gte(parcoursPrevention.archivedAt, debut),
     lt(parcoursPrevention.archivedAt, fin),
   ];
-  if (!inclureSansMotif) conditions.push(isNotNull(parcoursPrevention.archiveReason));
 
   if (codeDepartement) {
     conditions.push(isNotNull(parcoursPrevention.rgaSimulationData));
@@ -616,7 +620,7 @@ async function getArchiveReasonsDistribution(
     .where(and(...conditions))
     .groupBy(parcoursPrevention.archiveReason);
 
-  return repartirParMotif(rows, inclureSansMotif);
+  return repartirParMotif(rows);
 }
 
 /** Nombre de motifs affichés dans le tableau principal (hors ligne "Autre") */
@@ -632,9 +636,9 @@ async function getDemandesArchiveesDetail(
   codeDepartement?: string,
   partner?: PartnerKey | null
 ): Promise<DemandesArchiveesStats> {
-  const distributionActuelle = await getArchiveReasonsDistribution(debut, fin, codeDepartement, partner, true);
+  const distributionActuelle = await getArchiveReasonsDistribution(debut, fin, codeDepartement, partner);
   const distributionPrecedente = previousRange
-    ? await getArchiveReasonsDistribution(previousRange.debut, previousRange.fin, codeDepartement, partner, true)
+    ? await getArchiveReasonsDistribution(previousRange.debut, previousRange.fin, codeDepartement, partner)
     : new Map<string, number>();
 
   // Total archivées sur la période
@@ -884,54 +888,6 @@ async function getDemandesIneligiblesDetail(
 }
 
 /**
- * Détecte les motifs d'archivage dont la variation dépasse le seuil
- * entre la période courante et la période précédente.
- *
- * Règle de gestion par défaut : un motif est signalé si sa variation > SEUIL_HAUSSE_MOTIFS %.
- */
-async function detecterMotifsEnHausse(
-  debut: Date,
-  fin: Date,
-  previousRange: { debut: Date; fin: Date } | null,
-  codeDepartement?: string,
-  partner?: PartnerKey | null
-): Promise<AlerteTendance[]> {
-  if (!previousRange) {
-    return [];
-  }
-
-  const [distributionActuelle, distributionPrecedente] = await Promise.all([
-    getArchiveReasonsDistribution(debut, fin, codeDepartement, partner),
-    getArchiveReasonsDistribution(previousRange.debut, previousRange.fin, codeDepartement, partner),
-  ]);
-
-  const motifsEnHausse: string[] = [];
-
-  for (const [motif, countActuel] of distributionActuelle) {
-    const countPrecedent = distributionPrecedente.get(motif) ?? 0;
-    const variation = calculerVariation(countActuel, countPrecedent);
-
-    if (variation !== null && variation > SEUIL_HAUSSE_MOTIFS) {
-      motifsEnHausse.push(motif);
-    }
-  }
-
-  if (motifsEnHausse.length === 0) {
-    return [];
-  }
-
-  const motifsFormates = motifsEnHausse.map((m) => `\u00AB${m}\u00BB`).join(" - ");
-
-  return [
-    {
-      type: "hausse",
-      motifs: motifsEnHausse,
-      message: `Les motifs suivants sont en hausse : ${motifsFormates}`,
-    },
-  ];
-}
-
-/**
  * Extrait le code département normalisé depuis les données JSONB d'un parcours.
  * Priorité aux données agent si disponibles.
  */
@@ -946,6 +902,11 @@ function extractCodeDepartement(rgaSimulationData: unknown, rgaSimulationDataAge
   return normalizeCodeDepartement(rawCode);
 }
 
+// Un dossier archivé reste figé sur sa dernière étape : il ne « fait » plus cette étape.
+function whereEtapeEnCours(etape: Step) {
+  return [eq(parcoursPrevention.currentStep, etape), isNull(parcoursPrevention.archivedAt)];
+}
+
 /**
  * Calcule les statistiques par département : simulations, éligibilité, dossiers DN, transformation.
  * Toujours global (pas de filtre département) pour permettre le classement.
@@ -953,7 +914,8 @@ function extractCodeDepartement(rgaSimulationData: unknown, rgaSimulationDataAge
 async function getTopDepartementsStats(
   debut: Date,
   fin: Date,
-  partner?: PartnerKey | null
+  partner?: PartnerKey | null,
+  etape?: Step
 ): Promise<DepartementStats[]> {
   const partnerCond = whereParcoursPartner(partner);
 
@@ -964,6 +926,7 @@ async function getTopDepartementsStats(
     isNotNull(parcoursPrevention.rgaSimulationData),
   ];
   if (partnerCond) parcoursConditions.push(partnerCond);
+  if (etape) parcoursConditions.push(...whereEtapeEnCours(etape));
 
   const parcours = await db
     .select({
@@ -1063,8 +1026,6 @@ export async function getTopDepartementsMatomo(
 ): Promise<DepartementStats[]> {
   const fenetre = getDateRange(periodeId);
   const { debut, fin } = fenetre;
-  const dateRange = formatMatomoDateRange(fenetre);
-  const partnerSegment = buildPartnerSegment(partner);
 
   const dimensionIdStr = getClientEnv().NEXT_PUBLIC_MATOMO_DIMENSION_DEPARTEMENT_ID;
   const dimensionId = dimensionIdStr ? Number(dimensionIdStr) : null;
@@ -1072,11 +1033,7 @@ export async function getTopDepartementsMatomo(
   if (!dimensionId) throw new Error("NEXT_PUBLIC_MATOMO_DIMENSION_DEPARTEMENT_ID non configuré");
 
   const [matomoParValeur, bddStats] = await Promise.all([
-    fetchMatomoSimulationsGroupedByDepartment(dimensionId, {
-      period: "range",
-      date: dateRange,
-      extraSegment: partnerSegment,
-    }),
+    getSimulationsParDimension(dimensionId, fenetre, getGranulariteForPeriode(periodeId), partner),
     getTopDepartementsStats(debut, fin, partner),
   ]);
   const matomoByDept = regrouperSimulationsParDepartement(matomoParValeur);
@@ -1120,7 +1077,8 @@ async function getTopCommunesStats(
   debut: Date,
   fin: Date,
   codeDepartement?: string,
-  partner?: PartnerKey | null
+  partner?: PartnerKey | null,
+  etape?: Step
 ): Promise<CommuneSimulationsStats[]> {
   const conditions = [
     gte(parcoursPrevention.createdAt, debut),
@@ -1129,6 +1087,7 @@ async function getTopCommunesStats(
   ];
   const partnerCond = whereParcoursPartner(partner);
   if (partnerCond) conditions.push(partnerCond);
+  if (etape) conditions.push(...whereEtapeEnCours(etape));
 
   const parcours = await db
     .select({
@@ -1152,8 +1111,6 @@ export async function getTopCommunesMatomo(
 ): Promise<CommuneSimulationsStats[]> {
   const fenetre = getDateRange(periodeId);
   const { debut, fin } = fenetre;
-  const dateRange = formatMatomoDateRange(fenetre);
-  const partnerSegment = buildPartnerSegment(partner);
 
   const communeDimensionIdStr = getClientEnv().NEXT_PUBLIC_MATOMO_DIMENSION_COMMUNE_ID;
   const communeDimensionId = communeDimensionIdStr ? Number(communeDimensionIdStr) : null;
@@ -1163,11 +1120,12 @@ export async function getTopCommunesMatomo(
   }
 
   try {
-    const matomoByCommune = await fetchMatomoSimulationsGroupedByDimension(communeDimensionId, {
-      period: "range",
-      date: dateRange,
-      extraSegment: partnerSegment,
-    });
+    const matomoByCommune = await getSimulationsParDimension(
+      communeDimensionId,
+      fenetre,
+      getGranulariteForPeriode(periodeId),
+      partner
+    );
 
     if (matomoByCommune.size === 0) {
       return getTopCommunesStats(debut, fin, codeDepartement, partner);
@@ -1213,7 +1171,6 @@ export async function getTableauDeBordStats(
     dossiersDeposesDN,
     dossiersInstruitsValides,
     archivees,
-    alertes,
     demandesArchiveesDetail,
     demandesIneligiblesDetail,
     topDepartements,
@@ -1229,7 +1186,6 @@ export async function getTableauDeBordStats(
     countDossiersDeposesDN(debut, fin, codeDepartement, partner),
     countDossiersInstruitsValides(debut, fin, codeDepartement, partner),
     countDemandesArchivees(debut, fin, codeDepartement, partner),
-    detecterMotifsEnHausse(debut, fin, previousRange, codeDepartement, partner),
     getDemandesArchiveesDetail(debut, fin, previousRange, codeDepartement, partner),
     getDemandesIneligiblesDetail(debut, fin, previousRange, codeDepartement, partner),
     getTopDepartementsStats(debut, fin, partner),
@@ -1314,7 +1270,6 @@ export async function getTableauDeBordStats(
     dossiersDeposesDN: { valeur: dossiersDeposesDN, variation: variations.dossiersDeposesDN },
     dossiersInstruitsValides: { valeur: dossiersInstruitsValides, variation: variations.dossiersInstruitsValides },
     demandesArchivees: { valeur: archivees, variation: variations.archivees },
-    alertes,
     demandesArchiveesDetail,
     demandesIneligiblesDetail,
     topDepartements,
@@ -1357,15 +1312,15 @@ export async function getMatomoSimulationsStats(
     logMatomoFailure(getUniqueVisitors(fenetre, codeDepartement, partner), "visiteurs (periode courante)"),
     previousRange
       ? logMatomoFailure(getUniqueVisitors(previousRange, codeDepartement, partner), "visiteurs (periode precedente)")
-      : Promise.resolve(0),
+      : Promise.resolve(null),
   ]);
 
   const variationVisiteurs =
-    previousRange && currentVisitors !== null && prevVisitors !== null && prevVisitors > 0
-      ? calculerVariation(currentVisitors, prevVisitors)
+    previousRange && currentVisitors !== null && prevVisitors !== null && prevVisitors.valeur > 0
+      ? calculerVariation(currentVisitors.valeur, prevVisitors.valeur)
       : null;
 
-  const visiteursUniques = currentVisitors === null ? null : { valeur: currentVisitors, variation: variationVisiteurs };
+  const visiteursUniques = currentVisitors === null ? null : { ...currentVisitors, variation: variationVisiteurs };
 
   if (currentMatomo === null) {
     // Matomo injoignable : null (et non 0) pour que l'UI affiche "Indisponible".
@@ -1524,7 +1479,8 @@ function computeEligibiliteCounts(
 export async function getEligibiliteStats(
   periodeId: PeriodeId,
   codeDepartement?: string,
-  partner?: PartnerKey | null
+  partner?: PartnerKey | null,
+  etape?: Step
 ): Promise<EligibiliteStats> {
   const { debut, fin } = getDateRange(periodeId);
   const previousRange = getPreviousDateRange(periodeId);
@@ -1540,6 +1496,7 @@ export async function getEligibiliteStats(
     conditions.push(whereDepartement(codeDepartement));
   }
   if (partnerCond) conditions.push(partnerCond);
+  if (etape) conditions.push(...whereEtapeEnCours(etape));
 
   const parcoursResult = await db
     .select({
@@ -1563,6 +1520,7 @@ export async function getEligibiliteStats(
       prevConditions.push(whereDepartement(codeDepartement));
     }
     if (partnerCond) prevConditions.push(partnerCond);
+    if (etape) prevConditions.push(...whereEtapeEnCours(etape));
 
     const prevResult = await db
       .select({
@@ -1576,7 +1534,7 @@ export async function getEligibiliteStats(
   }
 
   // Top 5 départements (réutilise la fonction existante)
-  const allDepts = await getTopDepartementsStats(debut, fin, partner);
+  const allDepts = await getTopDepartementsStats(debut, fin, partner, etape);
   const top5Depts = allDepts
     .sort((a, b) => b.simulations - a.simulations)
     .slice(0, 5)
@@ -1587,7 +1545,7 @@ export async function getEligibiliteStats(
     }));
 
   // Top 5 communes (réutilise la fonction existante)
-  const topCommunes = await getTopCommunesStats(debut, fin, codeDepartement, partner);
+  const topCommunes = await getTopCommunesStats(debut, fin, codeDepartement, partner, etape);
 
   // Assembler les résultats avec variations
   const tranchesRevenus = {} as Record<TrancheRevenuRga, { valeur: number; variation: number | null }>;

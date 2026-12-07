@@ -26,6 +26,8 @@ import type {
 import type { EligibiliteStats } from "../domain/types/eligibilite-stats.types";
 import type { DepartementDisponible } from "@/features/backoffice/administration/acquisition/domain/types";
 import type { PartnerKey } from "@/shared/domain/partners";
+import { z } from "zod";
+import { Step } from "@/shared/domain/value-objects/step.enum";
 
 /**
  * Recupere les statistiques du tableau de bord super-admin
@@ -231,7 +233,8 @@ export async function getTopCommunesMatomoAction(
 export async function getEligibiliteStatsAction(
   periodeId: PeriodeId,
   codeDepartement?: string,
-  partner?: PartnerKey | null
+  partner?: PartnerKey | null,
+  etape?: Step
 ): Promise<ActionResult<EligibiliteStats>> {
   const permissionCheck = await checkBackofficePermission(BackofficePermission.STATS_READ);
 
@@ -242,8 +245,13 @@ export async function getEligibiliteStatsAction(
     };
   }
 
+  const etapeValidee = z.nativeEnum(Step).optional().safeParse(etape);
+  if (!etapeValidee.success) {
+    return { success: false, error: "Étape invalide" };
+  }
+
   try {
-    const stats = await getEligibiliteStats(periodeId, codeDepartement, partner);
+    const stats = await getEligibiliteStats(periodeId, codeDepartement, partner, etapeValidee.data);
     return { success: true, data: stats };
   } catch (error) {
     console.error("Erreur lors de la recuperation des statistiques d'eligibilite:", error);

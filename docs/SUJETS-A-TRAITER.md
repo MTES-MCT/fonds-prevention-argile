@@ -163,6 +163,28 @@ alimentant les diagnostics du super-administrateur.
 [STATISTIQUES.md § Écarts connus](stats/STATISTIQUES.md#9-écarts-connus). Chacun attend un arbitrage
 produit : le code est simple une fois la définition choisie.
 
+### Lenteurs Matomo : ce qui reste après les rapports par dimension
+
+- **Constat** (mesuré le 2026-11-16, amendements d'ADR-0033) : `VisitsSummary.get` en `period=range`, qui
+  donne les visiteurs uniques, met de 13 à 20 s sur 30 jours au national et dépasse 40 s sur la période
+  précédente, sur 12 mois ou avec un segment département, tant que Matomo n'a pas fini l'archive. La
+  carte affiche donc « Indisponible » au premier affichage, après 4 s d'attente, et le nombre au suivant
+  si l'appel a fini. Sur `/stats`, la plage depuis le lancement dépasse 60 s : le nombre n'arrive que si
+  Matomo termine son archive entre deux appels. Les fenêtres glissent chaque jour : chaque matin, tout
+  est à recalculer.
+- **Pistes**, de la moins à la plus lourde :
+  1. réessai côté client d'une carte « Indisponible », qui aujourd'hui demande un rechargement ;
+  2. lectures en routes GET appelées en parallèle, avec annulation au changement de filtre : les server
+     actions s'exécutent une par une et attendent le recalcul d'une entrée de cache périmée. L'onglet
+     Site vitrine attend en plus le tunnel, lu dans la même action (`getStatistiques`) ;
+  3. comptages journaliers par département rangés en base par un cron, `/stats` compris (option D
+     d'ADR-0033, à rouvrir) ;
+  4. segments pré-archivés côté Matomo (option C d'ADR-0033, état non vérifié).
+- **Plafond d'appels simultanés** : écarté sans mesure. La ligne `[matomo] appel … simultanes=…` des logs
+  dira s'il faut le poser.
+- **Préalable** : quelques jours de logs en production (`issue=timeout`, `duree=`) pour classer ces pistes,
+  et un arbitrage sur la piste 3, qui change la source de plusieurs statistiques.
+
 ### Bornes de mois de `/stats` calculées en heure locale
 
 - **Constat** : `finMoisPrecedent` et `lifetimeMatomoRangeMensuel` (`public-stats.service.ts`) lisent la
@@ -305,19 +327,6 @@ introuvable, AMO obligatoire), que `resolveReglesAmoForParcours` permet de garde
 
 ## Sécurité et dépendances
 
-### Règle d'en-têtes des pages embarquées qui ne s'applique à aucune page
-
-- **Constat** : dans `next.config.ts`, la règle `source: "/embed/:path*"` (`frame-ancestors *`) ne
-  correspond à aucune route : les pages s'appellent `/embed-simulateur` et `/embed-vulnerabilite-rga`.
-  Elles s'affichent en iframe uniquement parce que l'expression de la règle par défaut exclut tout
-  chemin commençant par « embed », si bien qu'elles ne reçoivent aucun en-tête. Le résultat est le bon,
-  le commentaire est trompeur, et une nouvelle page `/embed…` serait encadrable sans le vouloir.
-- **Préalable** : choisir entre corriger le motif (une règle par page `/embed-*`) et figer le
-  comportement actuel par un test qui vérifie les en-têtes de chaque route. Toucher à ces en-têtes
-  change ce que les partenaires peuvent intégrer : à tester dans une iframe d'un autre site.
-- **Relevé** : correctif du renvoi vers le simulateur d'éligibilité depuis `/embed-vulnerabilite-rga`
-  (novembre 2026).
-
 ### Migration Next 16, ESLint 10, `@vitejs/plugin-react` 6, remplacement de `@react-email/components`
 
 - Détail dans la section « Prochaine revue » de
@@ -392,3 +401,88 @@ ordre de préférence. Vous êtes libre de faire appel à l'expert de votre choi
 l'équipe. Il est défini en un seul endroit, `MENTION_LIBRE_CHOIX` (`administration/experts/domain/regles-experts.ts`).
 
 **Préalable** : le retour de la DHUP sur le texte, et sur l'ordre alphabétique retenu.
+
+### Rendre la CI obligatoire et bloquer les secrets au push
+
+Relevé en mettant les contrôles de sécurité en CI (novembre 2026). Le ruleset `protection-default`
+n'exige aucun job : une PR peut être fusionnée avec une CI rouge, si bien que les contrôles de
+[CONTROLES-CI.md](security/CONTROLES-CI.md) informent sans bloquer. La push protection de GitHub, qui
+refuse un push contenant une clé reconnue, est désactivée.
+
+**Préalable** : les workflows fusionnés sur `main` (GitHub ne propose en « requis » que des jobs déjà
+exécutés), puis un accès administrateur au dépôt de l'organisation. Jobs à exiger : `Security Checks`,
+`Test, Lint & Build`, `Dependency Review`. Mettre à jour le § 4 du registre une fois fait.
+
+### Plafonner les server actions publiques, et arbitrer un pare-feu applicatif
+
+Les routes d'API publiques ont un plafond d'appels par adresse depuis novembre 2026
+([ADR-0054](adr/0054-limitation-de-debit-en-memoire.md)). Restent hors de ce plafond les server actions
+publiques (référentiels CATNAT et Aller-vers, chiffrement du simulateur en iframe), qui ne passent pas par
+un `route.ts`. Le plafond est tenu en mémoire d'un conteneur : il n'arrête pas une attaque répartie.
+
+**Préalable** : l'arbitrage du RSSI sur un pare-feu applicatif devant l'application ; et, si l'on passe à
+plusieurs conteneurs web, un compteur partagé (option B de l'ADR).
+
+### Réduire ce que dit la sonde `/api/health`
+
+La route est publique et renvoie la version de l'application et le nom de l'environnement. Rien de
+sensible, mais c'est de l'information donnée à qui la demande, comme l'était `X-Powered-By`.
+
+**Préalable** : vérifier ce que lit la supervision (Scalingo, DashLord) avant de retirer un champ.
+
+### Valider les entrées des actions de synchronisation
+
+`listSyncRunsAction(page, pageSize)` et `getSyncRunDetailAction(runId)` prennent leurs paramètres tels
+quels : une taille de page arbitraire et un identifiant non vérifié atteignent le dépôt. Réservées au
+super-administrateur, donc sans urgence.
+
+**Préalable** : aucun, un schéma Zod en tête des deux actions.
+
+### Donner une licence au dépôt
+
+Le dépôt est public et n'a ni fichier `LICENSE`, ni champ `license` dans `package.json` : en droit, le
+code n'est réutilisable par personne. Les licences des dépendances, elles, sont contrôlées à chaque PR
+depuis novembre 2026.
+
+**Préalable** : le choix de la licence par l'équipe et le ministère.
+
+## Exploitation
+
+### Mémoire du serveur : trouver ce qui grossit, puis décider du préchargement
+
+Le 15 novembre 2026, le conteneur web du staging s'est figé au bout de trois jours, swap plein : plus
+aucune connexion PostgreSQL n'aboutissait et le cron de synchronisation a échoué. Le serveur ne pèse
+pourtant que 188 Mo à froid ([`scalingo.md`](ops/scalingo.md), « Mémoire du conteneur ») : quelque
+chose grossit, et rien ne dit quoi. Aucun cache maison non borné n'a été trouvé dans le code ; le
+déploiement du 29 octobre avait tenu quatre jours, 18 PR sont entrées depuis, dont le passage à
+next 15.5.28.
+
+**Préalable** : poser `MEMORY_LOG_INTERVAL_MINUTES` et `MEMORY_LOG_TOP_ALLOCATIONS` sur le staging,
+laisser tourner trois jours sans redéployer, puis lire les lignes `[memoire]`. Selon la colonne qui
+monte : corriger le code désigné par les lignes `alloc`, ou traiter la mémoire native. Couper le
+préchargement des pages (`experimental.preloadEntriesOnStart: false`, 83 Mo de moins à froid) ne se
+décide qu'ensuite : il donne de la marge sans traiter la croissance.
+
+### Catastrophes naturelles : historique des refus avant juillet 2025, et signalements à Géorisques
+
+Les demandes non reconnues affichées sur les pages commune viennent d'un jeu data.gouv qui commence en
+juillet 2025 ([ADR-0056](adr/0056-sources-decisions-catastrophe-naturelle.md)). Le portail de la CCR les
+publie depuis au moins 2006, sans API ni conditions de réutilisation lues.
+
+**Préalable** : la réponse de la CCR, contactée le 23 novembre 2026 pour un export ou un accord. La table
+`catnat_decisions` a une colonne `source` pour accueillir cet historique sans migration.
+
+À signaler à Géorisques, sans attendre : sa pagination perd des lignes, et les arrêtés publiés depuis
+2025 y sont datés un jour trop tôt ([`import-catnat.md`](ops/import-catnat.md)). Les pages commune
+affichent la plus tardive des deux dates quand la reconnaissance est aussi dans le jeu data.gouv ; les
+arrêtés publiés entre février et juillet 2025 restent décalés.
+
+### Cron de synchronisation : des créneaux servis avec cinq à huit heures de retard
+
+Relevé le 16 novembre 2026 sur les runs GitHub Actions : le créneau de 06:15 UTC part vers 14 h UTC,
+celui de 16:15 vers 21 h. [`FLOW-AND-SYNC.md` §6.5](parcours/FLOW-AND-SYNC.md) annonce quinze minutes
+de retard au plus et vise le matin, l'après-déjeuner et la fin de journée.
+
+**Préalable** : mesurer le retard sur un mois de runs, puis choisir entre décaler les créneaux,
+changer de déclencheur (Scalingo Scheduler, écarté au §6.5 pour un retard alors jugé sans effet) ou
+corriger seulement la doc.

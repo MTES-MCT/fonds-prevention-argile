@@ -40,6 +40,7 @@ Les scripts **autonomes** (sans import `@/`, comme `check-ds-permissions` et
 | ---------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
 | [`audit-parcours-ds-integrity.ts`](#audit-parcours-ds-integrity) | read-only | Détecte les parcours dont l'état interne n'a pas de dossier DS correspondant                                                                                                                     | `tsx scripts/ops/audit/audit-parcours-ds-integrity.ts` |
 | [`audit-dossiers-bloques.ts`](#audit-dossiers-bloques)           | read-only | Parcours bloqués sur le dossier de l'étape courante (en_construction/en_instruction), cross-check DS optionnel                                                                                   | `pnpm audit:dossiers-bloques`                          |
+| `verifier-en-tetes.ts`                                           | read-only | Compare les en-têtes de sécurité servis par un site déployé à ceux de `en-tetes-http.ts` (aucun accès base)                                                                                      | `pnpm audit:en-tetes <https://site>`                   |
 | [`analyser-ecarts-dn.ts`](#analyser-ecarts-dn)                   | read-only | Explique, dossier par dossier, l'écart entre une démarche DN et les compteurs de `/stats` (déposés, validés)                                                                                     | `pnpm ds:analyser-ecarts`                              |
 | [`audit-epci-fallback.ts`](#audit-epci-fallback)                 | read-only | Liste les EPCI des dossiers absents du référentiel SEO (affichés en code brut dans le filtre AMO) et les catégorise via geo.api                                                                  | `tsx scripts/ops/audit/audit-epci-fallback.ts`         |
 | [`fix-double-progression-amo.ts`](#fix-double-progression-amo)   | **écrit** | Détecte et corrige les parcours victimes du bug double-progression AMO (régression vers eligibilite/todo)                                                                                        | `pnpm fix:double-progression`                          |
@@ -58,6 +59,7 @@ Les scripts **autonomes** (sans import `@/`, comme `check-ds-permissions` et
 | `reclasser-source-autre.ts`                                      | **écrit** | Reclasse en « Assurance » ou « Site gouvernemental » les sources d'acquisition « Autre » dont la précision libre contient un mot-clé connu                                                       | `pnpm fix:reclasser-source-autre`                      |
 | [`cas-de-test.ts`](#cas-de-test)                                 | read-only | Prépare une session de tests manuels : les cas visibles par un compte donné, par scénario, avec URLs directes                                                                                    | `pnpm qa:cas-de-test`                                  |
 | [`debug-matomo-events.ts`](#debug-matomo-events)                 | read-only | Diagnostic des doublons d'événements Matomo (funnel simulateur)                                                                                                                                  | `tsx scripts/ops/debug/debug-matomo-events.ts`         |
+| [`mesurer-matomo.ts`](#mesurer-matomo)                           | read-only | Durée et taille des requêtes Matomo des pages de statistiques, sans afficher de chiffre                                                                                                          | `tsx scripts/ops/debug/mesurer-matomo.ts`              |
 | [`fetch-demarche-schema.ts`](#fetch-demarche-schema)             | read-only | Dump les champs + annotations d'une démarche DS avec leurs IDs (alimente `ds-field-ids.ts`)                                                                                                      | `pnpm ds:fetch-schema <numero>`                        |
 | [`check-ds-permissions.ts`](#check-ds-permissions)               | read-only | Vérifie que le token GraphQL a accès à chaque démarche configurée (sinon synchro KO)                                                                                                             | `pnpm ds:check-permissions`                            |
 | `fetch-pieces-justificatives.ts`                                 | read-only | Liste les pièces justificatives de chaque démarche configurée, avec leur modèle, leur catégorie et leur condition (à relancer à chaque évolution d'un formulaire DN)                             | `pnpm ds:fetch-pieces`                                 |
@@ -420,6 +422,21 @@ Diagnostic des doublons d'événements Matomo dans le funnel simulateur :
 tsx scripts/ops/debug/debug-matomo-events.ts
 tsx scripts/ops/debug/debug-matomo-events.ts --since=2026-04-09
 ```
+
+### mesurer-matomo
+
+Lance les requêtes Matomo des pages de statistiques (visites, résumé en `range`, rebonds, évènements et
+rapports par dimension en sous-périodes, tunnel) et affiche pour chacune la durée, la taille et l'issue. Aucun
+chiffre de fréquentation n'est affiché. À relancer avant et après un changement côté code ou côté Matomo.
+
+```bash
+tsx scripts/ops/debug/mesurer-matomo.ts
+tsx scripts/ops/debug/mesurer-matomo.ts --jours=365 --departement=36 --delai=60
+```
+
+Une requête que Matomo n'a pas encore archivée est lente au premier passage, puis rapide : mesurer deux
+fois avant de conclure. En production, chaque appel réel écrit aussi une ligne `[matomo] appel …` dans
+les logs (`duree=`, `issue=`).
 
 ### fetch-demarche-schema
 

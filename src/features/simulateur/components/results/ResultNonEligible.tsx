@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { useAuth } from "@/features/auth/client";
 import { ROUTES } from "@/features/auth/domain/value-objects/configs/routes.config";
@@ -17,16 +18,19 @@ interface ResultNonEligibleProps {
   checks: EligibilityChecks;
   onRestart: () => void;
   onBack: () => void;
+  /** Questionnaire de satisfaction, affiché entre le résultat et le détail des critères. */
+  avis?: ReactNode;
 }
 
 /**
  * Page de résultat : non éligible
  */
-export function ResultNonEligible({ checks, onRestart, onBack }: ResultNonEligibleProps) {
+export function ResultNonEligible({ checks, onRestart, onBack, avis }: ResultNonEligibleProps) {
   const { isAuthenticated } = useAuth();
   const { trackEvent } = useMatomo();
-  const { proposerVulnerabilite = true } = useSimulateurContext();
-  const proposeVulnerabilite = proposerVulnerabilite && isVulnerabiliteRgaActive() && peutProposerVulnerabilite(checks);
+  const { urlVulnerabilite = VULNERABILITE_RGA_URL } = useSimulateurContext();
+  const cibleVulnerabilite = isVulnerabiliteRgaActive() && peutProposerVulnerabilite(checks) ? urlVulnerabilite : null;
+  const proposeVulnerabilite = cibleVulnerabilite !== null;
 
   return (
     <div className="bg-[var(--background-alt-grey)] min-h-screen md:min-h-0 md:bg-transparent">
@@ -38,7 +42,7 @@ export function ResultNonEligible({ checks, onRestart, onBack }: ResultNonEligib
               <h5 className="fr-mb-4w">Simulateur d'éligibilité au Fonds Prévention Argile</h5>
 
               <div className="fr-callout fr-icon-warning-line fr-callout--pink-macaron">
-                {proposeVulnerabilite ? (
+                {cibleVulnerabilite ? (
                   <>
                     <h2 className="fr-callout__title">Vous n&apos;êtes pas éligible, mais vous pouvez agir.</h2>
                     <p>
@@ -47,7 +51,7 @@ export function ResultNonEligible({ checks, onRestart, onBack }: ResultNonEligib
                       vous donne des pistes pour réduire les risques liés au retrait-gonflement des argiles.
                     </p>
                     <Link
-                      href={VULNERABILITE_RGA_URL}
+                      href={cibleVulnerabilite}
                       className="fr-btn fr-mt-2w"
                       onClick={() => trackEvent(MATOMO_EVENTS.VULNERABILITE_CTA_NON_ELIGIBLE)}>
                       Tester ma vulnérabilité (5 min)
@@ -67,7 +71,9 @@ export function ResultNonEligible({ checks, onRestart, onBack }: ResultNonEligib
                 )}
               </div>
 
-              <EligibilityChecksList checks={checks} isEligible={false} defaultCollapsed={proposeVulnerabilite} />
+              {avis}
+
+              <EligibilityChecksList checks={checks} isEligible={false} />
 
               <div className="fr-mt-4w flex flex-col-reverse md:flex-row md:justify-end gap-2">
                 <button

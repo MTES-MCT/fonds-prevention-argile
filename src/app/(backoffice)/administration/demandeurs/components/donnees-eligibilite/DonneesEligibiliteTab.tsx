@@ -8,6 +8,8 @@ import { TranchesRevenusSection } from "./TranchesRevenusSection";
 import { TopDepartementsTable } from "./TopDepartementsTable";
 import { TopCommunesTable } from "./TopCommunesTable";
 import { filterUsersByDepartement } from "../filters/departements/departementFilter.utils";
+import { excludeArchivedUsers } from "../filters/archivage/archivageFilter.utils";
+import type { Step } from "@/shared/domain/value-objects/step.enum";
 import { getEligibiliteStatsAction } from "@/features/backoffice/administration/tableau-de-bord/actions/tableau-de-bord.actions";
 import type { UserWithParcoursDetails } from "@/features/backoffice";
 import type { PeriodeId } from "@/features/backoffice/administration/tableau-de-bord/domain/types/tableau-de-bord.types";
@@ -31,20 +33,26 @@ interface DonneesEligibiliteTabProps {
   users: UserWithParcoursDetails[];
   periodeId: PeriodeId;
   codeDepartement: string;
+  etape: Step | "";
 }
 
-export function DonneesEligibiliteTab({ users, periodeId, codeDepartement }: DonneesEligibiliteTabProps) {
+export function DonneesEligibiliteTab({ users, periodeId, codeDepartement, etape }: DonneesEligibiliteTabProps) {
   const [stats, setStats] = useState<EligibiliteStats | null>(null);
   const [loading, setLoading] = useState(true);
 
   const loadStats = useCallback(async () => {
     setLoading(true);
-    const result = await getEligibiliteStatsAction(periodeId, codeDepartement || undefined);
+    const result = await getEligibiliteStatsAction(
+      periodeId,
+      codeDepartement || undefined,
+      undefined,
+      etape || undefined
+    );
     if (result.success) {
       setStats(result.data);
     }
     setLoading(false);
-  }, [periodeId, codeDepartement]);
+  }, [periodeId, codeDepartement, etape]);
 
   useEffect(() => {
     loadStats();
@@ -64,8 +72,13 @@ export function DonneesEligibiliteTab({ users, periodeId, codeDepartement }: Don
       filtered = filterUsersByDepartement(filtered, codeDepartement);
     }
 
+    // Même règle que le serveur : un dossier archivé ne fait plus l'étape où il s'est arrêté.
+    if (etape) {
+      filtered = excludeArchivedUsers(filtered).filter((u) => u.parcours?.currentStep === etape);
+    }
+
     return filtered;
-  }, [users, periodeId, codeDepartement]);
+  }, [users, periodeId, codeDepartement, etape]);
 
   return (
     <div>
