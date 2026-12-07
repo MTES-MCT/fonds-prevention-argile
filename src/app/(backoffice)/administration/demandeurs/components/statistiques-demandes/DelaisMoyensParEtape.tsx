@@ -2,27 +2,15 @@
 
 import { useId, useMemo } from "react";
 import { StepperStats } from "./StepStatCard";
+import { calculerDelaisParEtape } from "@/features/backoffice/administration/demandeurs/domain/delais-etapes";
 import type { UserWithParcoursDetails } from "@/features/backoffice";
 
-/** Calcule la différence en jours entre deux dates */
-function diffJours(debut: Date, fin: Date): number {
-  return Math.max(0, Math.round((fin.getTime() - debut.getTime()) / (1000 * 60 * 60 * 24)));
-}
+const BAR_COLORS = ["#E6EEFE", "#DAE6FD", "#CADCFC", "#BCD3FC", "#A3C5FA", "#8AB8F9", "#76ADF8"];
 
-/** Calcule la moyenne d'un tableau de nombres, retourne 0 si vide */
-function moyenne(values: number[]): number {
-  if (values.length === 0) return 0;
-  return Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+function libelleEffectif(effectif: number): string {
+  if (effectif === 0) return "aucun demandeur";
+  return `${effectif.toLocaleString("fr-FR")} demandeur${effectif > 1 ? "s" : ""}`;
 }
-
-const BAR_COLORS = [
-  "#E6EEFE", // AMO
-  "#DAE6FD", // Réponse AMO
-  "#BCD3FC", // Diag
-  "#8AB8F9", // Devis
-  "#76ADF8", // Factures
-  "#417DC4", // Total
-];
 
 interface DelaisMoyensParEtapeProps {
   users: UserWithParcoursDetails[];
@@ -30,62 +18,9 @@ interface DelaisMoyensParEtapeProps {
 
 export function DelaisMoyensParEtape({ users }: DelaisMoyensParEtapeProps) {
   const tooltipId = useId();
-  const delais = useMemo(() => {
-    const delaisChoixAmo: number[] = [];
-    const delaisReponseAmo: number[] = [];
-    const delaisDiagnostic: number[] = [];
-    const delaisDevis: number[] = [];
-    const delaisFactures: number[] = [];
-    const delaisTotal: number[] = [];
+  const delais = useMemo(() => calculerDelaisParEtape(users), [users]);
 
-    for (const u of users) {
-      if (!u.parcours) continue;
-      const parcoursCreatedAt = u.parcours.createdAt;
-
-      // Délai de choix : de la création du parcours au choix de l'AMO
-      if (u.amoValidation?.choisieAt) {
-        delaisChoixAmo.push(diffJours(parcoursCreatedAt, u.amoValidation.choisieAt));
-      }
-
-      // Délai de réponse : du choix de l'AMO à sa réponse (pas le dossier d'éligibilité DN)
-      if (u.amoValidation?.choisieAt && u.amoValidation?.valideeAt) {
-        delaisReponseAmo.push(diffJours(u.amoValidation.choisieAt, u.amoValidation.valideeAt));
-      }
-
-      // Délai Diagnostic : de la validation AMO à la soumission du dossier diagnostic
-      if (u.amoValidation?.valideeAt && u.dossiers.diagnostic?.submittedAt) {
-        delaisDiagnostic.push(diffJours(u.amoValidation.valideeAt, u.dossiers.diagnostic.submittedAt));
-      }
-
-      // Délai Devis : de la soumission diagnostic à la soumission devis
-      if (u.dossiers.diagnostic?.submittedAt && u.dossiers.devis?.submittedAt) {
-        delaisDevis.push(diffJours(u.dossiers.diagnostic.submittedAt, u.dossiers.devis.submittedAt));
-      }
-
-      // Délai Factures : de la soumission devis à la soumission factures
-      if (u.dossiers.devis?.submittedAt && u.dossiers.factures?.submittedAt) {
-        delaisFactures.push(diffJours(u.dossiers.devis.submittedAt, u.dossiers.factures.submittedAt));
-      }
-
-      // Délai total : de la création du parcours à la dernière action
-      if (u.parcours.completedAt) {
-        delaisTotal.push(diffJours(parcoursCreatedAt, u.parcours.completedAt));
-      } else if (u.parcours.updatedAt) {
-        delaisTotal.push(diffJours(parcoursCreatedAt, u.parcours.updatedAt));
-      }
-    }
-
-    return [
-      { label: "Choix AMO", jours: moyenne(delaisChoixAmo) },
-      { label: "Réponse AMO", jours: moyenne(delaisReponseAmo) },
-      { label: "Diag.", jours: moyenne(delaisDiagnostic) },
-      { label: "Devis", jours: moyenne(delaisDevis) },
-      { label: "Factures", jours: moyenne(delaisFactures) },
-      { label: "Total", jours: moyenne(delaisTotal) },
-    ];
-  }, [users]);
-
-  const max = Math.max(...delais.map((d) => d.jours), 1);
+  const max = Math.max(...delais.map((d) => d.jours ?? 0), 1);
 
   return (
     <div>
@@ -95,10 +30,10 @@ export function DelaisMoyensParEtape({ users }: DelaisMoyensParEtapeProps) {
           Information
         </button>
         <span className="fr-tooltip fr-placement" id={tooltipId} role="tooltip">
-          Données base de données. Choix AMO : de l&apos;inscription au choix de l&apos;AMO. Réponse AMO : du choix à la
-          réponse de l&apos;AMO. Diag. : de la validation de l&apos;AMO au dépôt du diagnostic. Devis, Factures : entre
-          deux dépôts successifs. Total : de l&apos;inscription à la fin du parcours, ou à sa dernière mise à jour ; ce
-          n&apos;est pas la somme des étapes.
+          Données base de données. Moyenne en jours, pour les demandeurs non archivés inscrits sur la période qui ont
+          franchi le début et la fin de l&apos;étape : sur une période courte, seuls les plus rapides sont comptés. Un
+          tiret signale qu&apos;aucun demandeur n&apos;a encore franchi l&apos;étape. Les étapes ne portent pas sur les
+          mêmes demandeurs : leur somme n&apos;est pas la durée d&apos;un parcours.
         </span>
       </h3>
       <div
@@ -110,12 +45,21 @@ export function DelaisMoyensParEtape({ users }: DelaisMoyensParEtapeProps) {
         <StepperStats
           items={delais.map((item, index) => ({
             label: item.label,
-            value: item.jours.toLocaleString("fr-FR"),
-            suffix: "j",
-            fillPercent: (item.jours / max) * 100,
-            color: BAR_COLORS[index],
+            value: item.jours === null ? "—" : item.jours.toLocaleString("fr-FR"),
+            suffix: item.jours === null ? undefined : "j",
+            fillPercent: ((item.jours ?? 0) / max) * 100,
+            // StepperStats impose 5 % de remplissage : sans donnée, la barre doit rester vide.
+            color: item.jours === null ? "transparent" : BAR_COLORS[index],
           }))}
         />
+        <ul className="fr-text--sm fr-mt-3w fr-mb-0">
+          {delais.map((item) => (
+            <li key={item.id}>
+              <strong>{item.label}</strong> : {item.definition}{" "}
+              <span className="fr-text-mention--grey">({libelleEffectif(item.effectif)})</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
