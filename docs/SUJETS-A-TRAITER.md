@@ -334,13 +334,12 @@ d'épisodes, sans tableau.
 **Préalable** : choisir entre étendre l'import à toutes les communes des départements pilotes (import
 hebdomadaire 2,6 fois plus long) et se replier sur la carte et le total de l'intercommunalité.
 
-### Brancher les deux boutons posés sans action sur la page du kit
+### Brancher le bouton « Télécharger l'affiche A4 (PDF) » de la page du kit
 
-« Télécharger l'affiche A4 (PDF) » et « Télécharger tout le kit (.zip) »
-sont affichés comme sur la maquette, mais ne font rien (`BoutonAVenir`, `PageKit.tsx`). À ne pas mettre
-en production tels quels : un bouton qui ne répond pas passe pour une panne.
+Il est affiché comme sur la maquette, mais ne fait rien (`BoutonAVenir`, `PageKit.tsx`). À ne pas mettre
+en production tel quel : un bouton qui ne répond pas passe pour une panne.
 
-**Préalable** : l'équipe arrête le format de l'affiche et le contenu de l'archive.
+**Préalable** : l'équipe arrête le format de l'affiche.
 
 ### Livrer les 14 pages d'outils restantes du kit
 

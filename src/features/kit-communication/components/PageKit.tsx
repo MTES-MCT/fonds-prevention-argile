@@ -112,7 +112,7 @@ function PageHabitants({ nom, url }: { nom: string; url: string }) {
   );
 }
 
-/** Bouton posé sans action : le format de l'affiche et de l'archive reste à définir en équipe. */
+/** Bouton posé sans action : le format de l'affiche reste à définir en équipe. */
 function BoutonAVenir({ className, children }: { className: string; children: ReactNode }) {
   return (
     <button type="button" className={`fr-btn fr-btn--icon-left ${className}`}>
@@ -387,15 +387,8 @@ function Outils({ territoire }: { territoire: TerritoireKit | null }) {
   return (
     <section id="outils" className="fr-py-8w bg-(--background-alt-blue-france) section-anchor">
       <div className="fr-container">
-        <div className="flex flex-wrap items-start justify-between gap-x-6">
-          <div>
-            <h2 className="fr-mb-1w">{outils.title}</h2>
-            <p>{outils.text}</p>
-          </div>
-          <BoutonAVenir className="fr-btn--secondary fr-btn--sm fr-icon-download-line fr-mb-3w">
-            {outils.telecharger}
-          </BoutonAVenir>
-        </div>
+        <h2 className="fr-mb-1w">{outils.title}</h2>
+        <p>{outils.text}</p>
         {outils.categories.map((categorie) => (
           <Fragment key={categorie.title}>
             <h3 className="fr-h4 fr-mt-6w fr-mb-1w">{categorie.title}</h3>

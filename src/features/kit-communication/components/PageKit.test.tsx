@@ -117,16 +117,18 @@ describe("PageKit", () => {
     expect(screen.queryByText(sansInsecable(reponseAide("pilote")))).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: content.outils.title })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: content.faq.tous_les_elements })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: content.outils.telecharger })).not.toBeInTheDocument();
   });
 
-  it("pose les boutons de téléchargement de la maquette, sans action pour l'instant", () => {
+  it("pose le bouton de téléchargement de l'affiche, sans action pour l'instant", () => {
     render(<PageKit territoire={null} etat="generique" />);
 
-    for (const libelle of [content.commencer.affiche.telecharger, content.outils.telecharger]) {
-      expect(screen.getByRole("button", { name: libelle })).toHaveAttribute("type", "button");
+    expect(screen.getByRole("button", { name: content.commencer.affiche.telecharger })).toHaveAttribute(
+      "type",
+      "button"
+    );
+    for (const retire of ["Imprimer une fiche mémo", "Télécharger tout le kit (.zip)"]) {
+      expect(screen.queryByRole("button", { name: retire })).not.toBeInTheDocument();
     }
-    expect(screen.queryByRole("button", { name: "Imprimer une fiche mémo" })).not.toBeInTheDocument();
   });
 
   it("mène chaque lien d'outil à sa page si elle est livrée, sinon au kit Notion", () => {
