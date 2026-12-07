@@ -1,6 +1,6 @@
 {
   "name": "fonds-prevention-argile",
-  "version": "1.115.0",
+  "version": "1.116.0",
   "private": true,
   "packageManager": "pnpm@11.24.0",
   "engines": {
@@ -37,7 +37,6 @@
     "precommit": "talisman --githook pre-commit",
     "talisman:check": "talisman --scan",
     "seo:generate": "tsx src/features/seo/scripts/generate-seo-data.ts",
-    "kit:generate-territoires": "tsx src/features/kit-communication/scripts/generer-index-territoires.ts",
     "seo:import-catnat": "tsx src/features/seo/catnat/scripts/import-catnat.ts",
     "seo:import-catnat-decisions": "tsx src/features/seo/catnat/scripts/import-decisions-catnat.ts",
     "seed:staging": "tsx scripts/seed/seed-staging.ts",
