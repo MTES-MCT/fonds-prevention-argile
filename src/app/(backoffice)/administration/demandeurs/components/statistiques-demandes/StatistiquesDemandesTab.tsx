@@ -93,13 +93,11 @@ export function StatistiquesDemandesTab({ users, periodeId, codeDepartement }: S
       <EvolutionDemandeurs evolution={evolution} />
 
       {/* Nombre de demandes par étape + Délais moyens (dossiers archivés exclus) */}
-      <div className="fr-grid-row fr-grid-row--gutters fr-mb-4w">
-        <div className="fr-col-12 fr-col-lg-6">
-          <NombreDemandesParEtape users={activeUsers} />
-        </div>
-        <div className="fr-col-12 fr-col-lg-6">
-          <DelaisMoyensParEtape users={activeUsers} />
-        </div>
+      <div className="fr-mb-4w">
+        <NombreDemandesParEtape users={activeUsers} />
+      </div>
+      <div className="fr-mb-4w">
+        <DelaisMoyensParEtape users={activeUsers} />
       </div>
 
       {/* Nombre de demandes archivées par étape : symétrique du graphe ci-dessus */}
