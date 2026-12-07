@@ -112,7 +112,7 @@ function PageHabitants({ nom, url }: { nom: string; url: string }) {
   );
 }
 
-/** Bouton posé sans action : le format de l'affiche, de la fiche mémo et de l'archive reste à définir en équipe. */
+/** Bouton posé sans action : le format de l'affiche et de l'archive reste à définir en équipe. */
 function BoutonAVenir({ className, children }: { className: string; children: ReactNode }) {
   return (
     <button type="button" className={`fr-btn fr-btn--icon-left ${className}`}>
@@ -316,9 +316,6 @@ function FaqHabitants({
                   {faq.tous_les_elements}
                 </Link>
               </p>
-            )}
-            {etat !== "hors" && (
-              <BoutonAVenir className="fr-btn--tertiary fr-icon-printer-line">{faq.fiche_memo}</BoutonAVenir>
             )}
           </div>
           <div className="fr-col-12 fr-col-lg-8">
