@@ -9,11 +9,12 @@ Auditeur : Samir + Claude
 > comme « acceptée » une vulnérabilité corrigée depuis. Les entrées périmées portent un
 > encart le signalant.
 >
-> **État courant (26 novembre 2026) — trois vulnérabilités acceptées** : `picomatch` <=4.0.7 (High,
-> outillage de test seulement, aucun correctif publié), `uuid` <11.1.1 (Moderate, runtime, transitif
-> via `exceljs`) et `minimatch` <11.0.1 (Moderate, transitif via `exceljs` et l'outillage, correctif
-> 11.0.1 à tester : deux majors au-dessus de l'override). Tout le reste est corrigé à la source. Voir
-> [Refresh — novembre 2026 (next 15.5.29)](#refresh--novembre-2026-branche-chorebump-next-15529).
+> **État courant (7 décembre 2026) — cinq avis acceptés** : `picomatch` <=4.0.7 (High, outillage de
+> test seulement, aucun correctif publié), `uuid` <11.1.1 (Moderate, runtime, transitif via `exceljs`),
+> `minimatch` (deux avis Moderate, transitif via `exceljs` et l'outillage, correctifs en 11.x : deux
+> majors au-dessus de l'override) et `glob` <=14.0.5 (Moderate, même chaîne `exceljs`). Tout le reste
+> est corrigé à la source. Voir
+> [Refresh — décembre 2026](#refresh--décembre-2026-branche-featvulnerabilite-professionnels).
 >
 > Depuis novembre 2026, l'audit tourne chaque lundi en CI et une PR qui introduit une faille High est
 > refusée : voir [CONTROLES-CI.md](CONTROLES-CI.md), qui dit aussi où déclarer une faille acceptée.
@@ -560,6 +561,18 @@ Vérification : `pnpm validate` et `pnpm build` en Next 15.5.29.
 > pas faite, les correctifs de `next` se relèvent à la main avec `pnpm audit`.
 
 `picomatch`, `uuid` et `minimatch` restent acceptés, sans changement.
+
+## Refresh — décembre 2026 (branche `feat/vulnerabilite-professionnels`)
+
+Branche sans changement de dépendance. `pnpm audit --prod` du 7 décembre relève deux avis Moderate
+apparus depuis le refresh précédent, sur la chaîne déjà acceptée pour `minimatch`. Aucune High.
+
+| Dépendance vulnérable | Sévérité | Type    | Chemin                                       | Justification                                                                                                                                                                                                                                                 |
+| --------------------- | -------- | ------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `minimatch` <=11.0.7  | Moderate | runtime | `exceljs > archiver > … > glob > minimatch`  | `GHSA-c859-jr93-m5j4` : `minimatch.escape()` ne restitue pas exactement l'entrée. Aucun code de l'app ni d'`archiver` ne passe d'entrée externe à `escape()`. Correctif en 11.0.8, deux majors au-dessus de l'override `^9.0.7`                               |
+| `glob` <=14.0.5       | Moderate | runtime | `exceljs > archiver > archiver-utils > glob` | `GHSA-c6wh-w8c3-cv3g` : un motif `ignore` absolu est ignoré quand `root` ou `cwd` contient des accolades. `exceljs` n'appelle `archiver` que pour zipper le classeur en mémoire, sans motif venu d'un utilisateur. Correctif en 14.0.6, contre 7.2.3 installé |
+
+`picomatch`, `uuid` et le premier avis `minimatch` restent acceptés, sans changement.
 
 ## Prochaine revue
 
