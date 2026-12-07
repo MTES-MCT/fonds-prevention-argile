@@ -9,7 +9,6 @@ import {
   PROFESSIONNELS_TITRE,
   PROFESSIONNELS_INTRO,
   PROFESSIONNELS_ITEMS,
-  libelleProfessionnel,
 } from "../../domain/value-objects/resultat-content.const";
 import type { SectionRecommandations } from "../../domain/services/recommandations.service";
 import { CATEGORIES_AFFICHAGE, type CategorieATraiter } from "../../domain/value-objects/grille-categorisation";
@@ -272,7 +271,14 @@ export function VulnerabilitePdfDocument({
               <Text style={styles.sectionTitle}>{PROFESSIONNELS_TITRE}</Text>
             </View>
             <Text style={styles.paragraph}>{PROFESSIONNELS_INTRO}</Text>
-            <PdfBulletList items={PROFESSIONNELS_ITEMS.map(libelleProfessionnel)} />
+            {PROFESSIONNELS_ITEMS.map((item) => (
+              <View style={styles.bulletRow} key={item.id} wrap={false}>
+                <Text style={styles.bullet}>•</Text>
+                <Text style={styles.bulletText}>
+                  <Text style={styles.bold}>{item.label}</Text> : {item.description}
+                </Text>
+              </View>
+            ))}
           </View>
         </View>
 

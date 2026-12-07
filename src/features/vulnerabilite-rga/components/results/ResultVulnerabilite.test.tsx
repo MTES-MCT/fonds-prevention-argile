@@ -144,19 +144,23 @@ describe("ResultVulnerabilite — sections de fiches", () => {
 describe("ResultVulnerabilite — professionnels à consulter", () => {
   const TITRE = "Vers quels professionnels vous tourner ?";
 
-  it("liste les six catégories de professionnels, après les fiches", () => {
+  it("présente les six catégories en tuiles, après les fiches", () => {
     rendre({ ...ELIGIBLE, vegetation: { vegetation_pied_facade: "presente" } });
 
-    const titre = screen.getByRole("heading", { level: 2, name: TITRE });
-    const items = within(titre.closest("section")!).getAllByRole("listitem");
-    expect(items.map((li) => li.textContent)).toEqual([
-      "Expert technique (votre assureur peut vous recommander un expert compétent en RGA)",
+    const section = screen.getByRole("heading", { level: 2, name: TITRE }).closest("section")!;
+    const metiers = within(section).getAllByRole("heading", { level: 3 });
+    expect(metiers.map((h) => h.textContent)).toEqual([
+      "Expert technique",
       "Bureau d'études en géotechnique",
       "Bureau d'études structures",
       "Hydrologue, hydrogéologue",
       "Paysagiste",
       "Architecte",
     ]);
+    expect(within(section).getAllByRole("listitem")).toHaveLength(6);
+    expect(
+      within(section).getByText(/Votre assureur peut vous recommander un expert compétent en RGA/)
+    ).toBeInTheDocument();
 
     const titres = screen.getAllByRole("heading", { level: 2 }).map((t) => t.textContent);
     expect(titres.indexOf(TITRE)).toBeGreaterThan(titres.indexOf("Points critiques"));
