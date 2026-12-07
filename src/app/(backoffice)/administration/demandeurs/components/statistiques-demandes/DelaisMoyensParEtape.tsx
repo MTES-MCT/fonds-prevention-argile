@@ -2,10 +2,9 @@
 
 import { useId, useMemo } from "react";
 import { StepperStats } from "./StepStatCard";
+import { COULEURS_ETAPES } from "./couleurs-etapes";
 import { calculerDelaisParEtape } from "@/features/backoffice/administration/demandeurs/domain/delais-etapes";
 import type { UserWithParcoursDetails } from "@/features/backoffice";
-
-const BAR_COLORS = ["#E6EEFE", "#DAE6FD", "#CADCFC", "#BCD3FC", "#A3C5FA", "#8AB8F9", "#76ADF8"];
 
 function Effectif({ effectif }: { effectif: number }) {
   if (effectif === 0) return <>aucun demandeur</>;
@@ -47,13 +46,13 @@ export function DelaisMoyensParEtape({ users }: DelaisMoyensParEtapeProps) {
           border: "1px solid var(--border-default-grey)",
         }}>
         <StepperStats
-          items={delais.map((item, index) => ({
+          items={delais.map((item) => ({
             label: item.label,
             value: item.jours === null ? "—" : item.jours.toLocaleString("fr-FR"),
             suffix: item.jours === null ? undefined : "j",
             fillPercent: ((item.jours ?? 0) / max) * 100,
             // StepperStats impose 5 % de remplissage : sans donnée, la barre doit rester vide.
-            color: item.jours === null ? "transparent" : BAR_COLORS[index],
+            color: item.jours === null ? "transparent" : COULEURS_ETAPES[item.etapeParcours],
             detail: <Effectif effectif={item.effectif} />,
           }))}
         />

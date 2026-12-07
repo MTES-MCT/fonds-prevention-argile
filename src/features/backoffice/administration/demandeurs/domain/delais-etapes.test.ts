@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { calculerDelaisParEtape, ETAPES_DELAIS } from "./delais-etapes";
 import { DSStatus } from "@/shared/domain/value-objects/ds-status.enum";
 import { StatutValidationAmo } from "@/shared/domain/value-objects/statut-validation-amo.enum";
+import { Step } from "@/shared/domain/value-objects/step.enum";
 import type { UserWithParcoursDetails } from "./types/user-with-parcours.types";
 
 const jour = (n: number) => new Date(Date.UTC(2026, 0, 1 + n));
@@ -157,6 +158,18 @@ describe("calculerDelaisParEtape", () => {
     const d = delais({ sansParcours: true, validation: eligible(jour(0), jour(4)) });
 
     expect(d["validation-amo"].effectif).toBe(0);
+  });
+
+  it("rattache chaque délai à l'étape du parcours pendant laquelle il court", () => {
+    expect(calculerDelaisParEtape([]).map((d) => d.etapeParcours)).toEqual([
+      Step.CHOIX_AMO,
+      Step.CHOIX_AMO,
+      Step.ELIGIBILITE,
+      Step.ELIGIBILITE,
+      Step.DIAGNOSTIC,
+      Step.DEVIS,
+      Step.FACTURES,
+    ]);
   });
 
   it("donne à chaque étape un libellé et une définition", () => {
