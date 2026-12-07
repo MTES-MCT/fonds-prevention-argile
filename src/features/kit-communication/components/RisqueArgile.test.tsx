@@ -70,4 +70,12 @@ describe("RisqueArgile", () => {
     expect(screen.getByText(content.risque.commune.aucune)).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
+
+  it("dit qu'aucune sécheresse n'est classée pour un département à zéro, sans renvoyer au détail par commune", () => {
+    const risque: RisqueTerritoire = { centre: CENTRE, echelle: "departement", total: 0, historique: [] };
+    render(<RisqueArgile territoire={INDRE} risque={risque} />);
+
+    expect(screen.getByText(content.risque.departement.aucune)).toBeInTheDocument();
+    expect(screen.queryByText(content.risque.detail_par_commune)).not.toBeInTheDocument();
+  });
 });
