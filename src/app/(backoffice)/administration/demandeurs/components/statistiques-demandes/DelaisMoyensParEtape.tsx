@@ -7,9 +7,13 @@ import type { UserWithParcoursDetails } from "@/features/backoffice";
 
 const BAR_COLORS = ["#E6EEFE", "#DAE6FD", "#CADCFC", "#BCD3FC", "#A3C5FA", "#8AB8F9", "#76ADF8"];
 
-function libelleEffectif(effectif: number): string {
-  if (effectif === 0) return "aucun demandeur";
-  return `${effectif.toLocaleString("fr-FR")} demandeur${effectif > 1 ? "s" : ""}`;
+function Effectif({ effectif }: { effectif: number }) {
+  if (effectif === 0) return <>aucun demandeur</>;
+  return (
+    <>
+      <strong>{effectif.toLocaleString("fr-FR")}</strong> demandeur{effectif > 1 ? "s" : ""}
+    </>
+  );
 }
 
 interface DelaisMoyensParEtapeProps {
@@ -50,13 +54,18 @@ export function DelaisMoyensParEtape({ users }: DelaisMoyensParEtapeProps) {
             fillPercent: ((item.jours ?? 0) / max) * 100,
             // StepperStats impose 5 % de remplissage : sans donnée, la barre doit rester vide.
             color: item.jours === null ? "transparent" : BAR_COLORS[index],
+            detail: <Effectif effectif={item.effectif} />,
           }))}
         />
-        <ul className="fr-text--sm fr-mt-3w fr-mb-0">
+        <p className="fr-text--sm fr-mt-3w fr-mb-1w">
+          Sous chaque délai figure le nombre de demandeurs sur lesquels il est calculé : ceux qui ont terminé
+          l&apos;étape, c&apos;est-à-dire franchi son début et sa fin. Les demandeurs encore en cours d&apos;étape
+          n&apos;y sont pas ; ils sont comptés dans « Nombre de demandes par étape ».
+        </p>
+        <ul className="fr-text--sm fr-mb-0">
           {delais.map((item) => (
             <li key={item.id}>
-              <strong>{item.label}</strong> : {item.definition}{" "}
-              <span className="fr-text-mention--grey">({libelleEffectif(item.effectif)})</span>
+              <strong>{item.label}</strong> : {item.definition}
             </li>
           ))}
         </ul>

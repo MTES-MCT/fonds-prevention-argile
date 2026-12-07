@@ -31,19 +31,26 @@ describe("DelaisMoyensParEtape", () => {
     expect(screen.queryByText("Total")).not.toBeInTheDocument();
   });
 
-  it("définit chaque étape et donne le nombre de demandeurs derrière la moyenne", () => {
+  it("définit chaque étape", () => {
     render(<DelaisMoyensParEtape users={[demandeurValide(4), demandeurValide(10)]} />);
 
     expect(ligne("Validation AMO")).toHaveTextContent("du choix de l'AMO à sa réponse");
-    expect(ligne("Validation AMO")).toHaveTextContent("(2 demandeurs)");
     expect(ligne("Instruction éligibilité")).toHaveTextContent("à la décision de la DDT");
     expect(ligne("Diag.")).toHaveTextContent("de l'acceptation de l'éligibilité par la DDT");
+  });
+
+  it("affiche sous chaque délai le nombre de demandeurs qui ont terminé l'étape, et le dit", () => {
+    render(<DelaisMoyensParEtape users={[demandeurValide(4), demandeurValide(10)]} />);
+
+    // Choix AMO et Validation AMO : les deux demandeurs ont franchi les deux bornes.
+    expect(screen.getAllByText((_, el) => el?.tagName === "P" && el.textContent === "2 demandeurs")).toHaveLength(2);
+    expect(screen.getByText(/ceux qui ont terminé l'étape/)).toHaveTextContent("encore en cours d'étape n'y sont pas");
   });
 
   it("affiche un tiret, et non 0 j, pour une étape sans aucun demandeur", () => {
     render(<DelaisMoyensParEtape users={[demandeurValide(4)]} />);
 
-    expect(ligne("Devis")).toHaveTextContent("(aucun demandeur)");
+    expect(screen.getAllByText("aucun demandeur")).toHaveLength(5);
     // Dépôt et instruction de l'éligibilité, diagnostic, devis, factures.
     expect(screen.getAllByText("—")).toHaveLength(5);
   });
