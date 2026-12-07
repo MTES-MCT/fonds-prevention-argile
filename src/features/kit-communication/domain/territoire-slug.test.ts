@@ -24,6 +24,7 @@ describe("slug d'un territoire du kit", () => {
   it("écrit le nom sans accent, suivi du code", () => {
     expect(slugTerritoire(CHATEAUROUX)).toBe("chateauroux-36044");
     expect(slugTerritoire({ nom: "Corse-du-Sud", code: "2A" })).toBe("corse-du-sud-2a");
+    expect(slugTerritoire({ nom: "Marcq-en-Barœul", code: "59378" })).toBe("marcq-en-baroeul-59378");
     expect(slugTerritoire({ nom: "CA Châteauroux Métropole", code: "243600327" })).toBe(
       "ca-chateauroux-metropole-243600327"
     );

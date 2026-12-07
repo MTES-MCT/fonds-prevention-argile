@@ -43,6 +43,8 @@ describe("index des territoires", () => {
     expect(normaliser("St Etienne")).toBe("saint etienne");
     expect(normaliser("Ste-Marie")).toBe("sainte marie");
     expect(normaliser("L'Abergement-Clémenciat")).toBe("l abergement clemenciat");
+    expect(normaliser("Marcq-en-Barœul")).toBe("marcq en baroeul");
+    expect(normaliser("Lætitia")).toBe("laetitia");
   });
 
   it("propose d'abord le nom exact, puis les noms qui commencent par la saisie, puis ceux qui la contiennent", () => {

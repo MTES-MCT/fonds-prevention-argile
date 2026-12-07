@@ -32,13 +32,18 @@ export interface IndexTerritoires {
 
 /** Forme de comparaison : sans accent ni ponctuation, « st » lu « saint ». */
 export function normaliser(texte: string): string {
-  return texte
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim()
-    .replace(/\bst(e?)\b/g, "saint$1");
+  return (
+    texte
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      // NFD ne décompose pas les ligatures : sans ça, « Marcq-en-Barœul » devenait « marcq en bar ul ».
+      .replace(/œ/g, "oe")
+      .replace(/æ/g, "ae")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim()
+      .replace(/\bst(e?)\b/g, "saint$1")
+  );
 }
 
 /** Territoire dont le nom est la saisie : la touche Entrée le retient, où qu'il soit dans la liste triée. */
