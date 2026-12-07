@@ -347,7 +347,7 @@ Chaque outil a sa page, générique (`/kit-de-communication/outils/[outil]`) et 
 (`/kit-de-communication/territoire/[slug]/outils/[outil]`), avec un menu latéral entre outils. Les quatre
 outils faits de messages sont livrés (PanneauPocket, réseaux sociaux, bulletin, campagne e-mail). Les liens
 vers les 14 autres passent par `urlOutilKit`
-(`kit-routes.ts`) et mènent encore au kit Notion (`/kit`). Livrer un outil : son contenu dans
+(`kit-routes.ts`) et mènent encore à leur fiche Notion (`FICHES_NOTION_OUTILS`). Livrer un outil : son contenu dans
 `outils/content/`, son identifiant dans `OUTILS_LIVRES`.
 
 Le gabarit ne sait rendre que des messages à copier. Les outils d'une autre nature (affiche, flyers,

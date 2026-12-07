@@ -131,7 +131,7 @@ describe("PageKit", () => {
     }
   });
 
-  it("mène chaque lien d'outil à sa page si elle est livrée, sinon au kit Notion", () => {
+  it("mène chaque lien d'outil à sa page si elle est livrée, sinon à sa fiche Notion", () => {
     render(<PageKit territoire={CHATEAUROUX} etat="pilote" />);
 
     const outils = content.outils.categories.flatMap((categorie) => categorie.outils);
@@ -144,7 +144,7 @@ describe("PageKit", () => {
     expect(urlOutilKit("panneaupocket", CHATEAUROUX)).toBe(
       "/kit-de-communication/territoire/chateauroux-36044/outils/panneaupocket"
     );
-    expect(urlOutilKit("affiche", CHATEAUROUX)).toBe("/kit");
+    expect(urlOutilKit("affiche", CHATEAUROUX)).toMatch(/notion\.site\/Affiche-/);
 
     const tousLesMessages = screen.getAllByRole("link", { name: content.commencer.tous_les_messages, hidden: true });
     expect(tousLesMessages.map((lien) => lien.getAttribute("href"))).toEqual(

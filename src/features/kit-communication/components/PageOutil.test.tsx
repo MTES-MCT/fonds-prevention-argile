@@ -4,6 +4,7 @@ import { render, screen, within } from "@testing-library/react";
 import { CONTENUS_OUTILS } from "@/app/(main)/kit-de-communication/outils/content";
 import content from "@/app/(main)/kit-de-communication/territoire/content/content.json";
 
+import { urlOutilKit } from "../domain/kit-routes";
 import type { StructureLocale } from "../domain/structure-locale";
 import type { TerritoireKit } from "../domain/territoire";
 import { PageOutil } from "./PageOutil";
@@ -83,10 +84,10 @@ describe("PageOutil", () => {
     render(<PageOutil outil="bulletin" contenu={CONTENUS_OUTILS.bulletin} territoire={CHATEAUROUX} etat="pilote" />);
 
     expect(screen.getByRole("heading", { level: 2, name: "Pour aller plus loin" })).toBeInTheDocument();
-    // Ces deux outils ne sont pas encore livrés : leurs liens, du menu comme du texte, mènent au kit Notion.
+    // Ces deux outils ne sont pas encore livrés : leurs liens, du menu comme du texte, mènent à leur fiche Notion.
     const renvois = screen.getByRole("heading", { name: "Pour aller plus loin" }).nextElementSibling as HTMLElement;
-    expect(within(renvois).getByRole("link", { name: "QR code" })).toHaveAttribute("href", "/kit");
-    expect(within(renvois).getByRole("link", { name: "Visuels" })).toHaveAttribute("href", "/kit");
+    expect(within(renvois).getByRole("link", { name: "QR code" })).toHaveAttribute("href", urlOutilKit("qrcode"));
+    expect(within(renvois).getByRole("link", { name: "Visuels" })).toHaveAttribute("href", urlOutilKit("visuels"));
   });
 
   it("garde à compléter le prénom et la signature d'une campagne e-mail", () => {

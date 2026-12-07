@@ -27,6 +27,8 @@ allowed_patterns:
   - "123456"
   # URL publique Notion du kit de communication (faux positif hex sur l'ID de page)
   - "35668d719691808f90c1ecd70172a3e7"
+  # Fiches publiques du kit sur Notion : l'adresse finit par l'ID hex de la page
+  - "fonds-prevention-argile\\.notion\\.site/[\\w-]+-[0-9a-f]{32}"
   # Actions GitHub figées par empreinte de commit, et empreinte SHA-256 du binaire Talisman
   - "uses: \\S+@[0-9a-f]{40}"
   - "TALISMAN_SHA256: [0-9a-f]{64}"

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { KIT_ACCES_URL, OUTILS_LIVRES, urlKitTerritoire, urlOutilKit } from "./kit-routes";
+import content from "@/app/(main)/kit-de-communication/territoire/content/content.json";
+
+import { FICHES_NOTION_OUTILS, KIT_ACCES_URL, OUTILS_LIVRES, urlKitTerritoire, urlOutilKit } from "./kit-routes";
 
 describe("routes du kit", () => {
   it("mène au kit du territoire, ou au kit générique sans territoire", () => {
@@ -18,10 +20,19 @@ describe("routes du kit", () => {
     expect(urlOutilKit("panneaupocket", indre)).toBe("/kit-de-communication/territoire/indre-36/outils/panneaupocket");
   });
 
-  it("renvoie un outil au kit Notion tant que sa page n'est pas livrée", () => {
-    for (const outil of ["affiche", "langage", "inconnu"]) {
-      expect(OUTILS_LIVRES).not.toContain(outil);
-      expect(urlOutilKit(outil)).toBe(KIT_ACCES_URL);
+  it("renvoie un outil à sa fiche Notion tant que sa page n'est pas livrée", () => {
+    expect(OUTILS_LIVRES).not.toContain("affiche");
+    expect(urlOutilKit("affiche")).toBe(
+      "https://fonds-prevention-argile.notion.site/Affiche-3e968d7196918053872ae0d518e234ba"
+    );
+    expect(urlOutilKit("inconnu")).toBe(KIT_ACCES_URL);
+  });
+
+  it("connaît la fiche Notion de chaque outil du catalogue", () => {
+    const outils = content.outils.categories.flatMap((categorie) => categorie.outils.map(({ id }) => id));
+    expect(Object.keys(FICHES_NOTION_OUTILS).sort()).toEqual([...outils].sort());
+    for (const fiche of Object.values(FICHES_NOTION_OUTILS)) {
+      expect(fiche).toMatch(/^https:\/\/fonds-prevention-argile\.notion\.site\/[\w-]+-[0-9a-f]{32}$/);
     }
   });
 });
