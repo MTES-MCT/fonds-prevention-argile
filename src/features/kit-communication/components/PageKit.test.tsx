@@ -3,6 +3,9 @@ import { render, screen, within } from "@testing-library/react";
 
 import content from "@/app/(main)/kit-de-communication/territoire/content/content.json";
 
+import { ROUTES } from "@/features/auth/domain/value-objects/configs/routes.config";
+import { VULNERABILITE_RGA_URL } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-routes";
+
 import { urlOutilKit } from "../domain/kit-routes";
 import type { StructureLocale } from "../domain/structure-locale";
 import type { TerritoireKit } from "../domain/territoire";
@@ -179,7 +182,9 @@ describe("PageKit", () => {
     render(<PageKit territoire={CHATEAUROUX} etat="pilote" structures={[ADIL]} />);
 
     expect(screen.getByRole("heading", { level: 2, name: content.conseiller.title_un })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: ADIL.email as string })).toHaveAttribute("href", `mailto:${ADIL.email}`);
+    for (const lien of screen.getAllByRole("link", { name: ADIL.email as string })) {
+      expect(lien).toHaveAttribute("href", `mailto:${ADIL.email}`);
+    }
     expect(screen.getAllByText(ADIL.adresse as string).length).toBeGreaterThan(0);
 
     const message = document.getElementById("message-panneaupocket") as HTMLElement;
@@ -197,6 +202,42 @@ describe("PageKit", () => {
     expect(within(message).getAllByText("Adil 36")[0].className).toContain("--background-contrast-info");
     expect(screen.getByText(content.commencer.legende_complete)).toBeInTheDocument();
     expect(screen.queryByText(content.commencer.legende_a_completer)).not.toBeInTheDocument();
+  });
+
+  it("donne dans la FAQ les coordonnées cliquables du conseiller, à la place du renvoi vers l'annuaire", () => {
+    render(<PageKit territoire={CHATEAUROUX} etat="pilote" structures={[ADIL]} />);
+    const reponse = (question: string) => {
+      const bouton = screen.getByRole("button", { name: question, hidden: true });
+      return document.getElementById(bouton.getAttribute("aria-controls") as string) as HTMLElement;
+    };
+    const quiRepond = reponse(content.faq.questions[5].question);
+
+    expect(within(quiRepond).getByText(sansInsecable(content.faq.conseillers_intro))).toBeInTheDocument();
+    expect(within(quiRepond).getByRole("link", { name: "02 00 00 00 00" })).toHaveAttribute("href", "tel:0200000000");
+    expect(within(quiRepond).getByRole("link", { name: ADIL.email as string })).toHaveAttribute(
+      "href",
+      `mailto:${ADIL.email}`
+    );
+    expect(within(quiRepond).queryByRole("link", { name: "Trouver mon conseiller local" })).not.toBeInTheDocument();
+  });
+
+  it("renvoie de la FAQ vers les deux simulateurs, sans annoncer de délai pour la demande de la commune", () => {
+    render(<PageKit territoire={CHATEAUROUX} etat="pilote" />);
+    const faq = screen.getByRole("heading", { name: content.faq.title }).closest("section") as HTMLElement;
+
+    expect(within(faq).getByRole("link", { name: "test de vulnérabilité" })).toHaveAttribute(
+      "href",
+      VULNERABILITE_RGA_URL
+    );
+    expect(within(faq).getByRole("link", { name: "simulateur d'éligibilité" })).toHaveAttribute(
+      "href",
+      ROUTES.simulateur
+    );
+    expect(within(faq).getByRole("link", { name: "Trouver mon conseiller local" })).toHaveAttribute(
+      "href",
+      ROUTES.conseillers
+    );
+    expect(faq.textContent).not.toMatch(/24 mois/);
   });
 
   it("présente les structures d'un territoire qui en a plusieurs, sans en choisir une pour les messages", () => {

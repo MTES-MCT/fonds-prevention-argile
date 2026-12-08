@@ -440,6 +440,26 @@ function Affiche({
   );
 }
 
+/** Téléphone et e-mail d'une structure, cliquables : la mairie les transmet ou appelle sans les recopier. */
+function CoordonneesStructure({ structure }: { structure: StructureLocale }) {
+  const { telephone, email } = structure;
+  if (!telephone && !email) return null;
+
+  return (
+    <>
+      {" : "}
+      {telephone && <a href={`tel:${telephone.replace(/[^+\d]/g, "")}`}>{telephone}</a>}
+      {telephone && email && " · "}
+      {email && <a href={`mailto:${email}`}>{email}</a>}
+    </>
+  );
+}
+
+/** Lien d'une réponse : une page du site s'ouvre sur place, un site tiers par un lien ordinaire. */
+function LienFaq({ lien }: { lien: NonNullable<BlocFaq["lien"]> }) {
+  return lien.href.startsWith("/") ? <Link href={lien.href}>{lien.label}</Link> : <a href={lien.href}>{lien.label}</a>;
+}
+
 function FaqHabitants({
   territoire,
   etat,
@@ -484,8 +504,7 @@ function FaqHabitants({
                             <li key={structure.nom + structure.zone}>
                               <strong>{structure.nom}</strong>
                               {structure.zone && structures.length > 1 ? ` (${structure.zone})` : ""}
-                              {[structure.telephone, structure.email].filter(Boolean).length > 0 &&
-                                ` : ${[structure.telephone, structure.email].filter(Boolean).join(" · ")}`}
+                              <CoordonneesStructure structure={structure} />
                             </li>
                           ))}
                         </ul>
@@ -508,7 +527,7 @@ function FaqHabitants({
                             {bloc.lien && (
                               <>
                                 {" "}
-                                <a href={bloc.lien.href}>{bloc.lien.label}</a>.
+                                <LienFaq lien={bloc.lien} />.
                               </>
                             )}
                           </p>

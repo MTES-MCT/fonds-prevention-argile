@@ -134,8 +134,12 @@
             }
           },
           {
-            "text": "Pour savoir ce qui fragilise sa maison et les gestes simples pour la protéger, l'habitant peut faire le test de vulnérabilité : 10 étapes, environ 5 minutes, sans inscription, sur fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga.",
-            "test_vulnerabilite": true
+            "text": "Pour savoir ce qui fragilise sa maison et les gestes simples pour la protéger, l'habitant peut faire, en 10 étapes et environ 5 minutes, sans inscription, le",
+            "test_vulnerabilite": true,
+            "lien": {
+              "label": "test de vulnérabilité",
+              "href": "/vulnerabilite-rga"
+            }
           }
         ],
         "conseillers": false
@@ -144,7 +148,7 @@
         "question": "J'ai des fissures, que dois-je faire ?",
         "blocs": [
           {
-            "text": "1. Signaler les dégâts en mairie : la commune peut demander à la préfecture la reconnaissance de l'état de catastrophe naturelle, dans un délai de 24 mois après l'événement."
+            "text": "1. Signaler les dégâts en mairie sans attendre : c'est la commune qui demande à la préfecture la reconnaissance de l'état de catastrophe naturelle, et cette demande doit être déposée dans un délai limité après l'événement."
           },
           {
             "text": "2. Si un arrêté de catastrophe naturelle est publié, déclarer le sinistre à son assureur au plus tard 30 jours après sa publication."
@@ -232,7 +236,11 @@
           },
           {
             "pour": ["pilote", "generique"],
-            "text": "Le simulateur d'éligibilité vérifie ces critères en ligne sur fonds-prevention-argile.beta.gouv.fr/simulateur ; si le foyer est éligible, il poursuit sa demande en ligne."
+            "text": "Si le foyer est éligible, il poursuit sa demande en ligne. Ces critères se vérifient en quelques minutes avec le",
+            "lien": {
+              "label": "simulateur d'éligibilité",
+              "href": "/simulateur"
+            }
           },
           {
             "pour": ["hors"],
