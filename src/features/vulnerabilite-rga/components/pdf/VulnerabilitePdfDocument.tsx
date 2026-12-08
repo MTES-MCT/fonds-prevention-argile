@@ -176,9 +176,9 @@ function PdfHeader() {
 }
 
 /**
- * PDF téléchargeable depuis l'écran de résultat du simulateur de vulnérabilité : synthèse,
- * callout d'avertissement (sans le CTA vers `/simulateur`, hors-sujet une fois imprimé),
- * pédagogie RGA et recommandations par section. Synthèse, sections et textes sont ceux du
+ * PDF téléchargeable depuis l'écran de résultat du simulateur de vulnérabilité, dans l'ordre de l'écran :
+ * synthèse, recommandations par section (toutes dépliées), avertissement et professionnels (sans le CTA
+ * vers `/simulateur`, hors-sujet une fois imprimé), pédagogie RGA. Synthèse, sections et textes sont ceux du
  * rendu HTML (`resultat-content.const.ts`), pour ne jamais diverger.
  */
 export function VulnerabilitePdfDocument({
@@ -209,25 +209,6 @@ export function VulnerabilitePdfDocument({
             ]}>
             <Text style={styles.calloutTitle}>{synthese.titre}</Text>
             <Text style={styles.calloutText}>{synthese.texte}</Text>
-          </View>
-
-          <View style={styles.callout} wrap={false}>
-            <Text style={styles.calloutTitle}>{CALLOUT_EXPERT_TITLE}</Text>
-            <Text style={styles.calloutText}>{getCalloutExpertTexte(eligibleFonds)}</Text>
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{SOURCES_VULNERABILITE_TITRE}</Text>
-            <Text style={styles.paragraph}>{SOURCES_VULNERABILITE_INTRO}</Text>
-            <Text style={styles.chapo}>{SOURCES_VULNERABILITE_CHAPO}</Text>
-            {SOURCES_VULNERABILITE_ITEMS.map((item) => (
-              <View style={styles.bulletRow} key={item.label} wrap={false}>
-                <Text style={styles.bullet}>•</Text>
-                <Text style={styles.bulletText}>
-                  <Text style={styles.bold}>{item.label}</Text> : {item.texte}
-                </Text>
-              </View>
-            ))}
           </View>
 
           {sections.map((section) => {
@@ -266,16 +247,31 @@ export function VulnerabilitePdfDocument({
             );
           })}
 
-          <View style={styles.section} wrap={false}>
-            <View style={[styles.sectionHeader, { borderTop: "3pt solid #DDDDDD" }]}>
-              <Text style={styles.sectionTitle}>{PROFESSIONNELS_TITRE}</Text>
-            </View>
+          {/* Même bloc qu'à l'écran : l'avertissement, puis les professionnels à qui s'adresser. */}
+          <View style={styles.callout} wrap={false}>
+            <Text style={styles.calloutTitle}>{CALLOUT_EXPERT_TITLE}</Text>
+            <Text style={[styles.calloutText, { marginBottom: 10 }]}>{getCalloutExpertTexte(eligibleFonds)}</Text>
+            <Text style={styles.chapo}>{PROFESSIONNELS_TITRE}</Text>
             <Text style={styles.paragraph}>{PROFESSIONNELS_INTRO}</Text>
             {PROFESSIONNELS_ITEMS.map((item) => (
               <View style={styles.bulletRow} key={item.id} wrap={false}>
                 <Text style={styles.bullet}>•</Text>
                 <Text style={styles.bulletText}>
                   <Text style={styles.bold}>{item.label}</Text> : {item.description}
+                </Text>
+              </View>
+            ))}
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{SOURCES_VULNERABILITE_TITRE}</Text>
+            <Text style={styles.paragraph}>{SOURCES_VULNERABILITE_INTRO}</Text>
+            <Text style={styles.chapo}>{SOURCES_VULNERABILITE_CHAPO}</Text>
+            {SOURCES_VULNERABILITE_ITEMS.map((item) => (
+              <View style={styles.bulletRow} key={item.label} wrap={false}>
+                <Text style={styles.bullet}>•</Text>
+                <Text style={styles.bulletText}>
+                  <Text style={styles.bold}>{item.label}</Text> : {item.texte}
                 </Text>
               </View>
             ))}
