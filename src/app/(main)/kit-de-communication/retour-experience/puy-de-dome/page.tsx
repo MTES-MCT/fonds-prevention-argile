@@ -109,12 +109,13 @@ export default function RetourExperiencePuyDeDomePage() {
             aria-label="Flyer d'inscription réalisé par l'ADIL 63">
             <div className="fr-content-media__img">
               <Image
-                alt=""
+                alt="Flyer « Sécheresse, sols argileux : anticipez les fissures avant qu'elles n'apparaissent ! » : réunion d'information gratuite à Lempdes, inscription obligatoire par téléphone ou par formulaire."
                 // Pas `fr-responsive-img` : dans un média de contenu, le DSFR lui impose un format 16/9 qui étire le flyer.
                 className="h-auto w-full"
-                height={512}
-                src="/images/kit-de-communication/reunion-publique.png"
-                width={447}
+                height={1279}
+                sizes="(min-width: 26rem) 24rem, 100vw"
+                src="/images/kit-de-communication/flyer-reunion-publique.jpg"
+                width={900}
               />
             </div>
             <figcaption className="fr-content-media__caption">Flyer d'inscription réalisé par l'ADIL 63</figcaption>

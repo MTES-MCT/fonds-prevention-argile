@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 
@@ -18,6 +21,17 @@ describe("article de retour d'expérience du Puy-de-Dôme", () => {
 
     expect(screen.getByRole("link", { name: "Voir les modèles" })).toHaveAttribute("href", urlOutilKit("reunion"));
     expect(urlOutilKit("reunion")).not.toBe(KIT_ACCES_URL);
+  });
+
+  it("montre le flyer d'inscription, déposé et décrit pour qui ne voit pas l'image", () => {
+    render(<RetourExperiencePuyDeDomePage />);
+
+    const flyer = screen.getByRole("img", { name: /^Flyer « Sécheresse, sols argileux/ });
+    const fichier = decodeURIComponent(/url=([^&]+)/.exec(flyer.getAttribute("src") ?? "")?.[1] ?? "");
+
+    expect(fichier).toBe("/images/kit-de-communication/flyer-reunion-publique.jpg");
+    expect(existsSync(resolve(process.cwd(), `public${fichier}`))).toBe(true);
+    expect(flyer.className).not.toContain("fr-responsive-img");
   });
 
   it("mène par son sommaire à chacune des trois parties", () => {
