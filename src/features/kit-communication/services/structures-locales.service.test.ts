@@ -96,7 +96,6 @@ describe("trouverStructuresLocales", () => {
     const structures = await trouverStructuresLocales(MEURTHE_ET_MOSELLE);
 
     expect(structures.map((structure) => structure.nom)).toEqual(["Alohé", "Soliha 54"]);
-    expect(structures.map((structure) => structure.sectorisee)).toEqual([true, false]);
     expect(structures[1]).toEqual({
       nom: "Soliha 54",
       email: null,
@@ -105,30 +104,7 @@ describe("trouverStructuresLocales", () => {
       horaires: "Du lundi au vendredi",
       zone: null,
       logo: { url: "/images/kit-de-communication/logos/soliha.png", largeur: 768, hauteur: 226 },
-      sectorisee: false,
     });
-  });
-
-  it("note, à plusieurs sur une commune, celles qui se sont réparti le département par intercommunalités", async () => {
-    getAllersVersByEpciWithFallback.mockResolvedValue([SOLIHA, ALOHE]);
-    getAllAllersVersWithRelations.mockResolvedValue([
-      { ...ALOHE, departements: [{ codeDepartement: "54" }], epci: [] },
-      { ...SOLIHA, departements: [{ codeDepartement: "54" }], epci: [{ codeEpci: "200000002" }] },
-    ]);
-
-    const structures = await trouverStructuresLocales(LUDRES);
-
-    expect(structures.map(({ nom, sectorisee }) => [nom, sectorisee])).toEqual([
-      ["Alohé", false],
-      ["Soliha 54", true],
-    ]);
-  });
-
-  it("ne lit pas la répartition pour une structure seule sur le territoire", async () => {
-    const [structure] = await trouverStructuresLocales(LUDRES);
-
-    expect(structure).not.toHaveProperty("sectorisee");
-    expect(getAllAllersVersWithRelations).not.toHaveBeenCalled();
   });
 
   it("ne rend aucune structure quand la base ne répond pas, sans faire tomber la page", async () => {

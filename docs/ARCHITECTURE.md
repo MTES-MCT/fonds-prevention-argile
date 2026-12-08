@@ -48,14 +48,15 @@ Sous-modules notables :
 - `kit-communication/` : **qui signe l'affiche générique** (`structureQuiSigne`, `domain/structure-locale.ts`,
   règle retenue en décembre 2026). Les structures d'un territoire sont celles de son intercommunalité, à
   défaut celles du département. Ensuite :
-  - **une seule** : elle signe ;
-  - **plusieurs, toutes sur le département entier** (aucune ne déclare d'intercommunalité, cas de la
-    Dordogne) : elles se partagent les territoires. Triées par nom, celle retenue est au rang « code du
+  - **une seule** : elle signe. C'est aussi le cas là où des structures se sont réparti un département
+    (Nord, Meurthe-et-Moselle) : l'intercommunalité de la commune désigne la sienne ;
+  - **plusieurs** : elles se partagent les territoires. Triées par nom, celle retenue est au rang « code du
     territoire modulo leur nombre » : toujours la même pour une commune, pour que l'aperçu, le PDF et une
-    réimpression ne se contredisent pas ;
-  - **plusieurs, dont une s'est réparti le département par intercommunalités** (Nord, Meurthe-et-Moselle) :
-    personne ne signe, le bandeau renvoie au site. C'est le cas d'une page département, et d'une commune dont
-    l'intercommunalité n'est rattachée à aucune structure.
+    réimpression ne se contredisent pas. Règle provisoire, à confirmer avec le métier : elle est juste en
+    Dordogne, où deux structures couvrent chaque commune, mais elle peut désigner une structure qui ne
+    couvre pas le territoire sur une page département du Nord ou de la Meurthe-et-Moselle, et dans une
+    commune dont l'intercommunalité n'est rattachée à aucune structure ;
+  - **aucune** : personne ne signe, le bandeau renvoie au site.
 
   La règle ne vaut que pour l'affiche : la page présente toujours toutes les structures, et les messages à
   copier ne sont complétés que pour une structure seule (`valeursDesChamps`).

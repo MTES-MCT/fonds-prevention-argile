@@ -361,8 +361,7 @@ describe("PageKit", () => {
       expect(screen.getByRole("heading", { name: content.conseiller.title_plusieurs })).toBeInTheDocument();
       aDeux.unmount();
 
-      const reparties = [ADIL, ALOHE].map((structure) => ({ ...structure, sectorisee: true }));
-      render(<PageKit territoire={CHATEAUROUX} etat="pilote" structures={reparties} />);
+      render(<PageKit territoire={CHATEAUROUX} etat="pilote" structures={[]} />);
       expect(within(apercu()).getByText(affiche.bandeau.neutre)).toBeInTheDocument();
       expect(within(apercu()).getByText(affiche.bandeau.site)).toBeInTheDocument();
       expect(screen.getByRole("heading", { name: affiche.title_generique })).toBeInTheDocument();

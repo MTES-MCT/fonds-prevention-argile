@@ -35,19 +35,18 @@ describe("valeursDesChamps", () => {
 });
 
 describe("structureQuiSigne", () => {
-  const ADIL_24 = { ...ADIL, nom: "Adil 24", sectorisee: false };
-  const SOLIHA_24 = { ...ADIL, nom: "Soliha Dordogne - Périgord", sectorisee: false };
+  const ADIL_24 = { ...ADIL, nom: "Adil 24" };
+  const SOLIHA_24 = { ...ADIL, nom: "Soliha Dordogne - Périgord" };
 
-  it("retient la seule structure du territoire, même si elle s'est réparti son département", () => {
+  it("retient la seule structure du territoire", () => {
     expect(structureQuiSigne([ADIL], "36044")).toBe(ADIL);
-    expect(structureQuiSigne([{ ...ADIL, nom: "Alohé", sectorisee: true }], "54395")?.nom).toBe("Alohé");
   });
 
   it("ne retient personne sans structure", () => {
     expect(structureQuiSigne([], "41018")).toBeNull();
   });
 
-  it("partage les territoires entre les structures qui couvrent tout le département, par le code", () => {
+  it("partage les territoires entre plusieurs structures, par le code", () => {
     expect(structureQuiSigne([ADIL_24, SOLIHA_24], "24322")).toBe(ADIL_24);
     expect(structureQuiSigne([ADIL_24, SOLIHA_24], "24037")).toBe(SOLIHA_24);
     expect(structureQuiSigne([ADIL_24, SOLIHA_24], "24")).toBe(ADIL_24);
@@ -60,18 +59,11 @@ describe("structureQuiSigne", () => {
   });
 
   it("tourne sur toutes les structures quand elles sont plus de deux", () => {
-    const troisieme = { ...ADIL, nom: "Caue 24", sectorisee: false };
+    const troisieme = { ...ADIL, nom: "Caue 24" };
     const signataires = ["24001", "24002", "24003"].map(
       (code) => structureQuiSigne([ADIL_24, SOLIHA_24, troisieme], code)?.nom
     );
 
     expect(new Set(signataires).size).toBe(3);
-  });
-
-  it("ne retient personne dès qu'une des structures s'est réparti le département", () => {
-    const soliha = (nom: string) => ({ ...ADIL, nom, sectorisee: true });
-
-    expect(structureQuiSigne([soliha("Soliha Douaisis"), soliha("Soliha métropole Nord")], "59350")).toBeNull();
-    expect(structureQuiSigne([ADIL_24, soliha("Soliha 54")], "54")).toBeNull();
   });
 });
