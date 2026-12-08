@@ -29,6 +29,9 @@ un contrôle.
 
 « Bloque » suppose que les jobs sont requis pour fusionner : voir § 4.
 
+Dependabot ne propose pas de major pour `@types/node` : les types suivent le runtime (Node 24.x,
+`.node-version`) et se relèvent à la main quand il change.
+
 ### Durcissement des workflows eux-mêmes
 
 - **Aucun droit par défaut** : chaque workflow commence par `permissions: {}`, chaque job déclare
