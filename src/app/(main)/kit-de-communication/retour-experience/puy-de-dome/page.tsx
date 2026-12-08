@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { FilArianeKit } from "@/features/kit-communication/components/FilArianeKit";
-import { KIT_ACCES_URL } from "@/features/kit-communication/domain/kit-routes";
+import { urlOutilKit } from "@/features/kit-communication/domain/kit-routes";
 
 const TITRE = "Puy-de-Dôme : des réunions publiques qui rassemblent de 25 à 50 habitants";
 const CHAPO =
@@ -110,7 +110,8 @@ export default function RetourExperiencePuyDeDomePage() {
             <div className="fr-content-media__img">
               <Image
                 alt=""
-                className="fr-responsive-img"
+                // Pas `fr-responsive-img` : dans un média de contenu, le DSFR lui impose un format 16/9 qui étire le flyer.
+                className="h-auto w-full"
                 height={512}
                 src="/images/kit-de-communication/reunion-publique.png"
                 width={447}
@@ -232,7 +233,7 @@ export default function RetourExperiencePuyDeDomePage() {
               <p className="fr-callout__text fr-text--sm">
                 Modèles de mails aux médias et aux communes, messages d'annonce et support de présentation de l'ADIL 63.
               </p>
-              <Link className="fr-btn fr-btn--sm" href={KIT_ACCES_URL}>
+              <Link className="fr-btn fr-btn--sm" href={urlOutilKit("reunion")}>
                 Voir les modèles
               </Link>
             </div>
