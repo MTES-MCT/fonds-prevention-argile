@@ -21,9 +21,9 @@ export function ProfessionnelsAConsulter() {
     <div className="fr-mt-4w">
       <h3 className="fr-h6 fr-mb-1w">{PROFESSIONNELS_TITRE}</h3>
       <p className="fr-text--md fr-mb-2w">{PROFESSIONNELS_INTRO}</p>
-      <ul className="fr-raw-list fr-grid-row fr-grid-row--gutters">
+      <ul className="fr-raw-list flex flex-col gap-3">
         {PROFESSIONNELS_ITEMS.map((item) => (
-          <li key={item.id} className="fr-col-12 fr-col-md-6">
+          <li key={item.id}>
             <div className="fr-tile fr-tile--sm fr-tile--horizontal fr-tile--no-icon h-full">
               <div className="fr-tile__body">
                 <div className="fr-tile__content">
