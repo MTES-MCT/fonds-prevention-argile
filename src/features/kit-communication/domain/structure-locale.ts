@@ -11,6 +11,20 @@ export interface StructureLocale {
   zone: string | null;
   /** Son logo ou celui de son réseau, posé sur l'affiche quand il est déposé. */
   logo?: LogoStructure | null;
+  /** Renseigné à plusieurs sur un territoire : vrai si la structure s'est réparti son département par intercommunalités. */
+  sectorisee?: boolean;
+}
+
+/** Qui signe l'affiche : la seule structure du territoire, ou l'une de celles qui couvrent tout le département. */
+export function structureQuiSigne(structures: StructureLocale[], codeTerritoire: string): StructureLocale | null {
+  if (structures.length < 2) return structures[0] ?? null;
+  // Réparties par intercommunalités, aucune ne couvre à coup sûr ce territoire : personne ne signe.
+  if (structures.some((structure) => structure.sectorisee)) return null;
+
+  // Toujours la même pour un territoire : l'aperçu, le PDF et une réimpression ne se contredisent pas.
+  const parNom = [...structures].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  const rang = Number(codeTerritoire.replace(/\D/g, "")) || 0;
+  return parNom[rang % parNom.length];
 }
 
 /** Champs entre crochets des messages, et ce qui les remplace quand une seule structure couvre le territoire. */

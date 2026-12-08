@@ -66,11 +66,20 @@ async function chercher(territoire: TerritoireKit): Promise<AllersVers[]> {
   return sansDoublon(parDepartement.flat());
 }
 
+/** À plusieurs sur un territoire, note celles qui se sont réparti leur département par intercommunalités. */
+async function versStructures(allersVers: AllersVers[]): Promise<StructureLocale[]> {
+  if (allersVers.length < 2) return allersVers.map(versStructure);
+
+  const tous = await getAllAllersVersWithRelations();
+  const sectorises = new Set(tous.filter((allerVers) => allerVers.epci.length > 0).map((allerVers) => allerVers.id));
+  return allersVers.map((allerVers) => ({ ...versStructure(allerVers), sectorisee: sectorises.has(allerVers.id) }));
+}
+
 /** Structures locales à présenter sur le kit d'un territoire éligible ; aucune si la base ne répond pas. */
 export async function trouverStructuresLocales(territoire: TerritoireKit): Promise<StructureLocale[]> {
   try {
     const allersVers = await chercher(territoire);
-    return allersVers.map(versStructure).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+    return (await versStructures(allersVers)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
   } catch (erreur) {
     // Le kit reste utilisable sans structure : ses champs restent à compléter.
     console.error(`[kit] structures locales indisponibles pour ${territoire.type} ${territoire.code}`, erreur);

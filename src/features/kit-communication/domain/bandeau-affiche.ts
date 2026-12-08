@@ -9,19 +9,18 @@ export interface BandeauAffiche {
 }
 
 export interface LibellesBandeau {
-  /** Avec `{nom}` : la structure qui couvre seule le territoire. */
+  /** Avec `{nom}` : la structure qui signe l'affiche. */
   conseiller: string;
-  /** Sans structure, ou à plusieurs : la collectivité n'a pas à en choisir une sur l'affiche. */
+  /** Sans structure qui signe : aucune sur le territoire, ou plusieurs qui se le sont réparti. */
   neutre: string;
   /** Avec `{numero}`. */
   telephone: string;
   site: string;
 }
 
-/** Seule sur le territoire, la structure signe l'affiche ; sinon le bandeau renvoie au site, sans logo. */
-export function bandeauAffiche(structures: StructureLocale[], libelles: LibellesBandeau): BandeauAffiche {
-  if (structures.length !== 1) return { titre: libelles.neutre, contact: libelles.site, logo: null };
-  const [structure] = structures;
+/** Bandeau au nom de la structure qui signe (`structureQuiSigne`) ; sans elle, il renvoie au site, sans logo. */
+export function bandeauAffiche(structure: StructureLocale | null, libelles: LibellesBandeau): BandeauAffiche {
+  if (!structure) return { titre: libelles.neutre, contact: libelles.site, logo: null };
 
   const coordonnees = [
     structure.telephone && libelles.telephone.replace("{numero}", structure.telephone),

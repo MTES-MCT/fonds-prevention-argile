@@ -330,7 +330,7 @@ describe("PageKit", () => {
     }
   });
 
-  it("signe l'affiche générique du nom et des coordonnées de la seule structure du territoire", () => {
+  it("signe l'affiche générique du nom et des coordonnées de la structure retenue pour le territoire", () => {
     affichesLivrees.generique = { poids: 5_633_499, largeur: 840, hauteur: 1188, poidsImpression: 776_448 };
     const { affiche } = content.commencer;
     const apercu = () =>
@@ -354,7 +354,15 @@ describe("PageKit", () => {
       expect(apercu().querySelector('img[alt=""]')?.getAttribute("src")).toContain("logos%2Fadil.png");
       avecLogo.unmount();
 
-      render(<PageKit territoire={CHATEAUROUX} etat="pilote" structures={[ADIL, ALOHE]} />);
+      // Deux structures sur tout le département : l'une signe, la page continue de présenter les deux.
+      const aDeux = render(<PageKit territoire={CHATEAUROUX} etat="pilote" structures={[ALOHE, ADIL]} />);
+      expect(within(apercu()).getByText("Votre conseiller local : Adil 36")).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: affiche.title_personnalisee })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: content.conseiller.title_plusieurs })).toBeInTheDocument();
+      aDeux.unmount();
+
+      const reparties = [ADIL, ALOHE].map((structure) => ({ ...structure, sectorisee: true }));
+      render(<PageKit territoire={CHATEAUROUX} etat="pilote" structures={reparties} />);
       expect(within(apercu()).getByText(affiche.bandeau.neutre)).toBeInTheDocument();
       expect(within(apercu()).getByText(affiche.bandeau.site)).toBeInTheDocument();
       expect(screen.getByRole("heading", { name: affiche.title_generique })).toBeInTheDocument();
