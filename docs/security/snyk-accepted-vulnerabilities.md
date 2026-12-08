@@ -1,7 +1,7 @@
 # Vulnérabilités Snyk — Acceptées
 
 Date d'audit initial : mars 2026 (Snyk)
-Dernier refresh : novembre 2026 (`pnpm audit`, voir section dédiée)
+Dernier refresh : décembre 2026 (`pnpm audit`, voir section dédiée)
 Auditeur : Samir + Claude
 
 > **Ce document est chronologique : seule la dernière section « Refresh » fait foi.** Les
@@ -9,11 +9,12 @@ Auditeur : Samir + Claude
 > comme « acceptée » une vulnérabilité corrigée depuis. Les entrées périmées portent un
 > encart le signalant.
 >
-> **État courant (26 novembre 2026) — trois vulnérabilités acceptées** : `picomatch` <=4.0.7 (High,
-> outillage de test seulement, aucun correctif publié), `uuid` <11.1.1 (Moderate, runtime, transitif
-> via `exceljs`) et `minimatch` <11.0.1 (Moderate, transitif via `exceljs` et l'outillage, correctif
-> 11.0.1 à tester : deux majors au-dessus de l'override). Tout le reste est corrigé à la source. Voir
-> [Refresh — novembre 2026 (next 15.5.29)](#refresh--novembre-2026-branche-chorebump-next-15529).
+> **État courant (8 décembre 2026) — cinq avis acceptés** : `picomatch` <=4.0.7 (High, outillage de
+> test seulement, aucun correctif publié), `uuid` <11.1.1 (Moderate, runtime, transitif via `exceljs`),
+> `minimatch` (deux avis Moderate, transitif via `exceljs` et l'outillage, correctifs en 11.x : deux
+> majors au-dessus de l'override) et `glob` <=14.0.5 (Moderate, même chaîne `exceljs`). Tout le reste
+> est corrigé à la source. Voir
+> [Refresh — décembre 2026](#refresh--décembre-2026-branche-chorebump-deps-securite-dec).
 >
 > Depuis novembre 2026, l'audit tourne chaque lundi en CI et une PR qui introduit une faille High est
 > refusée : voir [CONTROLES-CI.md](CONTROLES-CI.md), qui dit aussi où déclarer une faille acceptée.
@@ -560,6 +561,37 @@ Vérification : `pnpm validate` et `pnpm build` en Next 15.5.29.
 > pas faite, les correctifs de `next` se relèvent à la main avec `pnpm audit`.
 
 `picomatch`, `uuid` et `minimatch` restent acceptés, sans changement.
+
+## Refresh — décembre 2026 (branche `chore/bump-deps-securite-dec`)
+
+L'audit du lundi 7 décembre a échoué (issue #500) : `pnpm audit` relevait 1 Critical et 3 High, dont une
+High en production. Les quatre sont corrigées à la source, `pnpm audit --audit-level=high` repasse.
+Vérification : `pnpm validate`, et les tests de l'import des structures, seul appelant d'`exceljs`.
+
+### Corrigées à la source (overrides `pnpm-workspace.yaml`)
+
+| Override                | Avant     | Après     | Avis éliminés                                                                                                                                             |
+| ----------------------- | --------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cross-spawn` (nouveau) | `7.0.6`   | `^7.1.2`  | 1 Critical (`GHSA-ghv9-86vm-4v8m`), 2 High (`GHSA-w3gc-668g-rf8f`, `GHSA-m6qr-m48x-3xhh`) : injection de commande sous Windows. Outillage (`eslint`) seul |
+| `unzipper` (nouveau)    | `0.10.14` | `^0.12.5` | 1 High (`GHSA-2756-j7rr-9464`, Zip Slip), en production, transitif via `exceljs`                                                                          |
+
+`unzipper` sort de la plage demandée par `exceljs` (`^0.10.11`). Sans effet ici : `exceljs` ne s'en sert
+que dans son lecteur en flux (`stream.xlsx.WorkbookReader`), alors que l'import des structures lit le
+classeur par `xlsx.load`, qui passe par JSZip. La faille n'était donc pas atteignable non plus. À
+revérifier si un code se met à lire un classeur en flux.
+
+`@types/node` passe de 22.13.5 à 24.19.4, pour suivre le runtime (Node 24.x) : sans lien avec une faille.
+
+### Reste accepté (`pnpm audit`, 5 avis)
+
+Deux avis Moderate sont apparus depuis le refresh précédent, sur la chaîne déjà acceptée pour `minimatch`.
+
+| Dépendance vulnérable | Sévérité | Type    | Chemin                                       | Justification                                                                                                                                                                                                                                                 |
+| --------------------- | -------- | ------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `minimatch` <=11.0.7  | Moderate | runtime | `exceljs > archiver > … > glob > minimatch`  | `GHSA-c859-jr93-m5j4` : `minimatch.escape()` ne restitue pas exactement l'entrée. Aucun code de l'app ni d'`archiver` ne passe d'entrée externe à `escape()`. Correctif en 11.0.8, deux majors au-dessus de l'override `^9.0.7`                               |
+| `glob` <=14.0.5       | Moderate | runtime | `exceljs > archiver > archiver-utils > glob` | `GHSA-c6wh-w8c3-cv3g` : un motif `ignore` absolu est ignoré quand `root` ou `cwd` contient des accolades. `exceljs` n'appelle `archiver` que pour zipper le classeur en mémoire, sans motif venu d'un utilisateur. Correctif en 14.0.6, contre 7.2.3 installé |
+
+`picomatch`, `uuid` et le premier avis `minimatch` restent acceptés, sans changement.
 
 ## Prochaine revue
 
