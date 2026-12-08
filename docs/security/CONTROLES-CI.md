@@ -25,7 +25,7 @@ un contrôle.
 | En-têtes servis en production et sur staging | Réglage de l'hébergeur ou déploiement qui les fait sauter            | `verification-production.yml`                              | Chaque jour, et à la demande  | Ouvre une issue          |
 | Mises à jour proposées                       | Dépendance ou action GitHub restée sur une version sans correctif    | `dependabot.yml` (npm et `github-actions`)                 | Chaque semaine                | Non (ouvre des PR)       |
 | Délai avant adoption                         | Version malveillante d'un paquet, retirée dans les jours qui suivent | `pnpm-workspace.yaml` (`minimumReleaseAge`)                | Chaque installation           | Oui                      |
-| Scripts d'installation                       | Code exécuté à l'installation d'une dépendance                       | `.npmrc` (`ignore-scripts`), `allowBuilds`                 | Chaque installation           | Oui                      |
+| Scripts d'installation                       | Code exécuté à l'installation d'une dépendance                       | `pnpm-workspace.yaml` (`allowBuilds`)                      | Chaque installation           | Oui                      |
 
 « Bloque » suppose que les jobs sont requis pour fusionner : voir § 4.
 
