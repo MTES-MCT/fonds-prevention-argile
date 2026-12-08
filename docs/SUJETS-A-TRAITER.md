@@ -373,6 +373,15 @@ le bandeau du bas au téléchargement : la structure qui couvre seule le territo
 **Préalable** : arbitrer l'usage des logos, le bandeau des territoires à plusieurs structures et l'affiche des
 territoires hors expérimentation.
 
+### Référencement naturel du kit de communication
+
+Les pages du kit portent peu de texte pensé pour la recherche : une commune qui cherche « retrait-gonflement
+des argiles » avec son nom a peu de chances d'y arriver seule. À reprendre en seconde version : texte
+d'introduction par territoire, titres et descriptions, liens depuis les pages des habitants.
+
+**Préalable** : décider des requêtes visées et des pages à ouvrir à l'indexation (aujourd'hui l'accueil, le
+kit générique, l'article, les 11 départements pilotes et les pages génériques d'outils).
+
 ### Livrer les 14 pages d'outils restantes du kit
 
 Chaque outil a sa page, générique (`/kit-de-communication/outils/[outil]`) et par territoire
