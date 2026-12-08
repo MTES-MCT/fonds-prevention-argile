@@ -32,7 +32,9 @@ un contrôle.
 ### Durcissement des workflows eux-mêmes
 
 - **Aucun droit par défaut** : chaque workflow commence par `permissions: {}`, chaque job déclare
-  les siens. Seul l'audit hebdomadaire a un droit d'écriture (`issues: write`).
+  les siens. Seuls l'audit hebdomadaire et la vérification quotidienne des en-têtes ont un droit
+  d'écriture (`issues: write`) : ils ouvrent une issue de suivi à l'échec, la relancent tant qu'il
+  dure et la ferment au premier passage vert sur `main`.
 - **Actions figées par empreinte de commit**, la version en commentaire : une étiquette (`v4`) peut
   être déplacée par son auteur, pas une empreinte. Dependabot propose les montées de version.
 - **`persist-credentials: false`** à chaque checkout : le jeton du job ne reste pas dans `.git`.
