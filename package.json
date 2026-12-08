@@ -40,6 +40,7 @@
     "seo:import-catnat": "tsx src/features/seo/catnat/scripts/import-catnat.ts",
     "seo:import-catnat-decisions": "tsx src/features/seo/catnat/scripts/import-decisions-catnat.ts",
     "kit:generate-territoires": "tsx src/features/kit-communication/scripts/generer-index-territoires.ts",
+    "kit:generate-affiches": "tsx src/features/kit-communication/scripts/generer-apercus-affiches.ts",
     "seed:staging": "tsx scripts/seed/seed-staging.ts",
     "fix:epci": "tsx scripts/ops/fix/fix-missing-epci.ts",
     "fix:codes-geo": "tsx --tsconfig scripts/tsconfig.json scripts/ops/fix/normaliser-codes-geo.ts",

@@ -163,6 +163,12 @@ intercommunalités que la recherche du kit de communication charge dans le navig
 `public/data/kit-communes-epci.json`, qui rattache chaque commune à son intercommunalité pour trouver sa
 structure locale. À relancer quand le découpage change (communes nouvelles au 1er janvier), puis à committer.
 
+`pnpm kit:generate-affiches` génère l'aperçu de chaque affiche du kit et la liste des affiches livrées
+(`src/features/kit-communication/data/affiches.json`). Pour ajouter ou remplacer une affiche : déposer le PDF
+dans `public/documents/kit-de-communication/affiches/` sous le nom `affiche-<code du département>.pdf`
+(`affiche-36.pdf`), relancer la commande, committer le PDF, l'aperçu et la liste. Demande `poppler`
+(`brew install poppler`).
+
 ## Tests
 
 ```bash
