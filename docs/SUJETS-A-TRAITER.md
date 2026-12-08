@@ -359,14 +359,19 @@ le bandeau du bas au téléchargement : la structure qui couvre seule le territo
 - **Hors expérimentation** : une maquette et un bouton qui ne fait rien (`BoutonAVenir`, `PageKit.tsx`),
   l'affiche générique annonçant une aide que ces territoires n'ont pas. À ne pas mettre en production tel
   quel : un bouton qui ne répond pas passe pour une panne.
-- **Logos des structures** : aucun n'est déposé, le bandeau est en texte seul (dépôt décrit dans le README).
+- **Plusieurs structures sur un territoire** : le bandeau reste neutre, sans nom ni logo. Mesuré en local le
+  8 décembre 2026 : les 503 communes de Dordogne (Adil 24 et Soliha), 168 communes du Nord dont
+  l'intercommunalité n'est rattachée à aucun des cinq Soliha, et les pages des départements 24, 54 et 59.
+- **Logos** : aucun n'est déposé, le bandeau est en texte seul, décision en attente côté équipe. Le dépôt est
+  prêt (un fichier par structure ou par réseau, décrit dans le README) ; l'accord des structures pour l'usage
+  de leur logo est à obtenir avant.
 - **PDF départementaux** : décider s'ils gardent un sens à côté du bandeau écrit sur la générique. Une
   intercommunalité à cheval reçoit celui de son premier département livré, même s'il n'est pas le sien.
 - **Sécheresses de la commune** : la phrase que portait la maquette (`phraseSecheresses`) n'est plus affichée
   en département pilote ; la retirer ou la porter sur l'affiche.
 
-**Préalable** : recevoir les logos avec l'accord des structures, et arbitrer l'affiche des territoires hors
-expérimentation.
+**Préalable** : arbitrer l'usage des logos, le bandeau des territoires à plusieurs structures et l'affiche des
+territoires hors expérimentation.
 
 ### Livrer les 14 pages d'outils restantes du kit
 

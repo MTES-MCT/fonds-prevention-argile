@@ -16,6 +16,7 @@ import {
   logoDeLaStructure,
   urlAffichePdf,
   type AffichesLivrees,
+  type LogosLivres,
 } from "./affiches";
 import logosLivres from "../data/logos-structures.json";
 import type { TerritoireKit } from "./territoire";
@@ -110,24 +111,48 @@ describe("fond d'impression de l'affiche générique", () => {
 });
 
 describe("logoDeLaStructure", () => {
-  it("retrouve le logo rangé sous le nom de la structure, accents et espaces normalisés", () => {
-    const logos = ["adil-32.png", "adil-du-puy-de-dome.jpg"];
+  const ADIL = { fichier: "adil.png", largeur: 244, hauteur: 244 };
+  const ADIL_32 = { fichier: "adil-32.png", largeur: 600, hauteur: 200 };
+  const CAUE_47 = { fichier: "caue-47.png", largeur: 657, hauteur: 304 };
 
-    expect(logoDeLaStructure("Adil 32", logos)).toBe("/images/kit-de-communication/logos/adil-32.png");
-    expect(logoDeLaStructure("Adil du Puy de Dôme", logos)).toBe(
-      "/images/kit-de-communication/logos/adil-du-puy-de-dome.jpg"
+  it("retrouve le logo rangé sous le nom de la structure, accents et espaces normalisés", () => {
+    expect(logoDeLaStructure("CAUE 47", [ADIL, CAUE_47])).toEqual({
+      url: "/images/kit-de-communication/logos/caue-47.png",
+      largeur: 657,
+      hauteur: 304,
+    });
+    expect(logoDeLaStructure("Alohé", [{ fichier: "alohe.png", largeur: 818, hauteur: 148 }])?.url).toBe(
+      "/images/kit-de-communication/logos/alohe.png"
     );
   });
 
-  it("ne donne rien pour une structure sans logo déposé", () => {
-    expect(logoDeLaStructure("Soliha 54", ["adil-32.png"])).toBeNull();
+  it("retombe sur le logo du réseau, que le nom de la structure prolonge", () => {
+    expect(logoDeLaStructure("Adil du Puy de Dôme", [ADIL])?.url).toBe("/images/kit-de-communication/logos/adil.png");
+    expect(
+      logoDeLaStructure("Soliha-Hauts-de-France", [{ fichier: "soliha.png", largeur: 768, hauteur: 226 }])?.url
+    ).toBe("/images/kit-de-communication/logos/soliha.png");
+  });
+
+  it("préfère le logo propre à la structure à celui de son réseau", () => {
+    expect(logoDeLaStructure("Adil 32", [ADIL, ADIL_32])?.url).toBe("/images/kit-de-communication/logos/adil-32.png");
+    expect(logoDeLaStructure("Adil 36", [ADIL, ADIL_32])?.url).toBe("/images/kit-de-communication/logos/adil.png");
+  });
+
+  it("ne donne rien pour une structure sans logo, ni pour un nom qui commence seulement comme un autre", () => {
+    expect(logoDeLaStructure("Soliha 54", [ADIL])).toBeNull();
+    expect(logoDeLaStructure("Adilo 12", [ADIL])).toBeNull();
+    expect(logoDeLaStructure("CAUE 82", [CAUE_47])).toBeNull();
   });
 
   it("liste exactement les logos déposés : sinon relancer pnpm kit:generate-affiches", () => {
     const dossier = dansPublic(DOSSIER_LOGOS_STRUCTURES);
     const deposes = existsSync(dossier) ? readdirSync(dossier).filter((nom) => !nom.startsWith(".")) : [];
 
-    expect(deposes.sort()).toEqual([...logosLivres].sort());
+    // Typé à la main : vide, le fichier généré est lu comme un tableau sans élément possible.
+    const logos: LogosLivres = logosLivres;
+
+    expect(deposes.sort()).toEqual(logos.map((logo) => logo.fichier).sort());
+    for (const logo of logos) expect(logo.largeur * logo.hauteur).toBeGreaterThan(0);
   });
 });
 

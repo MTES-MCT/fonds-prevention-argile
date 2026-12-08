@@ -4,7 +4,7 @@
  * À relancer après avoir déposé ou remplacé `affiche-<département>.pdf` ou `affiche-generique.pdf` : pnpm kit:generate-affiches
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import {
@@ -14,6 +14,7 @@ import {
   DOSSIER_PDF_AFFICHES,
   FOND_AFFICHE_GENERIQUE,
   type AffichesLivrees,
+  type LogosLivres,
 } from "../domain/affiches";
 
 // Deux fois la largeur affichée, pour les écrans à haute densité.
@@ -22,7 +23,7 @@ const QUALITE_JPEG = 90;
 // Une page A4 à 300 points par pouce.
 const LARGEUR_IMPRESSION = 2480;
 const QUALITE_IMPRESSION = 85;
-const NOM_LOGO = /^[a-z0-9-]+\.(png|jpg)$/;
+const NOM_LOGO = /^[a-z0-9-]+\.png$/;
 const NOM_PDF = /^affiche-(\d{2,3}|2[AB]|generique)\.pdf$/;
 
 const dossierPdf = resolve(process.cwd(), `public${DOSSIER_PDF_AFFICHES}`);
@@ -59,6 +60,13 @@ function rendre(pdf: string, sortieSansExtension: string, largeur: number, quali
   ]);
 }
 
+/** Largeur et hauteur d'un logo, lues dans l'en-tête du PNG : le bandeau règle son cartouche dessus. */
+function dimensionsPng(fichier: string): { largeur: number; hauteur: number } {
+  const entete = readFileSync(resolve(dossierLogos, fichier)).subarray(0, 24);
+  if (entete.toString("latin1", 1, 4) !== "PNG") throw new Error(`Logo illisible : ${fichier} n'est pas un PNG`);
+  return { largeur: entete.readUInt32BE(16), hauteur: entete.readUInt32BE(20) };
+}
+
 function main() {
   mkdirSync(dossierApercus, { recursive: true });
   const fichiers = readdirSync(dossierPdf).filter((nom) => nom.endsWith(".pdf"));
@@ -86,10 +94,11 @@ function main() {
   writeFileSync(fichierListe, `${JSON.stringify(affiches, null, 2)}\n`);
   console.log(`${fichiers.length} affiche(s) dans ${fichierListe}`);
 
-  const logos = existsSync(dossierLogos) ? readdirSync(dossierLogos).filter((nom) => !nom.startsWith(".")) : [];
-  const inattendu = logos.find((nom) => !NOM_LOGO.test(nom));
-  if (inattendu) throw new Error(`Logo inattendu : ${inattendu} (attendu : <nom-de-la-structure>.png ou .jpg)`);
-  writeFileSync(fichierLogos, `${JSON.stringify(logos.sort(), null, 2)}\n`);
+  const fichiersLogos = existsSync(dossierLogos) ? readdirSync(dossierLogos).filter((nom) => !nom.startsWith(".")) : [];
+  const inattendu = fichiersLogos.find((nom) => !NOM_LOGO.test(nom));
+  if (inattendu) throw new Error(`Logo inattendu : ${inattendu} (attendu : <structure-ou-reseau>.png, en minuscules)`);
+  const logos: LogosLivres = fichiersLogos.sort().map((fichier) => ({ fichier, ...dimensionsPng(fichier) }));
+  writeFileSync(fichierLogos, `${JSON.stringify(logos, null, 2)}\n`);
   console.log(`${logos.length} logo(s) dans ${fichierLogos}`);
 }
 

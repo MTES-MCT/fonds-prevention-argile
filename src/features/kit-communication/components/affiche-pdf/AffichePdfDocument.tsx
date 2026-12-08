@@ -1,9 +1,13 @@
 import { Document, Image as PdfImage, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 
-import { HAUTEUR_BANDEAU_AFFICHE } from "../../domain/affiches";
-import { miseEnPageBandeau, PAGE_AFFICHE, type BandeauAffiche } from "../../domain/bandeau-affiche";
+import {
+  HAUTEUR_BANDEAU,
+  MARGE_CADRE_LOGO,
+  miseEnPageBandeau,
+  PAGE_AFFICHE,
+  type BandeauAffiche,
+} from "../../domain/bandeau-affiche";
 
-const HAUTEUR_BANDEAU = PAGE_AFFICHE.hauteur * HAUTEUR_BANDEAU_AFFICHE;
 const BLANC = "#ffffff";
 
 const styles = StyleSheet.create({
@@ -22,8 +26,7 @@ const styles = StyleSheet.create({
   textes: { flexGrow: 1, alignItems: "center" },
   texte: { fontFamily: "Helvetica-Bold", color: BLANC, textTransform: "uppercase", textAlign: "center" },
   cadreLogo: {
-    height: HAUTEUR_BANDEAU * 0.72,
-    padding: 5,
+    padding: MARGE_CADRE_LOGO,
     borderRadius: 6,
     backgroundColor: BLANC,
     alignItems: "center",
@@ -55,8 +58,12 @@ export function AffichePdfDocument({ fond, bandeau, titre }: AffichePdfProps) {
               <Text style={[styles.texte, { fontSize: mise.tailleContact, marginTop: 5 }]}>{bandeau.contact}</Text>
             </View>
             {bandeau.logo && (
-              <View style={[styles.cadreLogo, { width: mise.largeurLogo, marginLeft: mise.espaceLogo }]}>
-                <PdfImage src={bandeau.logo} style={styles.logo} />
+              <View
+                style={[
+                  styles.cadreLogo,
+                  { width: mise.largeurLogo, height: mise.hauteurLogo, marginLeft: mise.espaceLogo },
+                ]}>
+                <PdfImage src={bandeau.logo.url} style={styles.logo} />
               </View>
             )}
           </View>

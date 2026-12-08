@@ -172,9 +172,10 @@ déposés avec ceux qu'elle génère :
   du bas laissé vide ; le navigateur y écrit la structure du territoire au téléchargement ;
 - **affiche d'un département**, servie telle quelle à la place de la générique : même dossier, sous le nom
   `affiche-<code du département>.pdf` (`affiche-36.pdf`) ;
-- **logo d'une structure**, posé dans le bandeau : `public/images/kit-de-communication/logos/`, en PNG ou
-  JPEG, sous le nom de la structure en minuscules, sans accents, tirets pour les espaces (« Adil 32 » :
-  `adil-32.png`). Renommer la structure en base détache son logo : le bandeau repasse en texte seul.
+- **logo d'une structure ou de son réseau**, posé dans le bandeau : `public/images/kit-de-communication/logos/`,
+  en PNG, sous le nom en minuscules, sans accents, tirets pour les espaces. « Adil 32 » prend `adil-32.png`
+  s'il existe, sinon `adil.png`, le logo que partagent toutes les structures dont le nom commence par « Adil ».
+  Renommer une structure en base peut détacher son logo : le bandeau repasse en texte seul.
 
 ## Tests
 

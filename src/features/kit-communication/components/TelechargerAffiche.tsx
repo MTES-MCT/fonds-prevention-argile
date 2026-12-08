@@ -46,7 +46,7 @@ export function TelechargerAffiche({
       const { genererAffichePdf } = await import("./affiche-pdf/generer-affiche-pdf");
       const blob = await genererAffichePdf({
         fond: absolue(fond),
-        bandeau: { ...bandeau, logo: bandeau.logo && absolue(bandeau.logo) },
+        bandeau: { ...bandeau, logo: bandeau.logo && { ...bandeau.logo, url: absolue(bandeau.logo.url) } },
         titre: titrePdf,
       });
       enregistrer(blob, nomFichier);

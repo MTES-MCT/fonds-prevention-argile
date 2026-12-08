@@ -10,6 +10,9 @@ const LIBELLES: LibellesBandeau = {
   site: "fonds-prevention-argile.beta.gouv.fr",
 };
 
+const LOGO = { url: "/images/kit-de-communication/logos/adil.png", largeur: 244, hauteur: 244 };
+const LOGO_ALLONGE = { url: "/images/kit-de-communication/logos/alohe.png", largeur: 818, hauteur: 148 };
+
 const ADIL: StructureLocale = {
   nom: "Adil 36",
   email: "rga@adil36.example",
@@ -35,14 +38,12 @@ describe("bandeauAffiche", () => {
   });
 
   it("porte le logo de la structure quand il est déposé", () => {
-    const logo = "/images/kit-de-communication/logos/adil-36.png";
-
-    expect(bandeauAffiche([{ ...ADIL, logo }], LIBELLES).logo).toBe(logo);
+    expect(bandeauAffiche([{ ...ADIL, logo: LOGO }], LIBELLES).logo).toEqual(LOGO);
   });
 
   it("reste neutre, sans logo, sans structure ou quand plusieurs se partagent le territoire", () => {
     const neutre = { titre: LIBELLES.neutre, contact: LIBELLES.site, logo: null };
-    const avecLogo = { ...ADIL, logo: "/images/kit-de-communication/logos/adil-36.png" };
+    const avecLogo = { ...ADIL, logo: LOGO };
 
     expect(bandeauAffiche([], LIBELLES)).toEqual(neutre);
     expect(bandeauAffiche([avecLogo, { ...ADIL, nom: "Soliha 36" }], LIBELLES)).toEqual(neutre);
@@ -63,11 +64,21 @@ describe("tailleSurUneLigne", () => {
 });
 
 describe("miseEnPageBandeau", () => {
-  it("réserve la place du logo : le même titre long s'écrit plus petit", () => {
-    const bandeau = bandeauAffiche([{ ...ADIL, nom: "Soliha Dordogne - Périgord" }], LIBELLES);
+  const bandeau = bandeauAffiche([{ ...ADIL, nom: "Soliha Dordogne - Périgord" }], LIBELLES);
 
-    expect(miseEnPageBandeau({ ...bandeau, logo: "/logo.png" }).tailleTitre).toBeLessThan(
+  it("réserve la place du logo : le même titre long s'écrit plus petit", () => {
+    expect(miseEnPageBandeau({ ...bandeau, logo: LOGO }).tailleTitre).toBeLessThan(
       miseEnPageBandeau(bandeau).tailleTitre
     );
+    expect(miseEnPageBandeau(bandeau)).toMatchObject({ largeurLogo: 0, hauteurLogo: 0 });
+  });
+
+  it("donne au cartouche la forme du logo : carré pour un logo carré, bas et large pour un logo allongé", () => {
+    const carre = miseEnPageBandeau({ ...bandeau, logo: LOGO });
+    const allonge = miseEnPageBandeau({ ...bandeau, logo: LOGO_ALLONGE });
+
+    expect(carre.largeurLogo).toBe(carre.hauteurLogo);
+    expect(allonge.largeurLogo).toBe(150);
+    expect(allonge.hauteurLogo).toBeLessThan(carre.hauteurLogo);
   });
 });

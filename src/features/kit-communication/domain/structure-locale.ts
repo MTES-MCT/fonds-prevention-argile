@@ -1,3 +1,5 @@
+import type { LogoStructure } from "./affiches";
+
 /** Structure qui répond aux habitants d'un territoire : ce qu'une collectivité peut publier, rien d'autre. */
 export interface StructureLocale {
   nom: string;
@@ -7,8 +9,8 @@ export interface StructureLocale {
   horaires: string | null;
   /** Secteur couvert, quand plusieurs structures se partagent un département. */
   zone: string | null;
-  /** Adresse de son logo, posé sur l'affiche quand il est déposé. */
-  logo?: string | null;
+  /** Son logo ou celui de son réseau, posé sur l'affiche quand il est déposé. */
+  logo?: LogoStructure | null;
 }
 
 /** Champs entre crochets des messages, et ce qui les remplace quand une seule structure couvre le territoire. */

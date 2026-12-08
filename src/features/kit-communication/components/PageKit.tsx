@@ -18,7 +18,13 @@ import {
   HAUTEUR_BANDEAU_AFFICHE,
   type AfficheKit,
 } from "../domain/affiches";
-import { bandeauAffiche, miseEnPageBandeau, PAGE_AFFICHE, type BandeauAffiche } from "../domain/bandeau-affiche";
+import {
+  bandeauAffiche,
+  MARGE_CADRE_LOGO,
+  miseEnPageBandeau,
+  PAGE_AFFICHE,
+  type BandeauAffiche,
+} from "../domain/bandeau-affiche";
 import { titreTerritoire, type EtatKit } from "../domain/etat-kit";
 import { urlOutilKit } from "../domain/kit-routes";
 import { phraseSecheresses, type RisqueTerritoire } from "../domain/risque-territoire";
@@ -267,10 +273,15 @@ function BandeauApercu({ bandeau }: { bandeau: BandeauAffiche }) {
       </div>
       {bandeau.logo && (
         <span
-          className="block h-[72%] shrink-0 rounded-[1cqw] bg-(--background-default-grey)"
-          style={{ width: enCqw(mise.largeurLogo), marginLeft: enCqw(mise.espaceLogo), padding: enCqw(5) }}>
+          className="block shrink-0 rounded-[1cqw] bg-(--background-default-grey)"
+          style={{
+            width: enCqw(mise.largeurLogo),
+            height: enCqw(mise.hauteurLogo),
+            marginLeft: enCqw(mise.espaceLogo),
+            padding: enCqw(MARGE_CADRE_LOGO),
+          }}>
           <span className="relative block size-full">
-            <Image alt="" className="object-contain" fill sizes="5rem" src={bandeau.logo} />
+            <Image alt="" className="object-contain" fill sizes="8rem" src={bandeau.logo.url} />
           </span>
         </span>
       )}

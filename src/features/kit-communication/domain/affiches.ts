@@ -58,11 +58,28 @@ export function afficheDuTerritoire(
   };
 }
 
-/** Logo d'une structure, rangé sous son nom (« Adil 32 » : `adil-32.png`) ; rien tant qu'il n'est pas déposé. */
-export function logoDeLaStructure(nom: string, logos: readonly string[] = logosLivres): string | null {
+/** Fichier généré par `pnpm kit:generate-affiches` : un logo par structure ou par réseau, avec ses dimensions. */
+export type LogosLivres = readonly { fichier: string; largeur: number; hauteur: number }[];
+
+export interface LogoStructure {
+  url: string;
+  largeur: number;
+  hauteur: number;
+}
+
+/** Logo d'une structure, rangé sous son nom, à défaut sous celui de son réseau (« Adil 32 » : `adil-32.png`, sinon `adil.png`). */
+export function logoDeLaStructure(nom: string, logos: LogosLivres = logosLivres): LogoStructure | null {
   const cle = normaliser(nom).replace(/ /g, "-");
-  const fichier = logos.find((logo) => logo.replace(/\.(png|jpg)$/, "") === cle);
-  return fichier ? `${DOSSIER_LOGOS_STRUCTURES}/${fichier}` : null;
+  const [logo] = logos
+    .filter(({ fichier }) => {
+      const prefixe = fichier.replace(/\.png$/, "");
+      return cle === prefixe || cle.startsWith(`${prefixe}-`);
+    })
+    .sort((a, b) => b.fichier.length - a.fichier.length);
+
+  return logo
+    ? { url: `${DOSSIER_LOGOS_STRUCTURES}/${logo.fichier}`, largeur: logo.largeur, hauteur: logo.hauteur }
+    : null;
 }
 
 /** « 4,1 Mo », « 624 Ko » : le poids annoncé à côté d'un lien de téléchargement. */

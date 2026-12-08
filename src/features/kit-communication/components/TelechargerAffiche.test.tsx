@@ -17,7 +17,7 @@ const PDF = "/documents/kit-de-communication/affiches/affiche-generique.pdf";
 const BANDEAU = {
   titre: "Votre conseiller local : Adil 36",
   contact: "Tél : 02 00 00 00 00",
-  logo: "/logos/adil-36.png",
+  logo: { url: "/logos/adil.png", largeur: 244, hauteur: 244 },
 };
 
 function rendre() {
@@ -68,7 +68,7 @@ describe("TelechargerAffiche", () => {
     await waitFor(() => expect(telechargements).toEqual(["affiche-chateauroux-36044.pdf"]));
     expect(genererAffichePdf).toHaveBeenCalledWith({
       fond: `${window.location.origin}/images/fond.jpg`,
-      bandeau: { ...BANDEAU, logo: `${window.location.origin}/logos/adil-36.png` },
+      bandeau: { ...BANDEAU, logo: { ...BANDEAU.logo, url: `${window.location.origin}/logos/adil.png` } },
       titre: "Affiche",
     });
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();

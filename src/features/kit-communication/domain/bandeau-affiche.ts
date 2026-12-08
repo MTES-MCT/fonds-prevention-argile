@@ -1,10 +1,11 @@
+import { HAUTEUR_BANDEAU_AFFICHE, type LogoStructure } from "./affiches";
 import type { StructureLocale } from "./structure-locale";
 
 /** Ce que le bandeau du bas de l'affiche générique annonce : qui contacter, et comment. */
 export interface BandeauAffiche {
   titre: string;
   contact: string;
-  logo: string | null;
+  logo: LogoStructure | null;
 }
 
 export interface LibellesBandeau {
@@ -45,26 +46,45 @@ export function tailleSurUneLigne(texte: string, largeurDisponible: number, tail
 
 /** Page A4 en points, et mise en page du bandeau : mêmes mesures pour le PDF et pour l'aperçu de la page. */
 export const PAGE_AFFICHE = { largeur: 595.28, hauteur: 841.89 };
+export const HAUTEUR_BANDEAU = PAGE_AFFICHE.hauteur * HAUTEUR_BANDEAU_AFFICHE;
 const MARGE_BANDEAU = 28;
-const LARGEUR_LOGO = 78;
 const ESPACE_LOGO = 14;
+/** Cartouche blanc du logo : sa hauteur maximale dans le bandeau, sa marge intérieure, et la largeur qu'un logo ne dépasse pas. */
+const HAUTEUR_CADRE_LOGO = 0.72;
+export const MARGE_CADRE_LOGO = 5;
+const LARGEUR_MAX_LOGO = 140;
 
 export interface MiseEnPageBandeau {
   tailleTitre: number;
   tailleContact: number;
   marge: number;
+  /** Cartouche du logo, marge intérieure comprise ; nul sans logo. */
   largeurLogo: number;
+  hauteurLogo: number;
   espaceLogo: number;
 }
 
+/** Cartouche à la forme du logo : aussi haut que possible, et moins haut quand le logo bute sur la largeur maximale. */
+function cadreLogo(logo: LogoStructure): { largeurLogo: number; hauteurLogo: number } {
+  const rapport = logo.largeur / logo.hauteur;
+  const hauteurMax = HAUTEUR_BANDEAU * HAUTEUR_CADRE_LOGO - 2 * MARGE_CADRE_LOGO;
+  const largeur = Math.min(hauteurMax * rapport, LARGEUR_MAX_LOGO);
+
+  return {
+    largeurLogo: Math.round(largeur + 2 * MARGE_CADRE_LOGO),
+    hauteurLogo: Math.round(largeur / rapport + 2 * MARGE_CADRE_LOGO),
+  };
+}
+
 export function miseEnPageBandeau(bandeau: BandeauAffiche): MiseEnPageBandeau {
-  const largeurTexte = PAGE_AFFICHE.largeur - 2 * MARGE_BANDEAU - (bandeau.logo ? LARGEUR_LOGO + ESPACE_LOGO : 0);
+  const cadre = bandeau.logo ? cadreLogo(bandeau.logo) : { largeurLogo: 0, hauteurLogo: 0 };
+  const largeurTexte = PAGE_AFFICHE.largeur - 2 * MARGE_BANDEAU - (bandeau.logo ? cadre.largeurLogo + ESPACE_LOGO : 0);
 
   return {
     tailleTitre: tailleSurUneLigne(bandeau.titre, largeurTexte, 16),
     tailleContact: tailleSurUneLigne(bandeau.contact, largeurTexte, 11),
     marge: MARGE_BANDEAU,
-    largeurLogo: LARGEUR_LOGO,
+    ...cadre,
     espaceLogo: ESPACE_LOGO,
   };
 }

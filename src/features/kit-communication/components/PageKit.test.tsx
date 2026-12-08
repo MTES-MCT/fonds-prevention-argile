@@ -305,7 +305,13 @@ describe("PageKit", () => {
         "affiche-fonds-prevention-argile-chateauroux-36044.pdf"
       );
       expect(screen.getByText("PDF - 776 Ko")).toBeInTheDocument();
+      expect(apercu().querySelector('img[alt=""]')).toBeNull();
       unmount();
+
+      const logo = { url: "/images/kit-de-communication/logos/adil.png", largeur: 244, hauteur: 244 };
+      const avecLogo = render(<PageKit territoire={CHATEAUROUX} etat="pilote" structures={[{ ...ADIL, logo }]} />);
+      expect(apercu().querySelector('img[alt=""]')?.getAttribute("src")).toContain("logos%2Fadil.png");
+      avecLogo.unmount();
 
       render(<PageKit territoire={CHATEAUROUX} etat="pilote" structures={[ADIL, ALOHE]} />);
       expect(within(apercu()).getByText(affiche.bandeau.neutre)).toBeInTheDocument();
