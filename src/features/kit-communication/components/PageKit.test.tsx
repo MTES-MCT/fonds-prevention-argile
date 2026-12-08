@@ -16,9 +16,11 @@ vi.mock("@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-disponi
 }));
 vi.mock("./CarteRisque", () => ({ CarteRisque: () => <div data-testid="carte" /> }));
 // Liste figée : les tests ne dépendent pas des affiches réellement livrées.
-const affichesLivrees = vi.hoisted((): Record<string, { poids: number; largeur: number; hauteur: number }> => ({
-  "32": { poids: 4_112_173, largeur: 840, hauteur: 1188 },
-}));
+const affichesLivrees = vi.hoisted(
+  (): Record<string, { poids: number; largeur: number; hauteur: number; poidsImpression?: number }> => ({
+    "32": { poids: 4_112_173, largeur: 840, hauteur: 1188 },
+  })
+);
 vi.mock("../data/affiches.json", () => ({ default: affichesLivrees }));
 vi.mock("../services/recherche-territoires.service", () => ({
   LONGUEUR_MIN_RECHERCHE: 2,
@@ -285,6 +287,40 @@ describe("PageKit", () => {
     } finally {
       delete affichesLivrees.generique;
     }
+  });
+
+  it("signe l'affiche générique du nom et des coordonnées de la seule structure du territoire", () => {
+    affichesLivrees.generique = { poids: 5_633_499, largeur: 840, hauteur: 1188, poidsImpression: 776_448 };
+    const { affiche } = content.commencer;
+    const apercu = () =>
+      screen.getByRole("img", { name: affiche.apercu_pdf_generique_alt }).parentElement as HTMLElement;
+
+    try {
+      const { unmount } = render(<PageKit territoire={CHATEAUROUX} etat="pilote" structures={[ADIL]} />);
+      expect(within(apercu()).getByText("Votre conseiller local : Adil 36")).toBeInTheDocument();
+      expect(within(apercu()).getByText("Tél : 02 00 00 00 00 - rga@adil36.example")).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: affiche.title_personnalisee })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: affiche.telecharger })).toHaveAttribute(
+        "download",
+        "affiche-fonds-prevention-argile-chateauroux-36044.pdf"
+      );
+      expect(screen.getByText("PDF - 776 Ko")).toBeInTheDocument();
+      unmount();
+
+      render(<PageKit territoire={CHATEAUROUX} etat="pilote" structures={[ADIL, ALOHE]} />);
+      expect(within(apercu()).getByText(affiche.bandeau.neutre)).toBeInTheDocument();
+      expect(within(apercu()).getByText(affiche.bandeau.site)).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: affiche.title_generique })).toBeInTheDocument();
+    } finally {
+      delete affichesLivrees.generique;
+    }
+  });
+
+  it("laisse l'affiche du département telle quelle, sans bandeau ajouté", () => {
+    render(<PageKit territoire={AUCH} etat="pilote" structures={[ADIL]} />);
+
+    const apercu = screen.getByRole("img", { name: "Aperçu de l'affiche à imprimer (Gers)" }).parentElement;
+    expect(within(apercu as HTMLElement).queryByText(/Votre conseiller local/)).not.toBeInTheDocument();
   });
 
   it("laisse la maquette et le bouton sans action hors expérimentation, même avec une affiche générique", () => {

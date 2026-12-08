@@ -8,12 +8,16 @@ import { getAllDepartements } from "@/features/seo/services/territoires.service"
 import {
   AFFICHE_GENERIQUE,
   AFFICHES_LIVREES,
+  DOSSIER_LOGOS_STRUCTURES,
   DOSSIER_PDF_AFFICHES,
+  FOND_AFFICHE_GENERIQUE,
   afficheDuTerritoire,
   formaterPoids,
+  logoDeLaStructure,
   urlAffichePdf,
   type AffichesLivrees,
 } from "./affiches";
+import logosLivres from "../data/logos-structures.json";
 import type { TerritoireKit } from "./territoire";
 
 const LIVREES: AffichesLivrees = { "32": { poids: 4_112_173, largeur: 840, hauteur: 1188 } };
@@ -92,6 +96,38 @@ describe("affiches livrées", () => {
         .map((code) => urlAffichePdf(code).split("/").pop())
         .sort()
     );
+  });
+});
+
+describe("fond d'impression de l'affiche générique", () => {
+  it("est déposé avec son poids dès que l'affiche générique est listée", () => {
+    const generique = AFFICHES_LIVREES[AFFICHE_GENERIQUE];
+    if (!generique) return;
+
+    expect(existsSync(dansPublic(FOND_AFFICHE_GENERIQUE))).toBe(true);
+    expect(generique.poidsImpression).toBeGreaterThan(0);
+  });
+});
+
+describe("logoDeLaStructure", () => {
+  it("retrouve le logo rangé sous le nom de la structure, accents et espaces normalisés", () => {
+    const logos = ["adil-32.png", "adil-du-puy-de-dome.jpg"];
+
+    expect(logoDeLaStructure("Adil 32", logos)).toBe("/images/kit-de-communication/logos/adil-32.png");
+    expect(logoDeLaStructure("Adil du Puy de Dôme", logos)).toBe(
+      "/images/kit-de-communication/logos/adil-du-puy-de-dome.jpg"
+    );
+  });
+
+  it("ne donne rien pour une structure sans logo déposé", () => {
+    expect(logoDeLaStructure("Soliha 54", ["adil-32.png"])).toBeNull();
+  });
+
+  it("liste exactement les logos déposés : sinon relancer pnpm kit:generate-affiches", () => {
+    const dossier = dansPublic(DOSSIER_LOGOS_STRUCTURES);
+    const deposes = existsSync(dossier) ? readdirSync(dossier).filter((nom) => !nom.startsWith(".")) : [];
+
+    expect(deposes.sort()).toEqual([...logosLivres].sort());
   });
 });
 

@@ -7,6 +7,8 @@ export interface StructureLocale {
   horaires: string | null;
   /** Secteur couvert, quand plusieurs structures se partagent un département. */
   zone: string | null;
+  /** Adresse de son logo, posé sur l'affiche quand il est déposé. */
+  logo?: string | null;
 }
 
 /** Champs entre crochets des messages, et ce qui les remplace quand une seule structure couvre le territoire. */
