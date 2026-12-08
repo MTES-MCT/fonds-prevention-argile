@@ -11,6 +11,7 @@ import { isVulnerabiliteRgaActive } from "@/features/vulnerabilite-rga/domain/va
 import { VULNERABILITE_RGA_URL } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-routes";
 import { getDepartementName } from "@/shared/constants/departements.constants";
 
+import { afficheDuTerritoire, formaterPoids, type AfficheKit } from "../domain/affiches";
 import { titreTerritoire, type EtatKit } from "../domain/etat-kit";
 import { urlOutilKit } from "../domain/kit-routes";
 import { phraseSecheresses, type RisqueTerritoire } from "../domain/risque-territoire";
@@ -112,7 +113,7 @@ function PageHabitants({ nom, url }: { nom: string; url: string }) {
   );
 }
 
-/** Bouton posé sans action : le format de l'affiche reste à définir en équipe. */
+/** Bouton posé sans action : sans affiche livrée pour le département, il n'y a rien à télécharger. */
 function BoutonAVenir({ className, children }: { className: string; children: ReactNode }) {
   return (
     <button type="button" className={`fr-btn fr-btn--icon-left ${className}`}>
@@ -237,10 +238,56 @@ function Messages({
   );
 }
 
-function Affiche({ etat, secheresses }: { etat: EtatKit; secheresses?: string | null }) {
+/** Affiche livrée en PDF : son aperçu en image, bien plus léger que le fichier, et le lien de téléchargement. */
+function AffichePdf({ affiche }: { affiche: AfficheKit }) {
+  const libelles = content.commencer.affiche;
+  const departement = getDepartementName(affiche.codeDepartement);
+
+  return (
+    <>
+      <Image
+        alt={libelles.apercu_pdf_alt.replace("{departement}", departement)}
+        className="block w-full max-w-[26rem] h-auto border border-(--border-default-grey) [filter:drop-shadow(var(--raised-shadow))]"
+        height={affiche.hauteur}
+        quality={50}
+        sizes="(min-width: 28rem) 26rem, 100vw"
+        src={affiche.apercu}
+        width={affiche.largeur}
+      />
+      <a
+        className="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-file-pdf-line fr-mt-3w"
+        download={`affiche-fonds-prevention-argile-${affiche.codeDepartement}.pdf`}
+        href={affiche.pdf}>
+        {libelles.telecharger}
+      </a>
+      <p className="fr-text--xs fr-mt-1w fr-mb-0 text-(--text-mention-grey)">
+        {libelles.format_pdf.replace("{poids}", formaterPoids(affiche.poids))}
+      </p>
+    </>
+  );
+}
+
+function Affiche({
+  etat,
+  affichePdf,
+  secheresses,
+}: {
+  etat: EtatKit;
+  affichePdf?: AfficheKit | null;
+  secheresses?: string | null;
+}) {
   const { affiche } = content.commencer;
   const hors = content.hors.affiche;
   const titres = { pilote: affiche.title_personnalisee, generique: affiche.title_generique, hors: hors.title };
+
+  if (affichePdf) {
+    return (
+      <>
+        <h3 className="fr-h3">{titres[etat]}</h3>
+        <AffichePdf affiche={affichePdf} />
+      </>
+    );
+  }
 
   return (
     <>
@@ -564,6 +611,7 @@ export function PageKit({ territoire, etat, structures = [], pageHabitants, risq
               <div className="fr-col-12 fr-col-lg-5">
                 <Affiche
                   etat={etat}
+                  affichePdf={etat === "pilote" ? afficheDuTerritoire(territoire) : null}
                   secheresses={territoire && phraseSecheresses(territoire, risque, commencer.affiche.secheresses)}
                 />
               </div>

@@ -15,6 +15,8 @@ vi.mock("@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-disponi
   isVulnerabiliteRgaActive,
 }));
 vi.mock("./CarteRisque", () => ({ CarteRisque: () => <div data-testid="carte" /> }));
+// Liste figée : les tests ne dépendent pas des affiches réellement livrées.
+vi.mock("../data/affiches.json", () => ({ default: { "32": { poids: 4_112_173, largeur: 840, hauteur: 1188 } } }));
 vi.mock("../services/recherche-territoires.service", () => ({
   LONGUEUR_MIN_RECHERCHE: 2,
   prechargerTerritoires: vi.fn(),
@@ -41,6 +43,7 @@ const ligne = (decision: "reconnue" | "non_reconnue", dateDebut: string) => ({
 });
 
 const CHATEAUROUX: TerritoireKit = { type: "commune", nom: "Châteauroux", code: "36044", codesDepartement: ["36"] };
+const AUCH: TerritoireKit = { type: "commune", nom: "Auch", code: "32013", codesDepartement: ["32"] };
 const BLOIS: TerritoireKit = { type: "commune", nom: "Blois", code: "41018", codesDepartement: ["41"] };
 
 // Les espaces insécables du contenu deviennent des espaces simples dans les requêtes par texte.
@@ -241,6 +244,28 @@ describe("PageKit", () => {
 
     rerender(<PageKit territoire={CHATEAUROUX} etat="pilote" />);
     expect(message()).toHaveTextContent(sansInsecable(content.commencer.contact.generique));
+  });
+
+  it("montre l'aperçu de l'affiche livrée pour le département et mène à son PDF", () => {
+    render(<PageKit territoire={AUCH} etat="pilote" />);
+    const { affiche } = content.commencer;
+
+    const lien = screen.getByRole("link", { name: affiche.telecharger });
+    expect(lien).toHaveAttribute("href", "/documents/kit-de-communication/affiches/affiche-32.pdf");
+    expect(lien).toHaveAttribute("download", "affiche-fonds-prevention-argile-32.pdf");
+    expect(screen.getByText("PDF - 4,1 Mo")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Aperçu de l'affiche à imprimer (Gers)" })).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: affiche.apercu_label })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: affiche.telecharger })).not.toBeInTheDocument();
+  });
+
+  it("garde l'aperçu de principe et le bouton sans action tant que l'affiche du département n'est pas livrée", () => {
+    render(<PageKit territoire={CHATEAUROUX} etat="pilote" />);
+    const { affiche } = content.commencer;
+
+    expect(screen.getByRole("img", { name: affiche.apercu_label })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: affiche.telecharger })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: affiche.telecharger })).not.toBeInTheDocument();
   });
 
   it("rappelle sur l'affiche les sécheresses classées de la commune, quand son historique est connu", () => {

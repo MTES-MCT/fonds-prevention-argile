@@ -334,12 +334,16 @@ d'épisodes, sans tableau.
 **Préalable** : choisir entre étendre l'import à toutes les communes des départements pilotes (import
 hebdomadaire 2,6 fois plus long) et se replier sur la carte et le total de l'intercommunalité.
 
-### Brancher le bouton « Télécharger l'affiche A4 (PDF) » de la page du kit
+### Livrer les affiches A4 restantes du kit
 
-Il est affiché comme sur la maquette, mais ne fait rien (`BoutonAVenir`, `PageKit.tsx`). À ne pas mettre
-en production tel quel : un bouton qui ne répond pas passe pour une panne.
+L'affiche d'un département est un PDF, dont la page du kit montre l'aperçu et propose le téléchargement
+(`afficheDuTerritoire`, `domain/affiches.ts`). Seul le Gers est livré. Ailleurs, la page garde l'aperçu de
+principe et un bouton qui ne fait rien (`BoutonAVenir`, `PageKit.tsx`) : dix départements pilotes, le kit
+générique et les territoires hors expérimentation. À ne pas mettre en production tel quel : un bouton qui
+ne répond pas passe pour une panne.
 
-**Préalable** : l'équipe arrête le format de l'affiche.
+**Préalable** : recevoir les dix PDF restants (dépôt et `pnpm kit:generate-affiches`, cf. README), et décider
+de ce que montrent le kit générique et les territoires hors expérimentation, qui n'ont pas de département.
 
 ### Livrer les 14 pages d'outils restantes du kit
 
