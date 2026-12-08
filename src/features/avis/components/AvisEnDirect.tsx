@@ -11,6 +11,7 @@ interface AvisEnDirectProps {
   sujet: SujetAnonyme;
   simulationEligible?: boolean;
   codeDepartement?: string | number | null;
+  compact?: boolean;
 }
 
 function departementOfficiel(code: string | number | null | undefined): string | undefined {
@@ -28,7 +29,7 @@ function avisDejaDonne(cle: string): boolean {
 }
 
 // Avis anonyme, à placer dans la carte de résultat d'un simulateur : ni dans l'iframe des partenaires, ni deux fois de suite.
-export function AvisEnDirect({ sujet, simulationEligible, codeDepartement }: AvisEnDirectProps) {
+export function AvisEnDirect({ sujet, simulationEligible, codeDepartement, compact = false }: AvisEnDirectProps) {
   const [visible, setVisible] = useState(false);
   const cle = `fpa-avis-${sujet}`;
 
@@ -47,7 +48,7 @@ export function AvisEnDirect({ sujet, simulationEligible, codeDepartement }: Avi
   };
 
   return (
-    <div className="fr-my-4w">
+    <div className={compact ? "fr-mt-6w fr-pt-3w border-t border-(--border-default-grey)" : "fr-my-4w"}>
       <FormulaireAvis
         cible={{
           sujet,
@@ -56,6 +57,7 @@ export function AvisEnDirect({ sujet, simulationEligible, codeDepartement }: Avi
         }}
         origine="en_direct"
         onTermine={memoriser}
+        compact={compact}
       />
     </div>
   );

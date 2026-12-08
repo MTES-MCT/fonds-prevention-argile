@@ -25,11 +25,13 @@ interface FormulaireAvisProps {
   // Note cliquée dans le mail : enregistrée dès l'affichage, pour compter même si la page est refermée.
   noteInitiale?: NoteAvis;
   onTermine?: () => void;
+  // Notes sur une ligne et bouton réduit, pour un pied de page qui ne détourne pas du résultat.
+  compact?: boolean;
 }
 
 type Etat = "saisie" | "envoi" | "termine";
 
-export function FormulaireAvis({ cible, origine, noteInitiale, onTermine }: FormulaireAvisProps) {
+export function FormulaireAvis({ cible, origine, noteInitiale, onTermine, compact = false }: FormulaireAvisProps) {
   const id = useId();
   const [note, setNote] = useState<NoteAvis | null>(noteInitiale ?? null);
   const [commentaire, setCommentaire] = useState("");
@@ -77,6 +79,13 @@ export function FormulaireAvis({ cible, origine, noteInitiale, onTermine }: Form
   }
 
   if (etat === "termine") {
+    if (compact) {
+      return (
+        <div className="fr-alert fr-alert--success fr-alert--sm" role="status">
+          <p>Merci pour votre aide ! Votre réponse nous permettra d&apos;améliorer nos services.</p>
+        </div>
+      );
+    }
     return (
       <div className="fr-alert fr-alert--success" role="status">
         <h2 className="fr-alert__title">Merci pour votre aide !</h2>
@@ -106,7 +115,9 @@ export function FormulaireAvis({ cible, origine, noteInitiale, onTermine }: Form
           {enDirect && <span className="fr-hint-text">{AIDE_AVIS_EN_DIRECT}</span>}
         </legend>
         {NOTES_AVIS.map((valeur) => (
-          <div className="fr-fieldset__element" key={valeur}>
+          <div
+            className={compact ? "fr-fieldset__element fr-fieldset__element--inline" : "fr-fieldset__element"}
+            key={valeur}>
             <div className="fr-radio-group">
               <input
                 type="radio"
@@ -164,7 +175,7 @@ export function FormulaireAvis({ cible, origine, noteInitiale, onTermine }: Form
 
       <button
         type="submit"
-        className={enDirect ? "fr-btn fr-btn--secondary" : "fr-btn"}
+        className={`${enDirect ? "fr-btn fr-btn--secondary" : "fr-btn"}${compact ? " fr-btn--sm" : ""}`}
         disabled={!note || envoiEnCours}>
         {noteEnregistree ? "Mettre à jour ma réponse" : "Envoyer ma réponse"}
       </button>

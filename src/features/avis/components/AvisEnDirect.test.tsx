@@ -67,6 +67,14 @@ describe("AvisEnDirect", () => {
     expect(screen.getByRole("button", { name: "Envoyer ma réponse" })).toHaveClass("fr-btn--secondary");
   });
 
+  it("se range en pied de page, séparé par un filet, en version compacte", async () => {
+    const { container } = render(<AvisEnDirect sujet="vulnerabilite" compact />);
+
+    await screen.findByText("Ce simulateur a-t-il été facile ou difficile à utiliser ?");
+    expect(container.firstElementChild).toHaveClass("border-t");
+    expect(container.querySelectorAll(".fr-fieldset__element--inline")).toHaveLength(5);
+  });
+
   it("ne s'affiche pas dans l'iframe d'un partenaire", () => {
     vi.stubGlobal("parent", {});
 
