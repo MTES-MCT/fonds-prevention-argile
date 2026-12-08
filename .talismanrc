@@ -22,13 +22,13 @@ fileignoreconfig:
   - filename: public/documents/kit-de-communication/affiches/affiche-32.pdf
     checksum: 677eb88fec66b8cd818109034b2ff7887fb4498cdd8ece14e6055968ab4f5ff3
   - filename: public/documents/kit-de-communication/affiches/affiche-generique.pdf
-    checksum: 6a6e2e1327d710fe268b054f094e552a53be7c52cf34d487ca5ad42f27dc90b6
+    checksum: 185fd5789c31249f61fb91447e31bc69d82dbfa52ca6bc945ebaa7f2e59b02d2
   - filename: public/images/kit-de-communication/affiches/affiche-32.jpg
     checksum: 56650248c9ed59fa48be285bb9be47e893e91e64fc32b5ac05d9e05bfec8ee9d
   - filename: public/images/kit-de-communication/affiches/affiche-generique.jpg
-    checksum: ba6f61440deb2071282bdcf0e5c34d4bcba1b5b8d8bd7acfb303340f5187ddd4
+    checksum: c88079b53c343fc809a85e7e855539e85dab55f87a59b13f5c1e45de660a70bb
   - filename: public/images/kit-de-communication/affiches/affiche-generique-impression.jpg
-    checksum: e01a5cdae85893a154fc32addc2b239e86ee47a522f56e5e44cbb54499873940
+    checksum: 11e1c37e0d16a65f8190acdde295af77a235fb5ed47cfe9c88d5ab84ef7573c6
 
 # Seuil de détection élevé pour éviter les faux positifs
 threshold: high
