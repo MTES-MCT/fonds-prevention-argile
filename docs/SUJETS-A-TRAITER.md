@@ -359,10 +359,12 @@ le bandeau du bas au téléchargement : la structure qui signe (`structureQuiSig
 - **Hors expérimentation** : une maquette et un bouton qui ne fait rien (`BoutonAVenir`, `PageKit.tsx`),
   l'affiche générique annonçant une aide que ces territoires n'ont pas. À ne pas mettre en production tel
   quel : un bouton qui ne répond pas passe pour une panne.
-- **Territoires où personne ne signe** : le bandeau reste neutre, sans nom ni logo. Mesuré en local le
-  8 décembre 2026 : 168 communes du Nord dont l'intercommunalité n'est rattachée à aucun des cinq Soliha, et
-  les pages des départements 54 et 59. Préalable pour les communes : rattacher ces intercommunalités à leur
-  structure en base, l'affiche se signe alors sans changement de code.
+- **Signataire à confirmer avec le métier** : à plusieurs structures, l'une signe d'après le code du
+  territoire, même quand elles se sont réparti le département. Mesuré en local le 8 décembre 2026 : 168
+  communes du Nord dont l'intercommunalité n'est rattachée à aucun des cinq Soliha, et les pages des
+  départements 54 et 59, peuvent ainsi porter une structure qui ne les couvre pas. Pour les communes,
+  rattacher ces intercommunalités à leur structure en base suffit, sans changement de code ; pour les pages
+  département, la règle reste à décider.
 - **Partage de la Dordogne** : Adil 24 et Soliha se partagent les 503 communes par leur code (263 et 240),
   pas par leur population. À revoir si l'une des deux structures le conteste.
 - **Logos** : aucun n'est déposé, le bandeau est en texte seul, décision en attente côté équipe. Le dépôt est

@@ -11,7 +11,7 @@ export interface BandeauAffiche {
 export interface LibellesBandeau {
   /** Avec `{nom}` : la structure qui signe l'affiche. */
   conseiller: string;
-  /** Sans structure qui signe : aucune sur le territoire, ou plusieurs qui se le sont réparti. */
+  /** Sans structure sur le territoire. */
   neutre: string;
   /** Avec `{numero}`. */
   telephone: string;
