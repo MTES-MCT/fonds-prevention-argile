@@ -28,7 +28,7 @@ import {
 import { titreTerritoire, type EtatKit } from "../domain/etat-kit";
 import { urlOutilKit } from "../domain/kit-routes";
 import { phraseSecheresses, type RisqueTerritoire } from "../domain/risque-territoire";
-import { valeursDesChamps, type StructureLocale } from "../domain/structure-locale";
+import { structureQuiSigne, valeursDesChamps, type StructureLocale } from "../domain/structure-locale";
 import type { TerritoireKit } from "../domain/territoire";
 import { slugTerritoire } from "../domain/territoire-slug";
 import { BoutonCopier } from "./BoutonCopier";
@@ -371,15 +371,16 @@ function Affiche({
   const titres = { pilote: affiche.title_personnalisee, generique: affiche.title_generique, hors: hors.title };
 
   if (affichePdf) {
-    // Personnalisée : l'affiche du département, ou la générique signée par la seule structure du territoire.
-    const personnalisee = Boolean(affichePdf.codeDepartement) || structures.length === 1;
+    // Personnalisée : l'affiche du département, ou la générique signée par une structure du territoire.
+    const signataire = structureQuiSigne(structures, territoire?.code ?? "");
+    const personnalisee = Boolean(affichePdf.codeDepartement) || signataire !== null;
 
     return (
       <>
         <h3 className="fr-h3">{personnalisee ? titres[etat] : affiche.title_generique}</h3>
         <AffichePdf
           affiche={affichePdf}
-          bandeau={bandeauAffiche(structures, affiche.bandeau)}
+          bandeau={bandeauAffiche(signataire, affiche.bandeau)}
           territoire={territoire}
         />
       </>
