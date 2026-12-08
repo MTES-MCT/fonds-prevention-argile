@@ -78,6 +78,7 @@
       "telecharger": "Télécharger l'affiche A4 (PDF)",
       "format_pdf": "PDF - {poids}",
       "apercu_pdf_alt": "Aperçu de l'affiche à imprimer ({departement})",
+      "apercu_pdf_generique_alt": "Aperçu de l'affiche générique à imprimer",
       "secheresses": {
         "un": "{lieu}, 1 sécheresse a été classée catastrophe naturelle, en {annee}.",
         "plusieurs": "{lieu}, {nombre} sécheresses ont été classées catastrophe naturelle depuis {annee}."

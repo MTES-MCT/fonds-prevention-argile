@@ -353,13 +353,15 @@ hebdomadaire 2,6 fois plus long) et se replier sur la carte et le total de l'int
 ### Livrer les affiches A4 restantes du kit
 
 L'affiche d'un département est un PDF, dont la page du kit montre l'aperçu et propose le téléchargement
-(`afficheDuTerritoire`, `domain/affiches.ts`). Seul le Gers est livré. Ailleurs, la page garde l'aperçu de
-principe et un bouton qui ne fait rien (`BoutonAVenir`, `PageKit.tsx`) : dix départements pilotes, le kit
-générique et les territoires hors expérimentation. À ne pas mettre en production tel quel : un bouton qui
-ne répond pas passe pour une panne.
+(`afficheDuTerritoire`, `domain/affiches.ts`). Le Gers a la sienne ; les dix autres départements pilotes et
+le kit générique reçoivent l'affiche générique, au bandeau du bas laissé vide. Hors expérimentation, la page
+garde une maquette et un bouton qui ne fait rien (`BoutonAVenir`, `PageKit.tsx`), l'affiche générique
+annonçant une aide que ces territoires n'ont pas. À ne pas mettre en production tel quel : un bouton qui ne
+répond pas passe pour une panne.
 
-**Préalable** : recevoir les dix PDF restants (dépôt et `pnpm kit:generate-affiches`, cf. README), et décider
-de ce que montrent le kit générique et les territoires hors expérimentation, qui n'ont pas de département.
+**Préalable** : recevoir les dix PDF restants (dépôt et `pnpm kit:generate-affiches`, cf. README), ou écrire
+la structure locale dans le bandeau de l'affiche générique au téléchargement, ce qui demande d'arrêter la
+place des logos. Décider aussi de l'affiche des territoires hors expérimentation, ou y retirer le bouton.
 
 ### Livrer les 14 pages d'outils restantes du kit
 

@@ -113,7 +113,7 @@ function PageHabitants({ nom, url }: { nom: string; url: string }) {
   );
 }
 
-/** Bouton posé sans action : sans affiche livrée pour le département, il n'y a rien à télécharger. */
+/** Bouton posé sans action : hors expérimentation, aucune affiche n'est encore livrée. */
 function BoutonAVenir({ className, children }: { className: string; children: ReactNode }) {
   return (
     <button type="button" className={`fr-btn fr-btn--icon-left ${className}`}>
@@ -241,12 +241,16 @@ function Messages({
 /** Affiche livrée en PDF : son aperçu en image, bien plus léger que le fichier, et le lien de téléchargement. */
 function AffichePdf({ affiche }: { affiche: AfficheKit }) {
   const libelles = content.commencer.affiche;
-  const departement = getDepartementName(affiche.codeDepartement);
+  const { codeDepartement } = affiche;
 
   return (
     <>
       <Image
-        alt={libelles.apercu_pdf_alt.replace("{departement}", departement)}
+        alt={
+          codeDepartement
+            ? libelles.apercu_pdf_alt.replace("{departement}", getDepartementName(codeDepartement))
+            : libelles.apercu_pdf_generique_alt
+        }
         className="block w-full max-w-[26rem] h-auto border border-(--border-default-grey) [filter:drop-shadow(var(--raised-shadow))]"
         height={affiche.hauteur}
         quality={50}
@@ -256,7 +260,7 @@ function AffichePdf({ affiche }: { affiche: AfficheKit }) {
       />
       <a
         className="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-file-pdf-line fr-mt-3w"
-        download={`affiche-fonds-prevention-argile-${affiche.codeDepartement}.pdf`}
+        download={`affiche-fonds-prevention-argile${codeDepartement ? `-${codeDepartement}` : ""}.pdf`}
         href={affiche.pdf}>
         {libelles.telecharger}
       </a>
@@ -283,7 +287,7 @@ function Affiche({
   if (affichePdf) {
     return (
       <>
-        <h3 className="fr-h3">{titres[etat]}</h3>
+        <h3 className="fr-h3">{affichePdf.codeDepartement ? titres[etat] : affiche.title_generique}</h3>
         <AffichePdf affiche={affichePdf} />
       </>
     );
@@ -611,7 +615,7 @@ export function PageKit({ territoire, etat, structures = [], pageHabitants, risq
               <div className="fr-col-12 fr-col-lg-5">
                 <Affiche
                   etat={etat}
-                  affichePdf={etat === "pilote" ? afficheDuTerritoire(territoire) : null}
+                  affichePdf={afficheDuTerritoire(territoire)}
                   secheresses={territoire && phraseSecheresses(territoire, risque, commencer.affiche.secheresses)}
                 />
               </div>

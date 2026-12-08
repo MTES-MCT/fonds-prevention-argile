@@ -16,7 +16,10 @@ vi.mock("@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-disponi
 }));
 vi.mock("./CarteRisque", () => ({ CarteRisque: () => <div data-testid="carte" /> }));
 // Liste figée : les tests ne dépendent pas des affiches réellement livrées.
-vi.mock("../data/affiches.json", () => ({ default: { "32": { poids: 4_112_173, largeur: 840, hauteur: 1188 } } }));
+const affichesLivrees = vi.hoisted((): Record<string, { poids: number; largeur: number; hauteur: number }> => ({
+  "32": { poids: 4_112_173, largeur: 840, hauteur: 1188 },
+}));
+vi.mock("../data/affiches.json", () => ({ default: affichesLivrees }));
 vi.mock("../services/recherche-territoires.service", () => ({
   LONGUEUR_MIN_RECHERCHE: 2,
   prechargerTerritoires: vi.fn(),
@@ -259,7 +262,44 @@ describe("PageKit", () => {
     expect(screen.queryByRole("button", { name: affiche.telecharger })).not.toBeInTheDocument();
   });
 
-  it("garde l'aperçu de principe et le bouton sans action tant que l'affiche du département n'est pas livrée", () => {
+  it("propose l'affiche générique sur le kit générique et dans un département sans affiche propre", () => {
+    affichesLivrees.generique = { poids: 5_633_499, largeur: 840, hauteur: 1188 };
+    const { affiche } = content.commencer;
+
+    try {
+      const { unmount } = render(<PageKit territoire={null} etat="generique" />);
+      const lien = screen.getByRole("link", { name: affiche.telecharger });
+      expect(lien).toHaveAttribute("href", "/documents/kit-de-communication/affiches/affiche-generique.pdf");
+      expect(lien).toHaveAttribute("download", "affiche-fonds-prevention-argile.pdf");
+      expect(screen.getByRole("img", { name: affiche.apercu_pdf_generique_alt })).toBeInTheDocument();
+      expect(screen.getByText("PDF - 5,6 Mo")).toBeInTheDocument();
+      unmount();
+
+      render(<PageKit territoire={CHATEAUROUX} etat="pilote" />);
+      expect(screen.getByRole("heading", { name: affiche.title_generique })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: affiche.telecharger })).toHaveAttribute(
+        "href",
+        "/documents/kit-de-communication/affiches/affiche-generique.pdf"
+      );
+      expect(screen.queryByRole("button", { name: affiche.telecharger })).not.toBeInTheDocument();
+    } finally {
+      delete affichesLivrees.generique;
+    }
+  });
+
+  it("laisse la maquette et le bouton sans action hors expérimentation, même avec une affiche générique", () => {
+    affichesLivrees.generique = { poids: 5_633_499, largeur: 840, hauteur: 1188 };
+
+    try {
+      render(<PageKit territoire={BLOIS} etat="hors" />);
+      expect(screen.getByRole("button", { name: content.commencer.affiche.telecharger })).toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: content.commencer.affiche.telecharger })).not.toBeInTheDocument();
+    } finally {
+      delete affichesLivrees.generique;
+    }
+  });
+
+  it("garde l'aperçu de principe et le bouton sans action tant qu'aucune affiche n'est livrée", () => {
     render(<PageKit territoire={CHATEAUROUX} etat="pilote" />);
     const { affiche } = content.commencer;
 

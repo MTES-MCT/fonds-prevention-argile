@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { getAllDepartements } from "@/features/seo/services/territoires.service";
 
 import {
+  AFFICHE_GENERIQUE,
   AFFICHES_LIVREES,
   DOSSIER_PDF_AFFICHES,
   afficheDuTerritoire,
@@ -16,6 +17,7 @@ import {
 import type { TerritoireKit } from "./territoire";
 
 const LIVREES: AffichesLivrees = { "32": { poids: 4_112_173, largeur: 840, hauteur: 1188 } };
+const AVEC_GENERIQUE: AffichesLivrees = { ...LIVREES, generique: { poids: 5_633_499, largeur: 840, hauteur: 1188 } };
 
 const AUCH: TerritoireKit = { type: "commune", nom: "Auch", code: "32013", codesDepartement: ["32"] };
 const CHATEAUROUX: TerritoireKit = { type: "commune", nom: "Châteauroux", code: "36044", codesDepartement: ["36"] };
@@ -39,7 +41,22 @@ describe("afficheDuTerritoire", () => {
     expect(afficheDuTerritoire(A_CHEVAL, LIVREES)?.codeDepartement).toBe("32");
   });
 
-  it("ne donne rien tant que le PDF du département n'est pas livré, ni sans territoire", () => {
+  it("se replie sur l'affiche générique sans territoire, ou quand le département n'a pas la sienne", () => {
+    const generique = {
+      codeDepartement: null,
+      pdf: "/documents/kit-de-communication/affiches/affiche-generique.pdf",
+      apercu: "/images/kit-de-communication/affiches/affiche-generique.jpg",
+      poids: 5_633_499,
+      largeur: 840,
+      hauteur: 1188,
+    };
+
+    expect(afficheDuTerritoire(CHATEAUROUX, AVEC_GENERIQUE)).toEqual(generique);
+    expect(afficheDuTerritoire(null, AVEC_GENERIQUE)).toEqual(generique);
+    expect(afficheDuTerritoire(AUCH, AVEC_GENERIQUE)?.codeDepartement).toBe("32");
+  });
+
+  it("ne donne rien quand ni l'affiche du département ni la générique ne sont livrées", () => {
     expect(afficheDuTerritoire(CHATEAUROUX, LIVREES)).toBeNull();
     expect(afficheDuTerritoire(null, LIVREES)).toBeNull();
   });
@@ -48,20 +65,22 @@ describe("afficheDuTerritoire", () => {
 describe("affiches livrées", () => {
   const codesPilotes = getAllDepartements().map((departement) => departement.code);
 
-  it("ne liste que des départements de l'expérimentation", () => {
-    expect(Object.keys(AFFICHES_LIVREES).filter((code) => !codesPilotes.includes(code))).toEqual([]);
+  it("ne liste, outre la générique, que des départements de l'expérimentation", () => {
+    const inattendues = Object.keys(AFFICHES_LIVREES).filter(
+      (cle) => cle !== AFFICHE_GENERIQUE && !codesPilotes.includes(cle)
+    );
+
+    expect(inattendues).toEqual([]);
   });
 
   it("a pour chaque affiche listée son PDF et son aperçu", () => {
-    for (const territoire of Object.keys(AFFICHES_LIVREES)) {
-      const affiche = afficheDuTerritoire({
-        type: "departement",
-        nom: "",
-        code: territoire,
-        codesDepartement: [territoire],
-      });
-      expect(existsSync(dansPublic(affiche?.pdf ?? "")), `PDF du ${territoire}`).toBe(true);
-      expect(existsSync(dansPublic(affiche?.apercu ?? "")), `aperçu du ${territoire}`).toBe(true);
+    for (const cle of Object.keys(AFFICHES_LIVREES)) {
+      const territoire: TerritoireKit | null =
+        cle === AFFICHE_GENERIQUE ? null : { type: "departement", nom: "", code: cle, codesDepartement: [cle] };
+      const affiche = afficheDuTerritoire(territoire);
+
+      expect(existsSync(dansPublic(affiche?.pdf ?? "")), `PDF ${cle}`).toBe(true);
+      expect(existsSync(dansPublic(affiche?.apercu ?? "")), `aperçu ${cle}`).toBe(true);
     }
   });
 

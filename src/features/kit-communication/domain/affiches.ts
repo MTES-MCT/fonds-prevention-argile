@@ -4,11 +4,15 @@ import type { TerritoireKit } from "./territoire";
 export const DOSSIER_PDF_AFFICHES = "/documents/kit-de-communication/affiches";
 export const DOSSIER_APERCUS_AFFICHES = "/images/kit-de-communication/affiches";
 
-/** Fichier généré par `pnpm kit:generate-affiches` : une entrée par département dont le PDF est déposé. */
+// Clé de l'affiche sans structure locale, servie là où le département n'a pas la sienne.
+export const AFFICHE_GENERIQUE = "generique";
+
+/** Fichier généré par `pnpm kit:generate-affiches` : une entrée par PDF déposé, département ou affiche générique. */
 export type AffichesLivrees = Record<string, { poids: number; largeur: number; hauteur: number }>;
 
 export interface AfficheKit {
-  codeDepartement: string;
+  /** Absent pour l'affiche générique. */
+  codeDepartement: string | null;
   pdf: string;
   apercu: string;
   largeur: number;
@@ -18,24 +22,25 @@ export interface AfficheKit {
 
 export const AFFICHES_LIVREES: AffichesLivrees = affichesLivrees;
 
-/** Adresse du PDF d'un département, que le fichier soit déjà déposé ou non. */
-export function urlAffichePdf(codeDepartement: string): string {
-  return `${DOSSIER_PDF_AFFICHES}/affiche-${codeDepartement}.pdf`;
+/** Adresse du PDF d'un département ou de l'affiche générique, que le fichier soit déjà déposé ou non. */
+export function urlAffichePdf(cle: string): string {
+  return `${DOSSIER_PDF_AFFICHES}/affiche-${cle}.pdf`;
 }
 
-/** Affiche du département du territoire ; rien tant que son PDF n'est pas livré, pour ne pas mener à une page 404. */
+/** Affiche du département du territoire, à défaut l'affiche générique ; rien si aucune n'est livrée, plutôt qu'un lien mort. */
 export function afficheDuTerritoire(
   territoire: TerritoireKit | null,
   affiches: AffichesLivrees = AFFICHES_LIVREES
 ): AfficheKit | null {
-  const codeDepartement = territoire?.codesDepartement.find((code) => code in affiches);
-  if (!codeDepartement) return null;
+  const codeDepartement = territoire?.codesDepartement.find((code) => code in affiches) ?? null;
+  const cle = codeDepartement ?? AFFICHE_GENERIQUE;
+  if (!(cle in affiches)) return null;
 
   return {
     codeDepartement,
-    pdf: urlAffichePdf(codeDepartement),
-    apercu: `${DOSSIER_APERCUS_AFFICHES}/affiche-${codeDepartement}.jpg`,
-    ...affiches[codeDepartement],
+    pdf: urlAffichePdf(cle),
+    apercu: `${DOSSIER_APERCUS_AFFICHES}/affiche-${cle}.jpg`,
+    ...affiches[cle],
   };
 }
 
