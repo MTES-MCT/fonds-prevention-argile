@@ -350,18 +350,23 @@ d'épisodes, sans tableau.
 **Préalable** : choisir entre étendre l'import à toutes les communes des départements pilotes (import
 hebdomadaire 2,6 fois plus long) et se replier sur la carte et le total de l'intercommunalité.
 
-### Livrer les affiches A4 restantes du kit
+### Finir l'affiche A4 du kit
 
-L'affiche d'un département est un PDF, dont la page du kit montre l'aperçu et propose le téléchargement
-(`afficheDuTerritoire`, `domain/affiches.ts`). Le Gers a la sienne ; les dix autres départements pilotes et
-le kit générique reçoivent l'affiche générique, au bandeau du bas laissé vide. Hors expérimentation, la page
-garde une maquette et un bouton qui ne fait rien (`BoutonAVenir`, `PageKit.tsx`), l'affiche générique
-annonçant une aide que ces territoires n'ont pas. À ne pas mettre en production tel quel : un bouton qui ne
-répond pas passe pour une panne.
+Sans affiche propre à son département, un territoire reçoit l'affiche générique, dont le navigateur écrit
+le bandeau du bas au téléchargement : la structure qui couvre seule le territoire, sinon un renvoi au site
+(`bandeauAffiche`, `TelechargerAffiche`). Seul le Gers a un PDF départemental, servi tel quel. Restent :
 
-**Préalable** : recevoir les dix PDF restants (dépôt et `pnpm kit:generate-affiches`, cf. README), ou écrire
-la structure locale dans le bandeau de l'affiche générique au téléchargement, ce qui demande d'arrêter la
-place des logos. Décider aussi de l'affiche des territoires hors expérimentation, ou y retirer le bouton.
+- **Hors expérimentation** : une maquette et un bouton qui ne fait rien (`BoutonAVenir`, `PageKit.tsx`),
+  l'affiche générique annonçant une aide que ces territoires n'ont pas. À ne pas mettre en production tel
+  quel : un bouton qui ne répond pas passe pour une panne.
+- **Logos des structures** : aucun n'est déposé, le bandeau est en texte seul (dépôt décrit dans le README).
+- **PDF départementaux** : décider s'ils gardent un sens à côté du bandeau écrit sur la générique. Une
+  intercommunalité à cheval reçoit celui de son premier département livré, même s'il n'est pas le sien.
+- **Sécheresses de la commune** : la phrase que portait la maquette (`phraseSecheresses`) n'est plus affichée
+  en département pilote ; la retirer ou la porter sur l'affiche.
+
+**Préalable** : recevoir les logos avec l'accord des structures, et arbitrer l'affiche des territoires hors
+expérimentation.
 
 ### Livrer les 14 pages d'outils restantes du kit
 
