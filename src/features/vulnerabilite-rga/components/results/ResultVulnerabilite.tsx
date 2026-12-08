@@ -6,7 +6,6 @@ import { SyntheseResultat } from "./SyntheseResultat";
 import { CalloutExpertRga } from "./CalloutExpertRga";
 import { ComprendreSourcesVulnerabilite } from "./ComprendreSourcesVulnerabilite";
 import { RecommandationsList } from "./RecommandationsList";
-import { ProfessionnelsAConsulter } from "./ProfessionnelsAConsulter";
 import {
   compterPoints,
   type PointVulnerabilite,
@@ -40,7 +39,7 @@ interface ContenuResultatVulnerabiliteProps {
   actions: ReactNode;
   /** Message d'état au-dessus du titre (ex. enregistrement du test fait par un agent). */
   entete?: ReactNode;
-  /** Questionnaire de satisfaction, affiché sous le résultat et avant les recommandations. */
+  /** Questionnaire de satisfaction, en pied de page sous les boutons pour ne pas couper la lecture. */
   avis?: ReactNode;
 }
 
@@ -66,16 +65,16 @@ export function ContenuResultatVulnerabilite({
               <h1 className="fr-h4 fr-mb-4w">Les points de vulnérabilité de votre logement</h1>
 
               <SyntheseResultat synthese={synthese} />
-              <CalloutExpertRga eligibleFonds={eligibleFonds} />
-              {avis}
-              <ComprendreSourcesVulnerabilite />
               <RecommandationsList sections={sections} />
-              <ProfessionnelsAConsulter />
+              <CalloutExpertRga eligibleFonds={eligibleFonds} />
+              <ComprendreSourcesVulnerabilite />
 
               <div className="flex flex-col md:flex-row md:flex-wrap md:justify-end gap-3 fr-mt-4w">
                 <TelechargerPdfButton synthese={synthese} sections={sections} eligibleFonds={eligibleFonds} />
                 {actions}
               </div>
+
+              {avis}
             </div>
           </div>
         </div>

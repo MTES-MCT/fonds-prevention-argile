@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { ResultVulnerabilite } from "./ResultVulnerabilite";
@@ -11,8 +12,10 @@ vi.mock("next/image", () => ({ default: () => null }));
 
 const ADRESSE = { label: "1 rue Test", communeNom: "Testville", coordonnees: null, clefBan: null, rnb: null };
 
-function rendre(answers: PartialVulnerabiliteReponses) {
-  return render(<ResultVulnerabilite answers={answers} result={computeResultat(answers)} onRestart={() => {}} />);
+function rendre(answers: PartialVulnerabiliteReponses, avis?: ReactNode) {
+  return render(
+    <ResultVulnerabilite answers={answers} result={computeResultat(answers)} onRestart={() => {}} avis={avis} />
+  );
 }
 
 const ELIGIBLE: PartialVulnerabiliteReponses = {
@@ -105,16 +108,48 @@ describe("ResultVulnerabilite — sections de fiches", () => {
       vegetation: { vegetation_pied_facade: "presente" },
     });
 
-    const titres = screen.getAllByRole("heading", { level: 2, name: /^Points (critiques|de vigilance|à surveiller)$/ });
+    const titres = screen.getAllByRole("heading", {
+      level: 2,
+      name: /^Points (critiques|de vigilance|à surveiller)($| ·)/,
+    });
     expect(titres.map((t) => t.textContent)).toEqual([
       "Points critiques",
-      "Points de vigilance",
-      "Points à surveiller",
+      "Points de vigilance · 1 point identifié",
+      "Points à surveiller · 1 point identifié",
     ]);
 
     const critiques = titres[0].closest("section")!;
     expect(within(critiques).getByText("Supprimer la végétation en pied de façade")).toBeInTheDocument();
     expect(within(critiques).queryByText("Entretenir les gouttières et éloigner leur évacuation")).toBeNull();
+  });
+
+  it("déplie les points critiques et replie les autres en accordéons fermés", () => {
+    rendre({
+      ...ELIGIBLE,
+      eaux: { pente_terrain: "ne_sais_pas", gouttieres: "entretenues_evacuation_proche" },
+      vegetation: { vegetation_pied_facade: "presente" },
+    });
+
+    expect(screen.queryByRole("button", { name: /^Points critiques/ })).toBeNull();
+    for (const nom of [/^Points de vigilance/, /^Points à surveiller/]) {
+      const bouton = screen.getByRole("button", { name: nom });
+      expect(bouton).toHaveAttribute("aria-expanded", "false");
+      const contenu = document.getElementById(bouton.getAttribute("aria-controls")!)!;
+      expect(contenu).toHaveClass("fr-collapse");
+    }
+    expect(
+      within(
+        document.getElementById(
+          screen.getByRole("button", { name: /^Points de vigilance/ }).getAttribute("aria-controls")!
+        )!
+      ).getByText("Entretenir les gouttières et éloigner leur évacuation")
+    ).toBeInTheDocument();
+  });
+
+  it("replie aussi la vigilance quand aucun point n'est critique", () => {
+    rendre({ ...ELIGIBLE, eaux: { gouttieres: "entretenues_evacuation_proche" } });
+
+    expect(screen.getByRole("button", { name: /^Points de vigilance/ })).toHaveAttribute("aria-expanded", "false");
   });
 
   it("donne à chaque section son nombre de points et à chaque fiche le badge de sa catégorie", () => {
@@ -128,15 +163,15 @@ describe("ResultVulnerabilite — sections de fiches", () => {
     expect(within(critiques).getByText("2 points identifiés")).toBeInTheDocument();
     expect(within(critiques).getAllByText("Point critique")).toHaveLength(2);
 
-    const vigilance = screen.getByRole("heading", { level: 2, name: "Points de vigilance" }).closest("section")!;
-    expect(within(vigilance).getByText("1 point identifié")).toBeInTheDocument();
+    const vigilance = screen.getByRole("heading", { level: 2, name: /^Points de vigilance/ }).closest("section")!;
+    expect(within(vigilance).getByText("· 1 point identifié")).toBeInTheDocument();
     expect(within(vigilance).getByText("Point de vigilance")).toBeInTheDocument();
   });
 
   it("n'affiche aucune section quand tout est en bonne pratique", () => {
     rendre({ ...ELIGIBLE, eaux: { reseaux_enterres: "eloignes" } });
 
-    expect(screen.queryByRole("heading", { name: /^Points (critiques|de vigilance|à surveiller)$/ })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /^Points (critiques|de vigilance|à surveiller)/ })).toBeNull();
     expect(screen.getByText(/Aucun point critique, de vigilance ou à surveiller/)).toBeInTheDocument();
   });
 });
@@ -144,11 +179,17 @@ describe("ResultVulnerabilite — sections de fiches", () => {
 describe("ResultVulnerabilite — professionnels à consulter", () => {
   const TITRE = "Vers quels professionnels vous tourner ?";
 
-  it("présente les six catégories en tuiles, après les fiches", () => {
+  it("présente les six catégories en tuiles, dans le callout « Comment réduire » placé après les fiches", () => {
     rendre({ ...ELIGIBLE, vegetation: { vegetation_pied_facade: "presente" } });
 
-    const section = screen.getByRole("heading", { level: 2, name: TITRE }).closest("section")!;
-    const metiers = within(section).getAllByRole("heading", { level: 3 });
+    const section = screen.getByRole("heading", { level: 3, name: TITRE }).closest("section")!;
+    expect(
+      within(section).getByRole("heading", { level: 2, name: "Comment réduire cette vulnérabilité ?" })
+    ).toBeInTheDocument();
+    expect(
+      within(section).getByRole("link", { name: "Vérifier mon éligibilité au Fonds Prévention Argile" })
+    ).toBeInTheDocument();
+    const metiers = within(section).getAllByRole("heading", { level: 4 });
     expect(metiers.map((h) => h.textContent)).toEqual([
       "Expert technique",
       "Bureau d'études en géotechnique",
@@ -163,7 +204,7 @@ describe("ResultVulnerabilite — professionnels à consulter", () => {
     ).toBeInTheDocument();
 
     const titres = screen.getAllByRole("heading", { level: 2 }).map((t) => t.textContent);
-    expect(titres.indexOf(TITRE)).toBeGreaterThan(titres.indexOf("Points critiques"));
+    expect(titres.indexOf("Comment réduire cette vulnérabilité ?")).toBeGreaterThan(titres.indexOf("Points critiques"));
   });
 
   it.each([
@@ -175,6 +216,25 @@ describe("ResultVulnerabilite — professionnels à consulter", () => {
   ] as [string, PartialVulnerabiliteReponses][])("reste affiché : %s", (_cas, answers) => {
     rendre(answers);
 
-    expect(screen.getByRole("heading", { level: 2, name: TITRE })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: TITRE })).toBeInTheDocument();
+  });
+});
+
+describe("ResultVulnerabilite — fin de page", () => {
+  it("replie la pédagogie RGA après le callout « Comment réduire »", () => {
+    rendre({ ...ELIGIBLE, vegetation: { vegetation_pied_facade: "presente" } });
+
+    const bouton = screen.getByRole("button", { name: "Comprendre les sources de vulnérabilité" });
+    expect(bouton).toHaveAttribute("aria-expanded", "false");
+    const titres = screen.getAllByRole("heading", { level: 2 }).map((t) => t.textContent);
+    expect(titres.at(-1)).toBe("Comprendre les sources de vulnérabilité");
+  });
+
+  it("place l'avis sous les boutons, en dernier", () => {
+    rendre(ELIGIBLE, <p>Questionnaire de satisfaction</p>);
+
+    const avis = screen.getByText("Questionnaire de satisfaction");
+    const recommencer = screen.getByRole("button", { name: "Recommencer le simulateur" });
+    expect(recommencer.compareDocumentPosition(avis) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
