@@ -566,7 +566,8 @@ Vérification : `pnpm validate` et `pnpm build` en Next 15.5.29.
 
 L'audit du lundi 7 décembre a échoué (issue #500) : `pnpm audit` relevait 1 Critical et 3 High, dont une
 High en production. Les quatre sont corrigées à la source, `pnpm audit --audit-level=high` repasse.
-Vérification : `pnpm validate`, et les tests de l'import des structures, seul appelant d'`exceljs`.
+Vérification : `pnpm validate`, `pnpm build`, et les tests de l'import des structures, seul appelant
+d'`exceljs`.
 
 ### Corrigées à la source (overrides `pnpm-workspace.yaml`)
 
@@ -575,10 +576,17 @@ Vérification : `pnpm validate`, et les tests de l'import des structures, seul a
 | `cross-spawn` (nouveau) | `7.0.6`   | `^7.1.2`  | 1 Critical (`GHSA-ghv9-86vm-4v8m`), 2 High (`GHSA-w3gc-668g-rf8f`, `GHSA-m6qr-m48x-3xhh`) : injection de commande sous Windows. Outillage (`eslint`) seul |
 | `unzipper` (nouveau)    | `0.10.14` | `^0.12.5` | 1 High (`GHSA-2756-j7rr-9464`, Zip Slip), en production, transitif via `exceljs`                                                                          |
 
-`unzipper` sort de la plage demandée par `exceljs` (`^0.10.11`). Sans effet ici : `exceljs` ne s'en sert
-que dans son lecteur en flux (`stream.xlsx.WorkbookReader`), alors que l'import des structures lit le
-classeur par `xlsx.load`, qui passe par JSZip. La faille n'était donc pas atteignable non plus. À
-revérifier si un code se met à lire un classeur en flux.
+`unzipper` sort de la plage demandée par `exceljs` (`^0.10.11`). `exceljs` ne s'en sert que dans son
+lecteur en flux (`stream.xlsx.WorkbookReader`), alors que l'import des structures lit le classeur par
+`xlsx.load`, qui passe par JSZip : la faille n'était pas atteignable. À revérifier si un code se met à
+lire un classeur en flux.
+
+> **L'override cassait le build, pas les tests.** `unzipper` 0.12 contient un `require('@aws-sdk/client-s3')`
+> appelé à la demande, dans une fonction qu'`exceljs` n'utilise pas. Node ne le charge jamais, mais webpack
+> résout tous les `require` au build et échoue sur ce paquet absent : `pnpm validate` était vert et
+> `next build` rouge. `exceljs` est donc sorti du bundle serveur (`serverExternalPackages`,
+> `next.config.ts`) et chargé par Node depuis `node_modules`, comme dans les tests. Un changement
+> de dépendance se vérifie avec `pnpm build`, pas seulement `pnpm validate`.
 
 `@types/node` passe de 22.13.5 à 24.19.4, pour suivre le runtime (Node 24.x) : sans lien avec une faille.
 
