@@ -32,11 +32,13 @@ vi.mock("@/features/backoffice/administration/acquisition/services/statistiques-
 
 vi.mock("@/shared/config/env.config", () => createEnvConfigMock());
 
-import { getAutresDemandesArchiveesAction } from "./tableau-de-bord.actions";
+import { getAutresDemandesArchiveesAction, getEligibiliteStatsAction } from "./tableau-de-bord.actions";
 import { checkBackofficePermission } from "@/features/auth/permissions/services/permissions.service";
 import { calculateAgentScope } from "@/features/auth/permissions/services/agent-scope.service";
 import { getCurrentUser } from "@/features/auth/services/user.service";
-import { getAutresDemandesArchiveesDetail } from "../services/tableau-de-bord.service";
+import { getAutresDemandesArchiveesDetail, getEligibiliteStats } from "../services/tableau-de-bord.service";
+import { Step } from "@/shared/domain/value-objects/step.enum";
+import type { EligibiliteStats } from "../domain/types/eligibilite-stats.types";
 
 /**
  * Scope de base, surchargé par cas. Par défaut : analyste sans périmètre.
@@ -177,5 +179,48 @@ describe("getAutresDemandesArchiveesAction (surface nominative scopée)", () => 
 
     expect(result.success).toBe(false);
     expect(getAutresDemandesArchiveesDetail).not.toHaveBeenCalled();
+  });
+});
+
+describe("getEligibiliteStatsAction (filtre d'étape)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(getEligibiliteStats).mockResolvedValue({} as EligibiliteStats);
+  });
+
+  it("transmet l'étape au service", async () => {
+    vi.mocked(checkBackofficePermission).mockResolvedValue({
+      hasAccess: true,
+      user: createMockAuthUser(UserRole.ANALYSTE),
+    });
+
+    const result = await getEligibiliteStatsAction("30j", "36", undefined, Step.DIAGNOSTIC);
+
+    expect(result.success).toBe(true);
+    expect(getEligibiliteStats).toHaveBeenCalledWith("30j", "36", undefined, Step.DIAGNOSTIC);
+  });
+
+  it("refuse une étape hors de l'enum sans interroger la base", async () => {
+    vi.mocked(checkBackofficePermission).mockResolvedValue({
+      hasAccess: true,
+      user: createMockAuthUser(UserRole.ANALYSTE),
+    });
+
+    const result = await getEligibiliteStatsAction("30j", undefined, undefined, "inconnue" as Step);
+
+    expect(result.success).toBe(false);
+    expect(getEligibiliteStats).not.toHaveBeenCalled();
+  });
+
+  it("sans STATS_READ : refus avant toute lecture", async () => {
+    vi.mocked(checkBackofficePermission).mockResolvedValue({
+      hasAccess: false,
+      errorCode: AccessErrorCode.INSUFFICIENT_PERMISSIONS,
+    });
+
+    const result = await getEligibiliteStatsAction("30j", undefined, undefined, Step.DIAGNOSTIC);
+
+    expect(result.success).toBe(false);
+    expect(getEligibiliteStats).not.toHaveBeenCalled();
   });
 });

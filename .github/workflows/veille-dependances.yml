@@ -24,6 +24,8 @@ jobs:
     permissions:
       contents: read
       issues: write
+    env:
+      TITRE_ISSUE: "Veille des dépendances : faille High ou Critical non traitée"
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -34,7 +36,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".node-version"
 
@@ -50,16 +52,28 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          titre="Veille des dépendances : faille High ou Critical non traitée"
           corps="L'audit hebdomadaire a échoué : ${RUN_URL}
 
           Corriger la dépendance, ou l'accepter en la justifiant dans \`docs/security/snyk-accepted-vulnerabilities.md\` (procédure : \`docs/security/CONTROLES-CI.md\`)."
 
-          numero=$(gh issue list --state open --search "in:title \"${titre}\"" --json number --jq '.[0].number // empty')
+          numero=$(gh issue list --state open --search "in:title \"${TITRE_ISSUE}\"" --json number --jq '.[0].number // empty')
           if [ -n "$numero" ]; then
             gh issue comment "$numero" --body "Toujours en échec : ${RUN_URL}"
           else
-            gh issue create --title "$titre" --body "$corps"
+            gh issue create --title "$TITRE_ISSUE" --body "$corps"
+          fi
+
+      - name: Fermer l'issue de suivi au retour au vert
+        # Sur main seulement : un audit vert sur une branche de correctif ne dit rien de main.
+        if: success() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          numero=$(gh issue list --state open --search "in:title \"${TITRE_ISSUE}\"" --json number --jq '.[0].number // empty')
+          if [ -n "$numero" ]; then
+            gh issue close "$numero" --comment "Audit repassé au vert : ${RUN_URL}"
           fi
 
   sbom:
@@ -78,7 +92,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".node-version"
           cache: "pnpm"
