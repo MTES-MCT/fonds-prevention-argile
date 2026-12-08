@@ -45,6 +45,20 @@ Sous-modules notables :
   `/administration/structures` ; agents, synchronisations, stats) vs `backoffice/espace-agent/` (dossiers/prospects de l'agent connecté, demandeurs proches, annuaire des experts).
 - `seo/catnat/` (import et recherche catastrophes naturelles) et
   `seo/allers-vers/` (structures de sensibilisation et leurs territoires).
+- `kit-communication/` : **qui signe l'affiche générique** (`structureQuiSigne`, `domain/structure-locale.ts`,
+  règle retenue en décembre 2026). Les structures d'un territoire sont celles de son intercommunalité, à
+  défaut celles du département. Ensuite :
+  - **une seule** : elle signe ;
+  - **plusieurs, toutes sur le département entier** (aucune ne déclare d'intercommunalité, cas de la
+    Dordogne) : elles se partagent les territoires. Triées par nom, celle retenue est au rang « code du
+    territoire modulo leur nombre » : toujours la même pour une commune, pour que l'aperçu, le PDF et une
+    réimpression ne se contredisent pas ;
+  - **plusieurs, dont une s'est réparti le département par intercommunalités** (Nord, Meurthe-et-Moselle) :
+    personne ne signe, le bandeau renvoie au site. C'est le cas d'une page département, et d'une commune dont
+    l'intercommunalité n'est rattachée à aucune structure.
+
+  La règle ne vaut que pour l'affiche : la page présente toujours toutes les structures, et les messages à
+  copier ne sont complétés que pour une structure seule (`valeursDesChamps`).
 
 ---
 
