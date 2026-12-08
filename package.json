@@ -1,6 +1,6 @@
 {
   "name": "fonds-prevention-argile",
-  "version": "1.115.0",
+  "version": "1.115.5",
   "private": true,
   "packageManager": "pnpm@11.24.0",
   "engines": {
@@ -106,7 +106,7 @@
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.13",
-    "@types/node": "22.13.5",
+    "@types/node": "24.19.4",
     "@types/nodemailer": "8.0.2",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

@@ -75,6 +75,8 @@ Le filtre "Partenaire" sur `/administration/acquisition` applique :
 
 Les parcours **anonymes** (sans `userId`) sont automatiquement exclus du filtrage BDD partenaire — c'est le rôle de Matomo de les compter via le referrer.
 
+La liste nominative de `/administration/demandeurs` affiche aussi le libellé du partenaire (`PARTNER_LABELS`) dans sa colonne « Source ».
+
 ---
 
 ## Lien à partager avec MAIF
@@ -102,6 +104,10 @@ export const PARTNERS = {
   maif: {
     referrerHost: "auxalentours.maif.fr",
     label: "MAIF (auxalentours)",
+  },
+  "maisons-sans-fissures": {
+    referrerHost: "maisons-sans-fissures.vercel.app",
+    label: "Maisons sans fissures (test)",
   },
   "partenaire-test": {
     // ← slug (kebab-case, ≤50 chars)
@@ -144,7 +150,7 @@ Et le snippet d'intégration (identique à celui de `/documentation/integration-
    - `resolvePartner("partenaire-test", document.referrer)` retourne `"partenaire-test"` (priorité au param URL).
 3. **Le visiteur fait sa simulation** dans l'iframe. Matomo capture déjà le referrer `test-partenaire.example.com` automatiquement → toutes ses visites/événements sont taggés côté Matomo.
 4. **Clic "Continuer"** → `handleContinueToFC()` ouvre une nouvelle fenêtre :
-   - URL : `/connexion?redirect=/parcours&partner=partenaire-test`
+   - URL : `/connexion?redirect=/parcours&partner=partenaire-test` (le paramètre `redirect` n'est pas lu)
 5. **Page `/connexion`** lit le param `partner` et pose un cookie first-party :
    ```
    Set-Cookie: partner_source=partenaire-test; path=/; max-age=2592000; SameSite=Lax
@@ -159,7 +165,7 @@ Et le snippet d'intégration (identique à celui de `/documentation/integration-
      - Si user existant sans `partner_source` : backfill.
      - Si user existant avec `partner_source` : on ne touche pas (préserve l'origine).
    - Supprime le cookie après consommation.
-8. **L'utilisateur arrive sur `/parcours`**, identifié, avec `users.partner_source = "partenaire-test"` en base.
+8. **L'utilisateur arrive sur `/mon-compte`** (`DEFAULT_REDIRECTS.particulier`), identifié, avec `users.partner_source = "partenaire-test"` en base.
 
 ### 4. Stats observables dans le backoffice
 
@@ -180,7 +186,7 @@ Et le snippet d'intégration (identique à celui de `/documentation/integration-
 
 ### 5. Vérification end-to-end
 
-1. **Local** : ajouter `partenaire-test` dans les deux maps, lancer `pnpm start:dev`, ouvrir `http://localhost:3000/embed-simulateur?partner=partenaire-test`, faire une simulation complète, login FC, vérifier en DB :
+1. **Local** : ajouter `partenaire-test` dans le catalogue `PARTNERS`, lancer `pnpm start:dev`, ouvrir `http://localhost:3000/embed-simulateur?partner=partenaire-test`, faire une simulation complète, login FC, vérifier en DB :
    ```sql
    SELECT id, email, partner_source FROM users ORDER BY created_at DESC LIMIT 1;
    ```
@@ -205,7 +211,7 @@ La custom dimension serait **redondante** avec `referrerName` pour la couche Mat
 **Cas marginaux où elle deviendrait utile** (à réévaluer si observés en prod) :
 
 - Le partenaire change sa `Referrer-Policy` en `no-referrer` → le host n'est plus transmis dans le `Referer` HTTP. Détectable globalement (chute brutale du trafic référent).
-- Plusieurs hosts du même partenaire à agréger sous un slug unique. Solution intermédiaire : étendre la map `PARTNER_REFERRER_HOSTS` côté client + `PARTNER_REFERRERS` côté server avec tous les hosts pointant vers le même slug. La custom dimension ne serait nécessaire que si l'agrégation devient ingérable en map statique.
+- Plusieurs hosts du même partenaire à agréger sous un slug unique. Solution intermédiaire : chaque entrée de `PARTNERS` n'a qu'un `referrerHost` ; le remplacer par une liste de hosts pointant vers le même slug, en adaptant la détection et le segment Matomo. La custom dimension ne serait nécessaire que si l'agrégation devient ingérable en map statique.
 
 Si le besoin émerge, l'ajout est straightforward (~30 min) :
 
