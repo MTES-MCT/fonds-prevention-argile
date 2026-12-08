@@ -198,7 +198,9 @@ Quatre règles à connaître :
 
 ### Écran de résultat
 
-Dans l'ordre : la synthèse, le callout expert, la pédagogie, les fiches, les professionnels à consulter.
+Dans l'ordre : la synthèse, les fiches, le callout « Comment réduire cette vulnérabilité ? » avec les
+professionnels à consulter, la pédagogie repliée, les boutons, puis l'avis de satisfaction. L'écran
+ne déplie d'office que les points critiques : le reste s'ouvre à la demande.
 
 - **Synthèse** (`SyntheseResultat`) : mise en avant DSFR (`fr-callout`, pas une alerte — c'est un
   contenu éditorial, pas un retour système). Accent `pink-tuile` dès qu'un point est critique,
@@ -207,24 +209,34 @@ Dans l'ordre : la synthèse, le callout expert, la pédagogie, les fiches, les p
   sans les retirer : la carte d'aléa est une estimation, sans conséquence si le sol s'avère non
   argileux, déterminante s'il l'est. L'accent descend alors d'un cran (`yellow-moutarde` pour des
   points critiques, champ `accent`), le titre gardant le niveau réel.
-- **Callout expert** : toujours affiché. Son bouton vers `/simulateur` et sa dernière phrase (le
-  fonds peut financer le diagnostic) sont conditionnels — département éligible, aléa fort, maison
-  non mitoyenne (`remplitCriteresEligibiliteFonds`, qui appelle les règles du simulateur
-  d'éligibilité). Même règle dans le PDF.
 - **Fiches** : celles du catalogue, regroupées en « Points critiques », « Points de vigilance »,
   « Points à surveiller », une section vide étant omise. Chaque réponse à traiter a sa fiche : une fiche
   vaut un point, et `getReponsesSansCarte` (test du service) échoue si une nouvelle réponse à
   traiter n'en a pas. Une fiche garde le même contenu quelle que soit la catégorie qui la
-  déclenche, seule la section change. Toutes les sections restent dépliées. Pour qu'on sache
-  toujours dans quelle section on lit, chaque en-tête de section porte un filet de la couleur de
-  sa catégorie et son nombre de points, et chaque fiche un liseré gauche et le badge de sa
+  déclenche, seule la section change. Seuls les points critiques sont dépliés ; vigilance et
+  « à surveiller » sont des accordéons DSFR fermés, y compris sans point critique (la synthèse
+  annonce alors ce qu'ils contiennent). Le PDF déplie tout. Pour qu'on sache toujours dans quelle
+  section on lit, chaque en-tête de section porte un filet (un liseré gauche pour un accordéon) de la
+  couleur de sa catégorie et son nombre de points, et chaque fiche un liseré gauche et le badge de sa
   catégorie (couleurs dans `CATEGORIES_AFFICHAGE.accent`, jeton DSFR à l'écran, hexadécimal dans
   le PDF, qui reprend le même repérage).
-- **Professionnels à consulter** (`ProfessionnelsAConsulter`) : toujours affichés, quel que soit le
+- **Comment réduire cette vulnérabilité ?** (`CalloutExpertRga`) : un seul callout, toujours affiché,
+  qui rappelle que le simulateur n'est pas un diagnostic puis liste les professionnels à consulter.
+  Son bouton vers `/simulateur` et sa phrase sur le financement du diagnostic sont conditionnels —
+  département éligible, aléa fort, maison non mitoyenne (`remplitCriteresEligibiliteFonds`, qui
+  appelle les règles du simulateur d'éligibilité). Même règle dans le PDF. Placé après les fiches, le
+  bouton est moins haut qu'avant : l'évènement Matomo `VULNERABILITE_CTA_ELIGIBILITE` dira si le clic
+  baisse.
+- **Professionnels à consulter** (`ProfessionnelsAConsulter`, dans le callout) : affichés quel que soit le
   résultat, y compris sans aucun point identifié. Six tuiles DSFR non cliquables (expert technique,
   bureaux d'études géotechnique et structures, hydrologue, paysagiste, architecte), chacune avec un
   pictogramme et une phrase sur le rôle du métier, sans lien vers un annuaire. Les pictogrammes sont
   copiés du DSFR dans `public/illustrations/professionnels/`. Le PDF reprend métiers et phrases en liste.
+- **Pédagogie** (`ComprendreSourcesVulnerabilite`) : « Comprendre les sources de vulnérabilité », accordéon
+  fermé en fin de page, dépliée en fin de PDF.
+- **Avis de satisfaction** : en pied de page sous les boutons, en version compacte (`AvisEnDirect`
+  `compact` : notes sur une ligne, filet de séparation, petit bouton). Le simulateur d'éligibilité garde
+  la version complète.
 
 ---
 
@@ -251,9 +263,10 @@ même logique qu'ADR-0017).
 
 Bouton secondaire « Télécharger les solutions en PDF » sur l'écran de résultat
 (`ResultVulnerabilite.tsx`) : génère et télécharge, **entièrement côté client**
-(`PDFDownloadLink` de `@react-pdf/renderer`), un PDF reprenant la synthèse, le callout d'avertissement
-(sans le CTA vers `/simulateur`, hors-sujet une fois imprimé), la pédagogie RGA, les cartes de
-recommandation par section et les professionnels à consulter — un en-tête façon .gouv.fr (bandeau tricolore + Ministère + « Fonds Prévention
+(`PDFDownloadLink` de `@react-pdf/renderer`), un PDF reprenant, dans l'ordre de l'écran, la synthèse,
+les cartes de recommandation par section (toutes dépliées), le callout d'avertissement avec les
+professionnels à consulter (sans le CTA vers `/simulateur`, hors-sujet une fois imprimé) et la
+pédagogie RGA — un en-tête façon .gouv.fr (bandeau tricolore + Ministère + « Fonds Prévention
 Argile ») en tête de document pour que le lecteur se souvienne d'où il vient une fois imprimé ou
 partagé.
 
