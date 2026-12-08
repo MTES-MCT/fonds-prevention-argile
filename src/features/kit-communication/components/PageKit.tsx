@@ -11,17 +11,33 @@ import { isVulnerabiliteRgaActive } from "@/features/vulnerabilite-rga/domain/va
 import { VULNERABILITE_RGA_URL } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-routes";
 import { getDepartementName } from "@/shared/constants/departements.constants";
 
+import {
+  afficheDuTerritoire,
+  formaterPoids,
+  FOND_AFFICHE_GENERIQUE,
+  HAUTEUR_BANDEAU_AFFICHE,
+  type AfficheKit,
+} from "../domain/affiches";
+import {
+  bandeauAffiche,
+  MARGE_CADRE_LOGO,
+  miseEnPageBandeau,
+  PAGE_AFFICHE,
+  type BandeauAffiche,
+} from "../domain/bandeau-affiche";
 import { titreTerritoire, type EtatKit } from "../domain/etat-kit";
 import { urlOutilKit } from "../domain/kit-routes";
 import { phraseSecheresses, type RisqueTerritoire } from "../domain/risque-territoire";
 import { valeursDesChamps, type StructureLocale } from "../domain/structure-locale";
 import type { TerritoireKit } from "../domain/territoire";
+import { slugTerritoire } from "../domain/territoire-slug";
 import { BoutonCopier } from "./BoutonCopier";
 import { ChangerTerritoire } from "./ChangerTerritoire";
 import { FilArianeKit } from "./FilArianeKit";
 import { BoiteMessage, LegendesChamps, champsDe } from "./MessageKit";
 import { RisqueArgile } from "./RisqueArgile";
 import { SelecteurTerritoire } from "./SelecteurTerritoire";
+import { TelechargerAffiche } from "./TelechargerAffiche";
 
 interface PageKitProps {
   territoire: TerritoireKit | null;
@@ -112,7 +128,7 @@ function PageHabitants({ nom, url }: { nom: string; url: string }) {
   );
 }
 
-/** Bouton posé sans action : le format de l'affiche reste à définir en équipe. */
+/** Bouton posé sans action : hors expérimentation, aucune affiche n'est encore livrée. */
 function BoutonAVenir({ className, children }: { className: string; children: ReactNode }) {
   return (
     <button type="button" className={`fr-btn fr-btn--icon-left ${className}`}>
@@ -237,10 +253,138 @@ function Messages({
   );
 }
 
-function Affiche({ etat, secheresses }: { etat: EtatKit; secheresses?: string | null }) {
+const enCqw = (points: number) => `${(points / PAGE_AFFICHE.largeur) * 100}cqw`;
+
+/** Bandeau de la structure posé sur l'aperçu, aux mesures du PDF ramenées à la largeur de l'image. */
+function BandeauApercu({ bandeau }: { bandeau: BandeauAffiche }) {
+  const mise = miseEnPageBandeau(bandeau);
+
+  return (
+    <div
+      className="absolute inset-x-0 bottom-0 flex items-center justify-center text-center font-bold uppercase leading-tight text-(--text-inverted-grey)"
+      style={{ height: `${HAUTEUR_BANDEAU_AFFICHE * 100}%`, paddingInline: enCqw(mise.marge) }}>
+      <div className="grow">
+        <span className="block" style={{ fontSize: enCqw(mise.tailleTitre) }}>
+          {bandeau.titre}
+        </span>
+        <span className="block" style={{ fontSize: enCqw(mise.tailleContact), marginTop: enCqw(5) }}>
+          {bandeau.contact}
+        </span>
+      </div>
+      {bandeau.logo && (
+        <span
+          className="block shrink-0 rounded-[1cqw] bg-(--background-default-grey)"
+          style={{
+            width: enCqw(mise.largeurLogo),
+            height: enCqw(mise.hauteurLogo),
+            marginLeft: enCqw(mise.espaceLogo),
+            padding: enCqw(MARGE_CADRE_LOGO),
+          }}>
+          <span className="relative block size-full">
+            <Image alt="" className="object-contain" fill sizes="8rem" src={bandeau.logo.url} />
+          </span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Affiche livrée en PDF : son aperçu en image, bien plus léger que le fichier, et le lien de téléchargement. */
+function AffichePdf({
+  affiche,
+  bandeau,
+  territoire,
+}: {
+  affiche: AfficheKit;
+  bandeau: BandeauAffiche;
+  territoire: TerritoireKit | null;
+}) {
+  const libelles = content.commencer.affiche;
+  const { codeDepartement } = affiche;
+  const classesBouton = "fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-file-pdf-line fr-mt-3w";
+
+  return (
+    <>
+      <div className="@container relative w-full max-w-[26rem] border border-(--border-default-grey) [filter:drop-shadow(var(--raised-shadow))]">
+        <Image
+          alt={
+            codeDepartement
+              ? libelles.apercu_pdf_alt.replace("{departement}", getDepartementName(codeDepartement))
+              : libelles.apercu_pdf_generique_alt
+          }
+          className="block w-full h-auto"
+          height={affiche.hauteur}
+          quality={50}
+          sizes="(min-width: 28rem) 26rem, 100vw"
+          src={affiche.apercu}
+          width={affiche.largeur}
+        />
+        {!codeDepartement && <BandeauApercu bandeau={bandeau} />}
+      </div>
+      {codeDepartement ? (
+        <a
+          className={classesBouton}
+          download={`affiche-fonds-prevention-argile-${codeDepartement}.pdf`}
+          href={affiche.pdf}>
+          {libelles.telecharger}
+        </a>
+      ) : (
+        <TelechargerAffiche
+          pdfSansBandeau={affiche.pdf}
+          fond={FOND_AFFICHE_GENERIQUE}
+          bandeau={bandeau}
+          nomFichier={`affiche-fonds-prevention-argile${territoire ? `-${slugTerritoire(territoire)}` : ""}.pdf`}
+          titrePdf={libelles.titre_pdf}
+          libelles={{
+            telecharger: libelles.telecharger,
+            preparation: libelles.preparation,
+            erreur: libelles.erreur,
+            sansBandeau: libelles.telecharger_sans_bandeau,
+          }}
+        />
+      )}
+      <p className="fr-text--xs fr-mt-1w fr-mb-0 text-(--text-mention-grey)">
+        {libelles.format_pdf.replace(
+          "{poids}",
+          formaterPoids(codeDepartement ? affiche.poids : (affiche.poidsImpression ?? affiche.poids))
+        )}
+      </p>
+    </>
+  );
+}
+
+function Affiche({
+  etat,
+  affichePdf,
+  territoire = null,
+  structures = [],
+  secheresses,
+}: {
+  etat: EtatKit;
+  affichePdf?: AfficheKit | null;
+  territoire?: TerritoireKit | null;
+  structures?: StructureLocale[];
+  secheresses?: string | null;
+}) {
   const { affiche } = content.commencer;
   const hors = content.hors.affiche;
   const titres = { pilote: affiche.title_personnalisee, generique: affiche.title_generique, hors: hors.title };
+
+  if (affichePdf) {
+    // Personnalisée : l'affiche du département, ou la générique signée par la seule structure du territoire.
+    const personnalisee = Boolean(affichePdf.codeDepartement) || structures.length === 1;
+
+    return (
+      <>
+        <h3 className="fr-h3">{personnalisee ? titres[etat] : affiche.title_generique}</h3>
+        <AffichePdf
+          affiche={affichePdf}
+          bandeau={bandeauAffiche(structures, affiche.bandeau)}
+          territoire={territoire}
+        />
+      </>
+    );
+  }
 
   return (
     <>
@@ -296,6 +440,26 @@ function Affiche({ etat, secheresses }: { etat: EtatKit; secheresses?: string | 
   );
 }
 
+/** Téléphone et e-mail d'une structure, cliquables : la mairie les transmet ou appelle sans les recopier. */
+function CoordonneesStructure({ structure }: { structure: StructureLocale }) {
+  const { telephone, email } = structure;
+  if (!telephone && !email) return null;
+
+  return (
+    <>
+      {" : "}
+      {telephone && <a href={`tel:${telephone.replace(/[^+\d]/g, "")}`}>{telephone}</a>}
+      {telephone && email && " · "}
+      {email && <a href={`mailto:${email}`}>{email}</a>}
+    </>
+  );
+}
+
+/** Lien d'une réponse : une page du site s'ouvre sur place, un site tiers par un lien ordinaire. */
+function LienFaq({ lien }: { lien: NonNullable<BlocFaq["lien"]> }) {
+  return lien.href.startsWith("/") ? <Link href={lien.href}>{lien.label}</Link> : <a href={lien.href}>{lien.label}</a>;
+}
+
 function FaqHabitants({
   territoire,
   etat,
@@ -340,8 +504,7 @@ function FaqHabitants({
                             <li key={structure.nom + structure.zone}>
                               <strong>{structure.nom}</strong>
                               {structure.zone && structures.length > 1 ? ` (${structure.zone})` : ""}
-                              {[structure.telephone, structure.email].filter(Boolean).length > 0 &&
-                                ` : ${[structure.telephone, structure.email].filter(Boolean).join(" · ")}`}
+                              <CoordonneesStructure structure={structure} />
                             </li>
                           ))}
                         </ul>
@@ -364,7 +527,7 @@ function FaqHabitants({
                             {bloc.lien && (
                               <>
                                 {" "}
-                                <a href={bloc.lien.href}>{bloc.lien.label}</a>.
+                                <LienFaq lien={bloc.lien} />.
                               </>
                             )}
                           </p>
@@ -564,6 +727,9 @@ export function PageKit({ territoire, etat, structures = [], pageHabitants, risq
               <div className="fr-col-12 fr-col-lg-5">
                 <Affiche
                   etat={etat}
+                  affichePdf={afficheDuTerritoire(territoire)}
+                  territoire={territoire}
+                  structures={structures}
                   secheresses={territoire && phraseSecheresses(territoire, risque, commencer.affiche.secheresses)}
                 />
               </div>

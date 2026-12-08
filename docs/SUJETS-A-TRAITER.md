@@ -350,12 +350,37 @@ d'épisodes, sans tableau.
 **Préalable** : choisir entre étendre l'import à toutes les communes des départements pilotes (import
 hebdomadaire 2,6 fois plus long) et se replier sur la carte et le total de l'intercommunalité.
 
-### Brancher le bouton « Télécharger l'affiche A4 (PDF) » de la page du kit
+### Finir l'affiche A4 du kit
 
-Il est affiché comme sur la maquette, mais ne fait rien (`BoutonAVenir`, `PageKit.tsx`). À ne pas mettre
-en production tel quel : un bouton qui ne répond pas passe pour une panne.
+Sans affiche propre à son département, un territoire reçoit l'affiche générique, dont le navigateur écrit
+le bandeau du bas au téléchargement : la structure qui couvre seule le territoire, sinon un renvoi au site
+(`bandeauAffiche`, `TelechargerAffiche`). Seul le Gers a un PDF départemental, servi tel quel. Restent :
 
-**Préalable** : l'équipe arrête le format de l'affiche.
+- **Hors expérimentation** : une maquette et un bouton qui ne fait rien (`BoutonAVenir`, `PageKit.tsx`),
+  l'affiche générique annonçant une aide que ces territoires n'ont pas. À ne pas mettre en production tel
+  quel : un bouton qui ne répond pas passe pour une panne.
+- **Plusieurs structures sur un territoire** : le bandeau reste neutre, sans nom ni logo. Mesuré en local le
+  8 décembre 2026 : les 503 communes de Dordogne (Adil 24 et Soliha), 168 communes du Nord dont
+  l'intercommunalité n'est rattachée à aucun des cinq Soliha, et les pages des départements 24, 54 et 59.
+- **Logos** : aucun n'est déposé, le bandeau est en texte seul, décision en attente côté équipe. Le dépôt est
+  prêt (un fichier par structure ou par réseau, décrit dans le README) ; l'accord des structures pour l'usage
+  de leur logo est à obtenir avant.
+- **PDF départementaux** : décider s'ils gardent un sens à côté du bandeau écrit sur la générique. Une
+  intercommunalité à cheval reçoit celui de son premier département livré, même s'il n'est pas le sien.
+- **Sécheresses de la commune** : la phrase que portait la maquette (`phraseSecheresses`) n'est plus affichée
+  en département pilote ; la retirer ou la porter sur l'affiche.
+
+**Préalable** : arbitrer l'usage des logos, le bandeau des territoires à plusieurs structures et l'affiche des
+territoires hors expérimentation.
+
+### Référencement naturel du kit de communication
+
+Les pages du kit portent peu de texte pensé pour la recherche : une commune qui cherche « retrait-gonflement
+des argiles » avec son nom a peu de chances d'y arriver seule. À reprendre en seconde version : texte
+d'introduction par territoire, titres et descriptions, liens depuis les pages des habitants.
+
+**Préalable** : décider des requêtes visées et des pages à ouvrir à l'indexation (aujourd'hui l'accueil, le
+kit générique, l'article, les 11 départements pilotes et les pages génériques d'outils).
 
 ### Livrer les 14 pages d'outils restantes du kit
 

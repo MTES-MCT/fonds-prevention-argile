@@ -1,7 +1,7 @@
 # Vulnérabilités Snyk — Acceptées
 
 Date d'audit initial : mars 2026 (Snyk)
-Dernier refresh : novembre 2026 (`pnpm audit`, voir section dédiée)
+Dernier refresh : décembre 2026 (`pnpm audit`, voir section dédiée)
 Auditeur : Samir + Claude
 
 > **Ce document est chronologique : seule la dernière section « Refresh » fait foi.** Les
@@ -9,12 +9,12 @@ Auditeur : Samir + Claude
 > comme « acceptée » une vulnérabilité corrigée depuis. Les entrées périmées portent un
 > encart le signalant.
 >
-> **État courant (7 décembre 2026) — cinq avis acceptés** : `picomatch` <=4.0.7 (High, outillage de
+> **État courant (8 décembre 2026) — cinq avis acceptés** : `picomatch` <=4.0.7 (High, outillage de
 > test seulement, aucun correctif publié), `uuid` <11.1.1 (Moderate, runtime, transitif via `exceljs`),
 > `minimatch` (deux avis Moderate, transitif via `exceljs` et l'outillage, correctifs en 11.x : deux
 > majors au-dessus de l'override) et `glob` <=14.0.5 (Moderate, même chaîne `exceljs`). Tout le reste
 > est corrigé à la source. Voir
-> [Refresh — décembre 2026](#refresh--décembre-2026-branche-featvulnerabilite-professionnels).
+> [Refresh — décembre 2026](#refresh--décembre-2026-branche-chorebump-deps-securite-dec).
 >
 > Depuis novembre 2026, l'audit tourne chaque lundi en CI et une PR qui introduit une faille High est
 > refusée : voir [CONTROLES-CI.md](CONTROLES-CI.md), qui dit aussi où déclarer une faille acceptée.
@@ -562,10 +562,37 @@ Vérification : `pnpm validate` et `pnpm build` en Next 15.5.29.
 
 `picomatch`, `uuid` et `minimatch` restent acceptés, sans changement.
 
-## Refresh — décembre 2026 (branche `feat/vulnerabilite-professionnels`)
+## Refresh — décembre 2026 (branche `chore/bump-deps-securite-dec`)
 
-Branche sans changement de dépendance. `pnpm audit --prod` du 7 décembre relève deux avis Moderate
-apparus depuis le refresh précédent, sur la chaîne déjà acceptée pour `minimatch`. Aucune High.
+L'audit du lundi 7 décembre a échoué (issue #500) : `pnpm audit` relevait 1 Critical et 3 High, dont une
+High en production. Les quatre sont corrigées à la source, `pnpm audit --audit-level=high` repasse.
+Vérification : `pnpm validate`, `pnpm build`, et les tests de l'import des structures, seul appelant
+d'`exceljs`.
+
+### Corrigées à la source (overrides `pnpm-workspace.yaml`)
+
+| Override                | Avant     | Après     | Avis éliminés                                                                                                                                             |
+| ----------------------- | --------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cross-spawn` (nouveau) | `7.0.6`   | `^7.1.2`  | 1 Critical (`GHSA-ghv9-86vm-4v8m`), 2 High (`GHSA-w3gc-668g-rf8f`, `GHSA-m6qr-m48x-3xhh`) : injection de commande sous Windows. Outillage (`eslint`) seul |
+| `unzipper` (nouveau)    | `0.10.14` | `^0.12.5` | 1 High (`GHSA-2756-j7rr-9464`, Zip Slip), en production, transitif via `exceljs`                                                                          |
+
+`unzipper` sort de la plage demandée par `exceljs` (`^0.10.11`). `exceljs` ne s'en sert que dans son
+lecteur en flux (`stream.xlsx.WorkbookReader`), alors que l'import des structures lit le classeur par
+`xlsx.load`, qui passe par JSZip : la faille n'était pas atteignable. À revérifier si un code se met à
+lire un classeur en flux.
+
+> **L'override cassait le build, pas les tests.** `unzipper` 0.12 contient un `require('@aws-sdk/client-s3')`
+> appelé à la demande, dans une fonction qu'`exceljs` n'utilise pas. Node ne le charge jamais, mais webpack
+> résout tous les `require` au build et échoue sur ce paquet absent : `pnpm validate` était vert et
+> `next build` rouge. `exceljs` est donc sorti du bundle serveur (`serverExternalPackages`,
+> `next.config.ts`) et chargé par Node depuis `node_modules`, comme dans les tests. Un changement
+> de dépendance se vérifie avec `pnpm build`, pas seulement `pnpm validate`.
+
+`@types/node` passe de 22.13.5 à 24.19.4, pour suivre le runtime (Node 24.x) : sans lien avec une faille.
+
+### Reste accepté (`pnpm audit`, 5 avis)
+
+Deux avis Moderate sont apparus depuis le refresh précédent, sur la chaîne déjà acceptée pour `minimatch`.
 
 | Dépendance vulnérable | Sévérité | Type    | Chemin                                       | Justification                                                                                                                                                                                                                                                 |
 | --------------------- | -------- | ------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

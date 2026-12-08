@@ -6,6 +6,9 @@ import { trouverStructuresLocales } from "./structures-locales.service";
 const getAllAllersVersWithRelations = vi.hoisted(() => vi.fn());
 const getAllersVersByEpciWithFallback = vi.hoisted(() => vi.fn());
 
+vi.mock("../data/logos-structures.json", () => ({
+  default: [{ fichier: "soliha.png", largeur: 768, hauteur: 226 }],
+}));
 vi.mock("@/features/seo/allers-vers/services/allers-vers-query.service", () => ({
   getAllAllersVersWithRelations,
   getAllersVersByEpciWithFallback,
@@ -57,6 +60,7 @@ describe("trouverStructuresLocales", () => {
         adresse: null,
         horaires: null,
         zone: "Pour la métropole de Nancy",
+        logo: null,
       },
     ]);
     expect(getAllersVersByEpciWithFallback).toHaveBeenCalledWith("54", "245400676");
@@ -99,6 +103,7 @@ describe("trouverStructuresLocales", () => {
       adresse: "1 rue de la Paix, Nancy",
       horaires: "Du lundi au vendredi",
       zone: null,
+      logo: { url: "/images/kit-de-communication/logos/soliha.png", largeur: 768, hauteur: 226 },
     });
   });
 

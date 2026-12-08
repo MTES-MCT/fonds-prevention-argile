@@ -10,6 +10,7 @@ import {
 import { getEpciBySiren } from "@/features/seo/services/territoires.service";
 import { isDepartementEligible } from "@/shared/constants/rga.constants";
 
+import { logoDeLaStructure } from "../domain/affiches";
 import { COMMUNES_EPCI_URL } from "../domain/index-territoires";
 import type { StructureLocale } from "../domain/structure-locale";
 import type { TerritoireKit } from "../domain/territoire";
@@ -31,6 +32,7 @@ function versStructure(allerVers: AllersVers): StructureLocale {
     adresse: allerVers.adresse || null,
     horaires: allerVers.horaires?.trim() || null,
     zone: allerVers.libelleZone?.trim() || null,
+    logo: logoDeLaStructure(allerVers.nom),
   };
 }
 

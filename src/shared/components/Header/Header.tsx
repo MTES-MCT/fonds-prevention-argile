@@ -59,6 +59,7 @@ function AgentNavLinksMobile() {
   );
 }
 
+// Le simulateur et le conseiller local sont dans le menu principal : le haut du header ne garde que les comptes.
 const Header = () => {
   const { isAuthenticated, logout } = useAuth();
   const isAgent = useIsAgent();
@@ -100,34 +101,17 @@ const Header = () => {
                           Connexion particulier
                         </Link>
                       </li>
-                      <li>
-                        <Link href={ROUTES.simulateur} className="fr-btn--account fr-icon-checkbox-circle-fill fr-btn">
-                          Vérifier mon éligibilité
-                        </Link>
-                      </li>
                     </>
                   ) : (
                     <>
                       {isAgent ? (
                         <AgentNavLinks />
                       ) : (
-                        <>
-                          <li>
-                            <Link href={ROUTES.conseillers} className="fr-icon-map-pin-user-fill fr-btn">
-                              Trouver mon conseiller
-                            </Link>
-                          </li>
-                          <li>
-                            <Link href={ROUTES.simulateur} className="fr-icon-checkbox-circle-fill fr-btn">
-                              Vérifier mon éligibilité
-                            </Link>
-                          </li>
-                          <li>
-                            <Link href={ROUTES.particulier.monCompte} className="fr-icon-folder-2-fill fr-btn">
-                              Mon dossier
-                            </Link>
-                          </li>
-                        </>
+                        <li>
+                          <Link href={ROUTES.particulier.monCompte} className="fr-icon-folder-2-fill fr-btn">
+                            Mon dossier
+                          </Link>
+                        </li>
                       )}
                       <li>
                         <button
@@ -177,34 +161,17 @@ const Header = () => {
                       Connexion particulier
                     </Link>
                   </li>
-                  <li>
-                    <Link href={ROUTES.simulateur} className="fr-btn--account fr-icon-checkbox-circle-fill fr-btn">
-                      Vérifier mon éligibilité
-                    </Link>
-                  </li>
                 </>
               ) : (
                 <>
                   {isAgent ? (
                     <AgentNavLinksMobile />
                   ) : (
-                    <>
-                      <li>
-                        <Link href={ROUTES.conseillers} className="fr-icon-user-heart-line fr-btn">
-                          Trouver mon conseiller
-                        </Link>
-                      </li>
-                      <li>
-                        <Link href={ROUTES.simulateur} className="fr-icon-checkbox-circle-fill fr-btn">
-                          Vérifier mon éligibilité
-                        </Link>
-                      </li>
-                      <li>
-                        <Link href={ROUTES.particulier.monCompte} className="fr-icon-folder-2-fill fr-btn">
-                          Mon dossier
-                        </Link>
-                      </li>
-                    </>
+                    <li>
+                      <Link href={ROUTES.particulier.monCompte} className="fr-icon-folder-2-fill fr-btn">
+                        Mon dossier
+                      </Link>
+                    </li>
                   )}
                   <li>
                     <button

@@ -17,6 +17,18 @@ fileignoreconfig:
     checksum: 67300b3a06b8cf0c7c0f4b66e311edee0853ac3818a036031057d72a5ebc19f3
   - filename: src/features/auth/utils/oauth.utils.ts
     checksum: 609d35be973a9d825bf134d173b12abcbb9046438c46f0e8aafa3343dc308f69
+  # Affiches du kit de communication : le contenu compressé d'un PDF ou d'un JPEG passe pour du base64.
+  # Empreinte à recalculer à chaque dépôt : talisman --checksum "<fichier>"
+  - filename: public/documents/kit-de-communication/affiches/affiche-32.pdf
+    checksum: 677eb88fec66b8cd818109034b2ff7887fb4498cdd8ece14e6055968ab4f5ff3
+  - filename: public/documents/kit-de-communication/affiches/affiche-generique.pdf
+    checksum: 6a6e2e1327d710fe268b054f094e552a53be7c52cf34d487ca5ad42f27dc90b6
+  - filename: public/images/kit-de-communication/affiches/affiche-32.jpg
+    checksum: 56650248c9ed59fa48be285bb9be47e893e91e64fc32b5ac05d9e05bfec8ee9d
+  - filename: public/images/kit-de-communication/affiches/affiche-generique.jpg
+    checksum: ba6f61440deb2071282bdcf0e5c34d4bcba1b5b8d8bd7acfb303340f5187ddd4
+  - filename: public/images/kit-de-communication/affiches/affiche-generique-impression.jpg
+    checksum: e01a5cdae85893a154fc32addc2b239e86ee47a522f56e5e44cbb54499873940
 
 # Seuil de détection élevé pour éviter les faux positifs
 threshold: high
