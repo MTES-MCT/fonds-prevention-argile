@@ -166,7 +166,9 @@ structure locale. À relancer quand le découpage change (communes nouvelles au 
 `pnpm kit:generate-affiches` génère l'aperçu de chaque affiche du kit, le fond d'impression de l'affiche
 générique et les listes des affiches et des logos livrés (`src/features/kit-communication/data/`). Demande
 `poppler` (`brew install poppler`). Après chaque dépôt, relancer la commande et committer les fichiers
-déposés avec ceux qu'elle génère :
+déposés avec ceux qu'elle génère. Un PDF ou un aperçu ajouté ou remplacé se déclare aussi dans
+`.talismanrc`, avec l'empreinte que donne `talisman --checksum "<fichier>"` : sans elle, la détection de
+secrets de la CI refuse la PR. Ce qui se dépose :
 
 - **affiche générique** : `public/documents/kit-de-communication/affiches/affiche-generique.pdf`, au bandeau
   du bas laissé vide ; le navigateur y écrit la structure du territoire au téléchargement ;
