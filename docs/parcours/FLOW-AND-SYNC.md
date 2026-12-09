@@ -735,6 +735,12 @@ déjà `accompagnement_refuse`) ou dé-archivage manuel — pas de routage autom
 > laisse place à « Désarchiver ». Un dossier **refusé** garde son propre chemin de retour, le bouton
 > « Ré-ouvrir la demande » (ADR-0016), qui remplace le menu entier.
 
+> **La page prospect suit la même règle (décembre 2026).** Un parcours sans validation AMO s'ouvre sur
+> `/espace-agent/prospects/[id]`, qui n'avait reçu ni le bandeau ni « Désarchiver » : archivé, il
+> n'offrait plus aucune action, et son badge datait l'archivage du jour de création du dossier.
+> `getProspectDetail` expose désormais `archivedAt`, `archiveReason` et `peutAgirCommeResponsable` ;
+> la page affiche le motif et « Désarchiver » au seul responsable.
+
 > **La raison choisie décide de la suite (septembre 2026).** Une AMO peut décliner parce que le
 > ménage veut **avancer seul** : archiver ce dossier était faux, le demandeur étant éligible et
 > actif. Les raisons sont donc scindées en deux sous-listes

@@ -309,6 +309,26 @@ premières visites. Le service sait déjà les servir : il ne manque que le comp
 
 **Préalable** : un retour des AMO et des Aller-vers sur l'usage de l'encart de la fiche dossier.
 
+### Un dossier archivé sans responsable ne se désarchive par aucun écran
+
+Archiver et désarchiver sont réservés au responsable du dossier (`assertCanActAsResponsable`). Sans
+validation AMO, c'est l'Aller-vers du territoire : un dossier sans département (créé sans simulation)
+ou sur un territoire sans Aller-vers n'a donc personne. Le cas existe : la simulation non éligible d'un
+demandeur hors des territoires couverts archive son dossier (ADR-0034). Le super-administrateur, seul à
+voir ces dossiers, est en lecture seule dans l'espace agent.
+
+**Préalable** : décider si le désarchivage devient une exception à cette lecture seule, comme la
+ré-ouverture d'une demande refusée (ADR-0016), et compter les dossiers concernés en production.
+
+### Requalifier « à qualifier » laisse le prospect archivé
+
+Une qualification « non éligible » archive le prospect. Si l'agent la met ensuite à jour en « à
+qualifier », `qualifyProspect` ne touche pas à l'archivage : le dossier reste archivé sous une
+qualification qui ne le dit plus. Seule une requalification « éligible » le réactive.
+
+**Préalable** : confirmer avec le métier que « à qualifier » doit réactiver un dossier archivé pour
+inéligibilité, sans jamais défaire un archivage manuel (abandon, non-réponse).
+
 ---
 
 ## Parcours et accompagnement

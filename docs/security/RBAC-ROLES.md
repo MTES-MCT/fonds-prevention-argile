@@ -479,6 +479,11 @@ retenus à égalité peuvent tous agir (`Responsable.allersVersIds`).
 > et pouvait qualifier ou archiver les dossiers relevant de Soliha 54, et inversement. L'onglet
 > « Tous les dossiers » reste la vue du territoire (départements ∪ EPCI), en lecture.
 
+> **Page prospect (décembre 2026).** « Archiver » et « Désarchiver » n'y sont affichés qu'à l'agent qui
+> passe cette garde (`peutAgirCommeResponsable`, calculé par `assertCanActAsResponsable` dans
+> `getProspectDetail`) ; les autres lisent, sur un prospect archivé, que seule la structure
+> responsable peut le désarchiver. Masquage de confort : la barrière reste la server action.
+
 ## 6.1 Ré-ouverture d'une demande refusée (garde élargie)
 
 L'action « Ré-ouvrir la demande » (demande refusée par l'AMO → `en_attente`, cf.
