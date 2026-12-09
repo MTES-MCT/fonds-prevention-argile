@@ -118,4 +118,10 @@ export interface ProspectDetail extends Prospect {
   invitationAcceptedAt: Date | null;
   /** Agent qui a pré-créé le compte (av-add-dossier), null sinon. */
   creator: ParcoursCreatorInfo | null;
+  /** Non-null = parcours archivé. */
+  archivedAt: Date | null;
+  /** Motif saisi à l'archivage, ou raison canonique d'inéligibilité. */
+  archiveReason: string | null;
+  /** L'agent connecté agit au titre du responsable : lui seul archive ou désarchive. */
+  peutAgirCommeResponsable: boolean;
 }
