@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import content from "@/app/(main)/kit-de-communication/territoire/content/content.json";
 
-import { FICHES_NOTION_OUTILS, KIT_ACCES_URL, OUTILS_LIVRES, urlKitTerritoire, urlOutilKit } from "./kit-routes";
+import {
+  FICHES_NOTION_OUTILS,
+  KIT_ACCES_URL,
+  OUTILS_LIVRES,
+  quitteLeSite,
+  urlKitTerritoire,
+  urlOutilKit,
+} from "./kit-routes";
 
 describe("routes du kit", () => {
   it("mène au kit du territoire, ou au kit générique sans territoire", () => {
@@ -26,6 +33,13 @@ describe("routes du kit", () => {
       "https://fonds-prevention-argile.notion.site/Affiche-3e968d7196918053872ae0d518e234ba"
     );
     expect(urlOutilKit("inconnu")).toBe(KIT_ACCES_URL);
+  });
+
+  it("reconnaît une adresse qui sort du site : une fiche Notion, ou /kit qui y redirige", () => {
+    expect(quitteLeSite(urlOutilKit("affiche"))).toBe(true);
+    expect(quitteLeSite(KIT_ACCES_URL)).toBe(true);
+    expect(quitteLeSite(urlOutilKit("panneaupocket"))).toBe(false);
+    expect(quitteLeSite("/kit-de-communication")).toBe(false);
   });
 
   it("connaît la fiche Notion de chaque outil du catalogue", () => {

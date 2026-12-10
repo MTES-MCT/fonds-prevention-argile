@@ -50,5 +50,10 @@ export function urlOutilKit(outil: string, territoire?: TerritoireKit | null): s
   return territoire ? `${urlKitTerritoire(territoire)}/outils/${outil}` : `${KIT_COLLECTIVITES_URL}/outils/${outil}`;
 }
 
-// Adresse d'inscription reprise du prototype : un raccourci, à remplacer par l'adresse directe.
+/** Vrai pour une adresse qui sort du site : une fiche Notion, ou `/kit`, qui redirige vers Notion. */
+export function quitteLeSite(url: string): boolean {
+  return url === KIT_ACCES_URL || /^https?:\/\//.test(url);
+}
+
+// Lien de la visio, sans inscription, repris du prototype : un raccourci, à remplacer par l'adresse directe.
 export const KIT_WEBINAIRE_URL = "http://shorturl.at/eERsq";

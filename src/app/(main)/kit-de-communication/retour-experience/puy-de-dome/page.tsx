@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 
 import Image from "next/image";
-import Link from "next/link";
 
 import { FilArianeKit } from "@/features/kit-communication/components/FilArianeKit";
-import { urlOutilKit } from "@/features/kit-communication/domain/kit-routes";
+import { LienOutil } from "@/features/kit-communication/components/LienOutil";
 
 const TITRE = "Puy-de-Dôme : des réunions publiques qui rassemblent de 25 à 50 habitants";
 const CHAPO =
@@ -234,9 +233,9 @@ export default function RetourExperiencePuyDeDomePage() {
               <p className="fr-callout__text fr-text--sm">
                 Modèles de mails aux médias et aux communes, messages d'annonce et support de présentation de l'ADIL 63.
               </p>
-              <Link className="fr-btn fr-btn--sm" href={urlOutilKit("reunion")}>
+              <LienOutil outil="reunion" className="fr-btn fr-btn--sm">
                 Voir les modèles
-              </Link>
+              </LienOutil>
             </div>
           </div>
         </div>

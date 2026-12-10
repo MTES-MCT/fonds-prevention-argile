@@ -1,10 +1,8 @@
-import Link from "next/link";
-
 import content from "@/app/(main)/kit-de-communication/territoire/content/content.json";
 
-import { urlOutilKit } from "../domain/kit-routes";
 import { CATEGORIES_OUTILS } from "../domain/outils-kit";
 import type { TerritoireKit } from "../domain/territoire";
+import { LienOutil } from "./LienOutil";
 
 interface MenuOutilsProps {
   /** Outil affiché : sa catégorie est dépliée, son lien marqué comme courant. */
@@ -43,12 +41,13 @@ export function MenuOutils({ outil, territoire }: MenuOutilsProps) {
                     <ul className="fr-sidemenu__list">
                       {categorie.outils.map(({ id, title }) => (
                         <li key={id} className={`fr-sidemenu__item ${id === outil ? "fr-sidemenu__item--active" : ""}`}>
-                          <Link
+                          <LienOutil
+                            outil={id}
+                            territoire={territoire}
                             className="fr-sidemenu__link"
-                            href={urlOutilKit(id, territoire)}
-                            aria-current={id === outil ? "page" : undefined}>
+                            courant={id === outil}>
                             {title}
-                          </Link>
+                          </LienOutil>
                         </li>
                       ))}
                     </ul>
