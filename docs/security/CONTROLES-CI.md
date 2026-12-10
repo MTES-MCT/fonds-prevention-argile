@@ -56,6 +56,11 @@ local (`.husky/pre-commit`) garde, lui, le mode `pre-commit`, qui est le bon ava
 `pnpm-lock.yaml` n'a plus d'empreinte dans `.talismanrc` : un lockfile n'est fait que de hachés
 sha512, et l'empreinte à recalculer à chaque montée de version faisait échouer toute PR Dependabot.
 
+Les affiches du kit de communication (PDF et aperçus JPEG, sous `public/`) y sont déclarées une à une,
+avec leur empreinte : leur contenu compressé passe pour du base64 et faisait échouer le scan. Un fichier
+remplacé change d'empreinte et repasse donc par le scan tant que `.talismanrc` n'est pas mis à jour
+(`talisman --checksum "<fichier>"`).
+
 ---
 
 ## 2. Garde-fous dans la suite de tests

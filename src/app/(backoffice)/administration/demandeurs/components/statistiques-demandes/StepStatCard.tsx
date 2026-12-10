@@ -1,9 +1,12 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 interface StepperStatsItem {
   label: string;
   value: string;
   suffix?: string;
+  detail?: ReactNode;
   fillPercent: number;
   color: string;
 }
@@ -48,6 +51,7 @@ export function StepperStats({ items }: StepperStatsProps) {
               {item.suffix && <span style={{ fontSize: "0.75rem", fontWeight: 400 }}>{item.suffix}</span>}
             </p>
             <p className="fr-text--xs fr-text-mention--grey fr-mb-0">{item.label}</p>
+            {item.detail && <p className="fr-text--sm fr-mt-1w fr-mb-0">{item.detail}</p>}
           </div>
         ))}
       </div>

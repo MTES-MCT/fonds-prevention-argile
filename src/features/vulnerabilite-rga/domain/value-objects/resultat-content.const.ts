@@ -37,3 +37,42 @@ export const SOURCES_VULNERABILITE_ITEMS: { label: string; texte: string }[] = [
       "coût, ont le plus d'impact. C'est le cœur de ce simulateur.",
   },
 ];
+
+export const PROFESSIONNELS_TITRE = "Vers quels professionnels vous tourner ?";
+export const PROFESSIONNELS_INTRO = "Selon les points identifiés sur votre logement, vous pouvez faire appel à\u00a0:";
+
+export type ProfessionnelId = "expert" | "geotechnique" | "structures" | "hydrologue" | "paysagiste" | "architecte";
+
+export const PROFESSIONNELS_ITEMS: { id: ProfessionnelId; label: string; description: string }[] = [
+  {
+    id: "expert",
+    label: "Expert technique",
+    description:
+      "Évalue l'état de la maison et l'origine des fissures. Votre assureur peut vous recommander un expert compétent en RGA.",
+  },
+  {
+    id: "geotechnique",
+    label: "Bureau d'études en géotechnique",
+    description: "Étudie le sol sous la maison, sa nature et sa sensibilité à l'eau, avant des travaux de fondations.",
+  },
+  {
+    id: "structures",
+    label: "Bureau d'études structures",
+    description: "Vérifie la solidité de la maison et conçoit les renforcements des fondations ou des murs.",
+  },
+  {
+    id: "hydrologue",
+    label: "Hydrologue, hydrogéologue",
+    description: "Étudie la circulation de l'eau autour de la maison\u00a0: ruissellement, nappe, drainage.",
+  },
+  {
+    id: "paysagiste",
+    label: "Paysagiste",
+    description: "Vous conseille sur les arbres et les haies à garder, à tailler ou à éloigner de la maison.",
+  },
+  {
+    id: "architecte",
+    label: "Architecte",
+    description: "Conçoit et coordonne les travaux sur la maison, et prépare les autorisations d'urbanisme.",
+  },
+];

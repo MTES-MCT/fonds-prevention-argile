@@ -22,6 +22,7 @@ import "@gouvfr/dsfr/dist/utility/icons/icons-development/icons-development.min.
 import "@gouvfr/dsfr/dist/utility/icons/icons-device/icons-device.min.css";
 import "@gouvfr/dsfr/dist/utility/icons/icons-user/icons-user.min.css";
 import "@gouvfr/dsfr/dist/utility/icons/icons-buildings/icons-buildings.min.css";
+import "@gouvfr/dsfr/dist/utility/icons/icons-finance/icons-finance.min.css";
 
 // Import des styles custom
 import "../styles/globals.css";
@@ -31,11 +32,11 @@ import { DsfrProvider } from "@/shared/components";
 export const metadata: Metadata = {
   title: "Fonds prévention argile",
   description: "Plateforme pour le fonds de prévention contre le phénomène du retrait-gonflement des argiles",
-  metadataBase: new URL("https://fonds-preventions-argile.beta.gouv.fr"),
+  metadataBase: new URL("https://fonds-prevention-argile.beta.gouv.fr"),
   openGraph: {
     title: "Fonds prévention argile",
     description: "Plateforme pour le fonds de prévention contre le phénomène du retrait-gonflement des argiles",
-    url: "https://fonds-preventions-argile.beta.gouv.fr",
+    url: "https://fonds-prevention-argile.beta.gouv.fr",
     siteName: "Fonds prévention argile",
     images: [
       {

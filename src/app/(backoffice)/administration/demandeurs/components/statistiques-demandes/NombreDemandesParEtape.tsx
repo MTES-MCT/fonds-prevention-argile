@@ -2,19 +2,20 @@
 
 import { useId, useMemo } from "react";
 import { StepperStats } from "./StepStatCard";
+import { COULEURS_ETAPES } from "./couleurs-etapes";
 import { Step } from "@/shared/domain/value-objects/step.enum";
 import type { UserWithParcoursDetails } from "@/features/backoffice";
 
 // Invitation incluse : c'est un `current_step` réel (prospect créé par un Aller-vers), et
-// l'omettre faisait mentir le total affiché dans le titre. Gris = étape préalable, hors des 5 numérotées.
+// l'omettre faisait mentir le total affiché dans le titre.
 const ETAPES = [
-  { step: Step.INVITATION, label: "Invitation", color: "#C1C1C1" },
-  { step: Step.CHOIX_AMO, label: "AMO", color: "#BAFAEE" },
-  { step: Step.ELIGIBILITE, label: "Éligibilité", color: "#8BF8E7" },
-  { step: Step.DIAGNOSTIC, label: "Diag.", color: "#79E7D5" },
-  { step: Step.DEVIS, label: "Devis", color: "#5BB5A7" },
-  { step: Step.FACTURES, label: "Factures", color: "#009081" },
-];
+  { step: Step.INVITATION, label: "Invitation" },
+  { step: Step.CHOIX_AMO, label: "AMO" },
+  { step: Step.ELIGIBILITE, label: "Éligibilité" },
+  { step: Step.DIAGNOSTIC, label: "Diag." },
+  { step: Step.DEVIS, label: "Devis" },
+  { step: Step.FACTURES, label: "Factures" },
+].map((etape) => ({ ...etape, color: COULEURS_ETAPES[etape.step] }));
 
 interface NombreDemandesParEtapeProps {
   users: UserWithParcoursDetails[];

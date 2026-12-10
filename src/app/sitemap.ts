@@ -1,5 +1,14 @@
 import type { MetadataRoute } from "next";
 
+import { departementParCode } from "@/features/kit-communication/domain/departements-kit";
+import {
+  KIT_COLLECTIVITES_URL,
+  KIT_RETOUR_EXPERIENCE_PUY_DE_DOME_URL,
+  KIT_TERRITOIRE_URL,
+  OUTILS_LIVRES,
+  urlKitTerritoire,
+  urlOutilKit,
+} from "@/features/kit-communication/domain/kit-routes";
 import { getAllDepartements, getAllEpcis, getAllCommunes } from "@/features/seo";
 import { isVulnerabiliteRgaActive } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-disponibilite";
 import { COMPRENDRE_RGA_URL } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-routes";
@@ -57,6 +66,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${BASE_URL}/documentation/integration-iframe`,
       lastModified: now,
       changeFrequency: "monthly",
+      priority: 0.4,
+    },
+    {
+      url: `${BASE_URL}${KIT_COLLECTIVITES_URL}`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
+      url: `${BASE_URL}${KIT_TERRITOIRE_URL}`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
+      url: `${BASE_URL}${KIT_RETOUR_EXPERIENCE_PUY_DE_DOME_URL}`,
+      lastModified: now,
+      changeFrequency: "yearly",
       priority: 0.4,
     },
     // Page 404 tant que le simulateur de vulnérabilité est hors production (ADR-0030).
@@ -129,5 +156,37 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  return [...staticPages, ...travauxPages, ...rgaIndex, ...departementsPages, ...epcisPages, ...communesPages];
+  // Kits des départements pilotes : les seuls kits de territoire indexés.
+  const kitsDepartements: MetadataRoute.Sitemap = departements.flatMap((departement) => {
+    const territoire = departementParCode(departement.code);
+    return territoire
+      ? [
+          {
+            url: `${BASE_URL}${urlKitTerritoire(territoire)}`,
+            lastModified: now,
+            changeFrequency: "monthly" as const,
+            priority: 0.5,
+          },
+        ]
+      : [];
+  });
+
+  // Pages génériques des outils du kit ; leurs versions par territoire ne sont pas indexées.
+  const outilsKit: MetadataRoute.Sitemap = OUTILS_LIVRES.map((outil) => ({
+    url: `${BASE_URL}${urlOutilKit(outil)}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.5,
+  }));
+
+  return [
+    ...staticPages,
+    ...travauxPages,
+    ...rgaIndex,
+    ...departementsPages,
+    ...epcisPages,
+    ...communesPages,
+    ...kitsDepartements,
+    ...outilsKit,
+  ];
 }

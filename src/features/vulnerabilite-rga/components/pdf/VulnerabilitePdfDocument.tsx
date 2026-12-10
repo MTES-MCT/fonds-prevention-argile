@@ -6,6 +6,9 @@ import {
   SOURCES_VULNERABILITE_INTRO,
   SOURCES_VULNERABILITE_CHAPO,
   SOURCES_VULNERABILITE_ITEMS,
+  PROFESSIONNELS_TITRE,
+  PROFESSIONNELS_INTRO,
+  PROFESSIONNELS_ITEMS,
 } from "../../domain/value-objects/resultat-content.const";
 import type { SectionRecommandations } from "../../domain/services/recommandations.service";
 import { CATEGORIES_AFFICHAGE, type CategorieATraiter } from "../../domain/value-objects/grille-categorisation";
@@ -262,6 +265,21 @@ export function VulnerabilitePdfDocument({
               </View>
             );
           })}
+
+          <View style={styles.section} wrap={false}>
+            <View style={[styles.sectionHeader, { borderTop: "3pt solid #DDDDDD" }]}>
+              <Text style={styles.sectionTitle}>{PROFESSIONNELS_TITRE}</Text>
+            </View>
+            <Text style={styles.paragraph}>{PROFESSIONNELS_INTRO}</Text>
+            {PROFESSIONNELS_ITEMS.map((item) => (
+              <View style={styles.bulletRow} key={item.id} wrap={false}>
+                <Text style={styles.bullet}>•</Text>
+                <Text style={styles.bulletText}>
+                  <Text style={styles.bold}>{item.label}</Text> : {item.description}
+                </Text>
+              </View>
+            ))}
+          </View>
         </View>
 
         <Text
