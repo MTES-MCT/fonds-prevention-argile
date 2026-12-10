@@ -558,19 +558,24 @@ modifier après le préremplissage (`localiserMaison`, `services/adresse-maison.
 | Annotation                                               | Type DN          | Valeur                                                                |
 | -------------------------------------------------------- | ---------------- | --------------------------------------------------------------------- |
 | Lien vers google map pour voir la maison…                | texte court      | Street View `…map_action=pano&viewpoint=<lat>,<lon>`, sinon l'adresse |
-| Vérification de la zone d'aléa avec l'adresse renseignée | liste déroulante | `Fort`, `Moyen`, `Faible`, `Hors zone` (polygones RGA 2026 importés)  |
+| Vérification de la zone d'aléa avec l'adresse renseignée | liste déroulante | `Fort`, `Moyen`, `Faible`, `Hors zone` : la plus forte de la parcelle |
 
 - **Géocodage BAN dans la commune déclarée** (filtre sur son code INSEE), retenu seulement au
   numéro de rue et avec un score d'au moins 0,6 (`pointFiable`). Le lien et la zone partent du
   même point : la DDT voit en Street View la maison qui a servi au calcul.
+- **La zone est celle de la parcelle**, pas du seul point : la plus contraignante des zones RGA 2026
+  qui recouvrent la parcelle cadastrale contenant le point (`releverAlea`, ADR-0057). C'est la règle
+  du simulateur : la DDT lit la zone qui a fondé l'éligibilité. Sans réponse du cadastre, la zone du
+  point est écrite.
 - **Sans point sûr**, le lien retombe sur une recherche Google de l'adresse en texte, et **aucune
   zone n'est écrite** : la liste n'a pas d'option « inconnue », et « Hors zone » serait faux. Le cas
   est compté dans le bilan (« Adresse non géocodée »).
-- **Une panne n'est jamais « Hors zone »** : `getAleaByCoordinates` renvoie `null` dans les deux
-  cas, le service appelle donc le dépôt, qui lève sur une erreur.
+- **Une panne n'est jamais « Hors zone »** : `getAleaByCoordinates` rend un aléa nul dans les deux
+  cas, le service appelle donc `releverAlea`, qui lève si PostGIS ne répond pas.
 - Le géocodage n'a lieu que si l'une des deux annotations est répertoriée pour la démarche, et
-  seulement quand un contrôle tourne. L'adresse part vers l'API publique BAN, déjà utilisée par
-  le simulateur ; elle n'est ni stockée ni journalisée.
+  seulement quand un contrôle tourne. L'adresse part vers l'API publique BAN et le point vers
+  l'API Carto de l'IGN, toutes deux déjà utilisées par le simulateur ; ni l'une ni l'autre n'est
+  stockée ou journalisée.
 
 > Outils : `pnpm ds:inspecter-avis-impot --dossier=<n>` (lecture, valeurs masquées),
 > `pnpm ds:controler-avis-impot --dossier=<n> | --tous [--apply]` (dry-run par défaut, rattrapage :
@@ -1873,6 +1878,7 @@ retrouvé déposé.
 | Champ « état de la maison » (id par démarche)  | `dossiers-ds/domain/value-objects/ds-champ-etat-maison.ts` (`getChampEtatMaisonEligibilite`)                                                 |
 | Contrôle de l'avis d'imposition (ADR-0043)     | `dossiers-ds/domain/avis-impot/`, `services/controle-avis-impot.service.ts`, `mappers/avis-impot.mapper.ts`                                  |
 | Lien Google Maps et zone d'aléa de la maison   | `dossiers-ds/domain/adresse-maison/`, `services/adresse-maison.service.ts` (`localiserMaison`)                                               |
+| Aléa le plus fort de la parcelle (ADR-0057)    | `shared/services/rga/rga-alea.service.ts` (`releverAlea`), `shared/adapters/cadastre/`                                                       |
 | Tranche de revenus et taux de subvention       | `dossiers-ds/domain/tranche-revenu/` (`calculerTrancheDossier`, `TAUX_SUBVENTION`)                                                           |
 | Résolution du permalien parcours espace agent  | `backoffice/espace-agent/dossiers/services/admin-url-resolver.service.ts`                                                                    |
 | Verdict d'éligibilité d'une simulation         | `src/features/simulateur/domain/services/eligibilite-archivage.service.ts` (partagé demandeur + agent)                                       |
