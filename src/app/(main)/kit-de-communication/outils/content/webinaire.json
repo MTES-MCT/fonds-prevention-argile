@@ -1,0 +1,42 @@
+{
+  "lead": "Un e-mail et un visuel pour inviter d'autres collectivités au webinaire des collectivités, chaque jeudi à 11h.",
+  "blocs": [
+    {
+      "type": "astuce",
+      "texte": "Le webinaire a lieu chaque semaine, le jeudi à 11h. Le lien de la visio est permanent : c'est le même pour chaque webinaire."
+    },
+    {
+      "type": "titre",
+      "texte": "Visuel d'invitation"
+    },
+    {
+      "type": "image",
+      "src": "/images/kit-de-communication/webinaire.jpg",
+      "alt": "Visuel d'invitation au webinaire des collectivités, chaque jeudi à 11h",
+      "largeur": 1018,
+      "hauteur": 608,
+      "telecharger": "Télécharger le visuel (JPG)"
+    }
+  ],
+  "messages": [
+    {
+      "id": "email",
+      "title": "Modèle d'e-mail pour inviter les collectivités",
+      "paragraphes": [
+        "Objet : invitation Webinaire - 5 actions clé-en-main pour informer les habitants sur les aides du Fonds de prévention argile",
+        "Bonjour,",
+        "Nous voulons tous limiter les fissures liées aux sécheresses sur nos maisons.",
+        "Pour ce faire, l'État a mis en place des aides pour les propriétaires de maison individuelle pour :\n– financer un diagnostic de vulnérabilité,\n– financer des travaux de prévention,\n– accompagner les ménages dans leurs démarches.",
+        "Ce dispositif, c'est le Fonds de prévention argile.",
+        "Pour qu'il soit utile, le Fonds de prévention argile doit être utilisé par les habitants. Et pour qu'il soit utilisé, les habitants doivent être au courant de son existence.",
+        "Comment faire pour informer et communiquer largement auprès des habitants quand on n'a pas le temps ou les moyens ?",
+        "L'équipe du Fonds de prévention argile et [nom de la structure locale], référent départemental du dispositif, vous proposent deux solutions.",
+        "Tous les jeudis à 11h, vous êtes conviés à un webinaire participatif avec notamment :\n– le top 5 des actions qui marchent, prêtes à être copiées,\n– des partages d'expériences…",
+        "Pour vous connecter, cliquez sur ce lien : http://shorturl.at/eERsq",
+        "Nous avons aussi mis à votre disposition une boîte à outils disponible 24h/24 : des outils de communication clé-en-main pour informer les habitants sans perdre de temps. Vous pouvez y faire un tour sans attendre, et vous servir : https://fonds-prevention-argile.beta.gouv.fr/kit-de-communication?mtm_medium=webinaire",
+        "Qui pense être présent ce jeudi ?",
+        "Bonne journée,\n[Signature]"
+      ]
+    }
+  ]
+}

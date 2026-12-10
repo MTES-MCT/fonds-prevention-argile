@@ -16,12 +16,12 @@ describe("article de retour d'expérience du Puy-de-Dôme", () => {
     expect(screen.getByRole("link", { name: "Collectivités" })).toHaveAttribute("href", "/kit-de-communication");
   });
 
-  it("renvoie pour les modèles à la fiche de la réunion publique, dans un nouvel onglet, pas à l'accueil du kit", () => {
+  it("renvoie pour les modèles à la page de la réunion publique du kit, pas à Notion", () => {
     render(<RetourExperiencePuyDeDomePage />);
 
     const modeles = screen.getByRole("link", { name: "Voir les modèles" });
-    expect(modeles).toHaveAttribute("href", urlOutilKit("reunion"));
-    expect(modeles).toHaveAttribute("target", "_blank");
+    expect(modeles).toHaveAttribute("href", "/kit-de-communication/outils/reunion");
+    expect(modeles).not.toHaveAttribute("target");
     expect(urlOutilKit("reunion")).not.toBe(KIT_ACCES_URL);
   });
 

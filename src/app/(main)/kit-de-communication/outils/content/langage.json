@@ -1,0 +1,171 @@
+{
+  "lead": "Communiquer sur l'existence du fonds est important, mais ce n'est pas suffisant pour engager les ménages à passer à l'action. Voici les messages et les mots qui leur parlent.",
+  "blocs": [
+    {
+      "type": "texte",
+      "texte": "Pour donner envie d'agir, nous devons chercher à :"
+    },
+    {
+      "type": "liste",
+      "elements": [
+        "coller à la réalité des questions, des doutes et des craintes des ménages,",
+        "raconter des histoires dans lesquelles les ménages pourront se retrouver, car il s'agit de gens comme eux."
+      ]
+    },
+    {
+      "type": "texte",
+      "texte": "Dans le Puy-de-Dôme, une journaliste est venue suivre le diagnostic de l'expert chez une habitante :"
+    },
+    {
+      "type": "liens",
+      "liens": [
+        {
+          "label": "Lire l'article paru dans La Montagne",
+          "href": "https://www.lamontagne.fr/clermont-ferrand-63000/actualites/maisons-fissurees-quel-est-ce-dispositif-de-prevention-experimental-dans-le-puy-de-dome_14956230/"
+        },
+        {
+          "label": "Lire les témoignages de ménages accompagnés",
+          "outil": "temoignages"
+        }
+      ]
+    },
+    {
+      "type": "titre",
+      "texte": "Messages qui parlent aux ménages"
+    },
+    {
+      "type": "sous-titre",
+      "texte": "1. Les fissures s'aggravent si on attend"
+    },
+    {
+      "type": "texte",
+      "texte": "Il faut agir sans attendre, car le temps ne joue vraiment pas en notre faveur. « On verra plus tard », ça ne marche pas."
+    },
+    {
+      "type": "texte",
+      "gras": true,
+      "texte": "Le message : les fissures peuvent s'aggraver si on attend."
+    },
+    {
+      "type": "citation",
+      "texte": "« Concrètement, une petite fissure dans la cuisine peut devenir une ouverture visible de l'extérieur après plusieurs étés secs. »"
+    },
+    {
+      "type": "sous-titre",
+      "texte": "2. Le climat change sous nos yeux"
+    },
+    {
+      "type": "texte",
+      "texte": "Partout en France et au-delà, nous voyons arriver la chaleur à des périodes inhabituelles. Les vagues de chaleur sont aujourd'hui plus régulières, plus chaudes et plus longues."
+    },
+    {
+      "type": "texte",
+      "gras": true,
+      "texte": "Le message : nos maisons aussi doivent désormais s'adapter aux nouvelles réalités climatiques."
+    },
+    {
+      "type": "citation",
+      "texte": "« Concrètement, nous sommes au mois de mai, et plusieurs vagues de chaleur sont annoncées localement. Nos maisons aussi subissent les effets du changement climatique. »"
+    },
+    {
+      "type": "sous-titre",
+      "texte": "3. Protéger votre maison, votre patrimoine"
+    },
+    {
+      "type": "texte",
+      "texte": "Pour beaucoup de personnes, la maison ce n'est pas juste un toit. C'est aussi un lien affectif, familial, et aussi financier."
+    },
+    {
+      "type": "texte",
+      "gras": true,
+      "texte": "Le message : on veut protéger cette maison à laquelle on est attaché."
+    },
+    {
+      "type": "citation",
+      "texte": "« Concrètement, cette maison, c'est parfois le projet d'une vie, des années de travail, le lieu où grandissent les enfants, un bien que l'on veut transmettre. »"
+    },
+    {
+      "type": "sous-titre",
+      "texte": "4. La galère du quotidien et l'impact psychologique"
+    },
+    {
+      "type": "texte",
+      "texte": "Les gens vivent avec les fissures, voient leur maison bouger, angoissent, se sentent seuls."
+    },
+    {
+      "type": "texte",
+      "gras": true,
+      "texte": "Le message : personne n'a envie d'habiter dans une maison qui se dégrade progressivement."
+    },
+    {
+      "type": "citation",
+      "texte": "« Concrètement, les portes ne ferment plus, les volets coincent, le carrelage de la cuisine se fend en deux, une nouvelle fissure apparaît après chaque été. »"
+    },
+    {
+      "type": "titre",
+      "texte": "Des solutions existent, vous n'êtes pas seuls"
+    },
+    {
+      "type": "texte",
+      "texte": "Après avoir cherché à toucher les ménages avec ces messages, il est essentiel d'apporter de l'espoir. Si l'État a lancé le fonds, déployé dans 11 départements avec un maillage de partenaires locaux, c'est bien pour épauler les ménages. On sort de la communication fataliste, pour reprendre le contrôle et apporter des solutions."
+    },
+    {
+      "type": "texte",
+      "gras": true,
+      "texte": "Le message : l'État vient en aide aux ménages pour agir avant qu'il ne soit trop tard, avec un accompagnement individuel et un soutien financier."
+    },
+    {
+      "type": "citation",
+      "texte": "« Concrètement, un expert peut venir analyser votre maison et proposer des solutions avant que les dégâts ne deviennent trop importants. »"
+    },
+    {
+      "type": "titre",
+      "texte": "Des chiffres pour apporter du contexte"
+    },
+    {
+      "type": "liste",
+      "elements": [
+        "Les travaux pour réparer les dégâts coûtent 16 500 € en moyenne. Si vous ne faites rien, votre maison risque de ne plus être réparable.",
+        "La sécheresse de 2022 a coûté 3,5 milliards d'euros aux assureurs.",
+        "La situation empire partout en France : 61,5 % des maisons individuelles sont en zone d'exposition moyenne ou forte au retrait-gonflement des argiles."
+      ]
+    },
+    {
+      "type": "titre",
+      "texte": "Vulgariser pour que les gens comprennent"
+    },
+    {
+      "type": "texte",
+      "texte": "Par exemple, évitez de parler de RGA ou de retrait-gonflement des argiles : parlez plutôt de fissures liées aux sécheresses."
+    },
+    {
+      "type": "tableau",
+      "legende": "Termes experts et termes accessibles à employer à la place",
+      "entetes": ["Terme expert", "Terme accessible"],
+      "lignes": [
+        ["RGA (retrait-gonflement des argiles)", "Fissures liées aux sécheresses\nMouvements du sol sous la maison"],
+        ["Prévention du risque RGA", "Protéger sa maison avant que les fissures ne s'aggravent"],
+        ["Aléa argile fort", "Zone où les maisons ont plus de risques de se fissurer"],
+        ["Argiles sensibles au retrait-gonflement", "Sols qui réagissent fortement à la sécheresse"],
+        ["Fonds de prévention argile", "Aides pour protéger sa maison contre les fissures liées à la sécheresse"],
+        ["Adaptation au changement climatique", "Préparer sa maison aux nouvelles conditions climatiques"],
+        ["Dispositif expérimental", "Aide actuellement testée dans plusieurs départements"],
+        ["Accompagnement des ménages", "Un conseiller local peut vous aider dans les démarches"],
+        ["Diagnostic de vulnérabilité", "Analyse de votre maison pour comprendre les risques et trouver des solutions"],
+        ["Préservation du patrimoine", "Protéger la valeur et l'état de sa maison"],
+        ["Travaux éligibles", "Travaux pouvant être financés"],
+        ["Critères d'éligibilité", "Conditions pour pouvoir bénéficier des aides"],
+        ["Plafonds de ressources", "Niveau de revenus permettant d'obtenir l'aide"],
+        ["Simulateur d'éligibilité", "Vérifier en quelques minutes si vous pouvez être aidé"],
+        ["Instruction du dossier", "Vérification de votre demande"],
+        ["Travaux de prévention", "Travaux pour éviter que les fissures empirent"],
+        ["Désordres structurels", "Dégâts importants sur la maison"],
+        ["Gestion des eaux pluviales", "Éviter que l'eau stagne près des fondations"],
+        ["Imperméabilisation des abords", "Stabiliser l'humidité autour de la maison"],
+        ["Reprise en sous-œuvre", "Gros travaux pour consolider les fondations"],
+        ["Fondations superficielles", "Fondations peu profondes sensibles aux sécheresses"],
+        ["Mouvements différentiels du sol", "Le terrain bouge différemment sous certaines parties de la maison"]
+      ]
+    }
+  ]
+}
