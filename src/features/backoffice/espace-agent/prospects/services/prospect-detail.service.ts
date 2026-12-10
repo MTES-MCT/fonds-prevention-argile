@@ -2,6 +2,7 @@ import { db } from "@/shared/database/client";
 import { parcoursPrevention, users } from "@/shared/database/schema";
 import { eq } from "drizzle-orm";
 import { verifyProspectTerritoryAccess } from "@/features/auth/permissions/services/agent-scope.service";
+import { assertCanActAsResponsable } from "@/features/auth/permissions/services/responsable-permissions.service";
 import type { ProspectDetail, ProspectAmoInfo } from "../domain/types";
 import type { ActionResult } from "@/shared/types/action-result.types";
 import { unstable_rethrow } from "next/navigation";
@@ -123,10 +124,15 @@ export async function getProspectDetail(parcoursId: string): Promise<ActionResul
     const amoInfo = await resolveAmoInfo(territoireDuParcours(result.parcours));
 
     // Construire les informations de diff agent + résolution agent invitant + vulnérabilité RGA
-    const [agentEditInfo, creator, vulnerabilite] = await Promise.all([
+    // Même garde que les actions d'archivage : la page n'offre que ce qu'elles accepteront.
+    const [agentEditInfo, creator, vulnerabilite, gardeResponsable] = await Promise.all([
       buildAgentEditInfo(result.parcours),
       getParcoursCreator(result.parcours.createdByAgentId),
       buildInfoVulnerabilite(result.parcours.vulnerabiliteSimulationId),
+      assertCanActAsResponsable(parcoursId, {
+        entrepriseAmoId: user.entrepriseAmoId ?? null,
+        allersVersId: user.allersVersId ?? null,
+      }),
     ]);
 
     const hasUserClaimed = result.user.fcId !== null && result.user.fcId !== undefined;
@@ -169,6 +175,9 @@ export async function getProspectDetail(parcoursId: string): Promise<ActionResul
         result.parcours.createdByAgentId && !result.parcours.archivedAt ? result.parcours.createdAt : null,
       invitationAcceptedAt: result.user.claimedAt,
       creator,
+      archivedAt: result.parcours.archivedAt,
+      archiveReason: result.parcours.archiveReason,
+      peutAgirCommeResponsable: gardeResponsable.ok,
     };
 
     return { success: true, data: prospectDetail };

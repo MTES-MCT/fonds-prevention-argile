@@ -72,7 +72,7 @@ const CONFIRM_CONFIG: Record<QualificationDecision, { title: string; description
   [QualificationDecision.NON_ELIGIBLE]: {
     title: "Confirmer la non-\u00e9ligibilit\u00e9 du demandeur ?",
     description:
-      "Le prospect sera <strong>archiv\u00e9</strong>. Vous pourrez le d\u00e9sarchiver \u00e0 tout moment depuis la liste des prospects archiv\u00e9s.",
+      "Le prospect sera <strong>archiv\u00e9</strong>. Vous pourrez le d\u00e9sarchiver \u00e0 tout moment depuis cette page ou depuis la liste des dossiers.",
     button: "Confirmer la non-\u00e9ligibilit\u00e9",
   },
 };
