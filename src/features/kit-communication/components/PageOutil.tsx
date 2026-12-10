@@ -19,6 +19,8 @@ export interface MessageOutil {
   paragraphes: string[];
   /** Le message se termine par les coordonnées de la structure locale. */
   contact?: boolean;
+  /** Consigne pour la collectivité, affichée hors du message pour ne pas partir avec la copie. */
+  note?: string;
 }
 
 export interface ContenuOutil {
@@ -97,6 +99,11 @@ export function PageOutil({ outil, contenu, territoire, etat, structures = [] }:
             {contenu.messages.map((message) => (
               <div key={message.id} className="fr-mb-6w">
                 <h2 className="fr-h3 fr-mb-3w">{message.title}</h2>
+                {message.note && (
+                  <p className="fr-text--sm fr-mb-2w">
+                    <em>{message.note}</em>
+                  </p>
+                )}
                 <BoiteMessage
                   id={`message-${message.id}`}
                   paragraphes={message.paragraphes}
