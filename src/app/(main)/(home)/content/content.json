@@ -354,9 +354,9 @@
         },
         {
           "type": "Tous travaux",
-          "tres_modeste": "80% du montant TTC",
-          "modeste": "70% du montant TTC",
-          "intermediaire": "50% du montant TTC"
+          "tres_modeste": "95% du montant TTC",
+          "modeste": "95% du montant TTC",
+          "intermediaire": "85% du montant TTC"
         }
       ]
     },
