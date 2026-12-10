@@ -132,6 +132,9 @@ describe("PageOutil", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "Terme accessible" })).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "Aléa argile fort" })).toBeInTheDocument();
+    const plusieursTermes = screen.getByRole("cell", { name: /Fissures liées aux sécheresses/ });
+    expect(plusieursTermes).toHaveClass("fr-cell--multiline");
+    expect(plusieursTermes.querySelector("br")).not.toBeNull();
     expect(screen.getByText(/une petite fissure dans la cuisine/).closest("blockquote")).not.toBeNull();
     expect(screen.getByRole("link", { name: "Lire les témoignages de ménages accompagnés" })).toHaveAttribute(
       "href",
