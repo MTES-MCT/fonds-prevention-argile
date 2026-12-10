@@ -1,12 +1,18 @@
 {
-  "lead": "Un article court pour le bulletin ou le magazine de la commune.",
+  "lead": "Le bulletin municipal est souvent l'outil de communication le plus consulté par les habitantes et habitants. Vous pouvez insérer le texte ci-dessous dans votre bulletin, ou bien l'adapter si vous le souhaitez. Vérifiez le texte : il peut y avoir quelques informations à adapter à votre territoire.",
   "messages": [
     {
       "id": "article",
-      "title": "Sécheresse : des aides pour protéger votre maison",
+      "title": "Votre maison est-elle vulnérable au retrait-gonflement des argiles ?",
       "paragraphes": [
-        "Les épisodes de sécheresse peuvent fragiliser certaines maisons construites sur des sols argileux et provoquer l'apparition de fissures. Pour aider les propriétaires à agir avant que les dégâts ne deviennent importants, l'État expérimente un dispositif d'aide dans notre département. Selon votre situation, il peut financer de 50 à 90 % du coût d'un diagnostic et des travaux de prévention, avec un accompagnement par des professionnels. Depuis le 1er mai 2026, les conditions d'accès ont été élargies afin de permettre à davantage de propriétaires de protéger leur logement.",
-        "Comment en bénéficier ?\n– Testez votre éligibilité en 3 minutes sur le site officiel du Fonds de prévention argile : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=bulletin\n– Renseignez-vous auprès de votre conseiller local de [nom de la structure locale] qui répond à toutes vos questions.\n📞 [numéro]\n✉️ [e-mail]"
+        "Après la sécheresse, puis les pluies, les sols argileux se rétractent puis regonflent. Ces mouvements, liés aux variations d'humidité, peuvent fragiliser les fondations et provoquer des fissures. C'est le retrait-gonflement des argiles (RGA), qui concerne 12,1 millions de maisons en France. Avec le changement climatique, ce phénomène est amplifié.",
+        "Mais tout le monde ne risque pas la même chose : la vulnérabilité d'une maison dépend de trois facteurs :\n– le sol sur lequel elle est construite,\n– la structure de la maison (fondations, type de construction),\n– son environnement proche (arbres, évacuation des eaux, canalisations).",
+        "Sur certains de ces points, on peut agir avant l'apparition des premières fissures.",
+        "Une page officielle, « Comprendre le RGA », explique ces facteurs en une infographie. Vous y trouverez aussi un simulateur gratuit, sans inscription, d'environ 3 minutes : en répondant à quelques questions sur votre maison et ses abords, vous obtenez un bilan (points critiques, points de vigilance, bonnes pratiques déjà en place) et des pistes d'action. Il ne remplace pas un diagnostic réalisé par un professionnel, mais c'est une première étape concrète.",
+        "👉 Comprendre le RGA et tester votre maison : https://fonds-prevention-argile.beta.gouv.fr/comprendre-le-rga?mtm_medium=bulletin",
+        "Des aides financières dans notre département !",
+        "Pour aider les propriétaires à agir avant que les dégâts ne deviennent importants, l'État expérimente un dispositif d'aide dans notre département. Selon votre situation, il peut financer de 50 à 90 % du coût d'un diagnostic et des travaux de prévention, avec un accompagnement par des professionnels.",
+        "Comment en bénéficier ?\n👉 Testez votre éligibilité en 3 minutes sur le site officiel du Fonds de prévention argile : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=bulletin\n👉 Renseignez-vous auprès de votre conseiller local de [nom de la structure locale] qui répondra à vos questions.\n📞 [numéro]\n✉️ [e-mail]"
       ]
     }
   ],
