@@ -243,6 +243,14 @@
       }
     ]
   },
+  "collectivites_section": {
+    "tag": "Collectivités",
+    "title_question": "Vous représentez une collectivité ?",
+    "title": "Informez vos habitants sur le risque argile",
+    "text": "Un kit de communication libre d'usage et pré-rempli avec les informations de votre territoire est à votre disposition.",
+    "cta_label": "Accéder au kit de communication",
+    "image_src": "/images/kit-de-communication/apercu-kit.png"
+  },
   "faq_section": {
     "title": "Questions fréquentes",
     "faqs": [

@@ -1,0 +1,26 @@
+{
+  "lead": "Un article court pour le bulletin ou le magazine de la commune.",
+  "messages": [
+    {
+      "id": "article",
+      "title": "Sécheresse : des aides pour protéger votre maison",
+      "paragraphes": [
+        "Les épisodes de sécheresse peuvent fragiliser certaines maisons construites sur des sols argileux et provoquer l'apparition de fissures. Pour aider les propriétaires à agir avant que les dégâts ne deviennent importants, l'État expérimente un dispositif d'aide dans notre département. Selon votre situation, il peut financer de 50 à 90 % du coût d'un diagnostic et des travaux de prévention, avec un accompagnement par des professionnels. Depuis le 1er mai 2026, les conditions d'accès ont été élargies afin de permettre à davantage de propriétaires de protéger leur logement.",
+        "Comment en bénéficier ?\n– Testez votre éligibilité en 3 minutes sur le site officiel du Fonds de prévention argile : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=bulletin\n– Renseignez-vous auprès de votre conseiller local de [nom de la structure locale] qui répond à toutes vos questions.\n📞 [numéro]\n✉️ [e-mail]"
+      ]
+    }
+  ],
+  "suite": {
+    "title": "Pour aller plus loin",
+    "liens": [
+      {
+        "texte": "Le QR code qui renvoie vers le site :",
+        "outil": "qrcode"
+      },
+      {
+        "texte": "Des visuels pour illustrer ce texte :",
+        "outil": "visuels"
+      }
+    ]
+  }
+}

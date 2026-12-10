@@ -46,8 +46,11 @@ actif en `local`, `docker` et `staging`, **inactif en `production`** — sauf in
 | `/vulnerabilite-rga`                          | 404                                                                      |
 | `/embed-vulnerabilite-rga`                    | 404                                                                      |
 | `/administration/vulnerabilite`               | 404                                                                      |
+| `/mon-compte/vulnerabilite`                   | 404                                                                      |
+| `/espace-agent/vulnerabilite/[id]`            | 404                                                                      |
 | Onglet « Vulnérabilité » de la nav backoffice | masqué (`AdminNavTab.estDisponible`)                                     |
 | `enregistrerResultatVulnerabiliteAction`      | no-op — une Server Action reste appelable même quand sa page renvoie 404 |
+| `enregistrerTestVulnerabiliteAgentAction`     | refus « Le simulateur de vulnérabilité n'est pas disponible »            |
 
 > La carte « Vulnérabilité au RGA » de l'espace agent (`VulnerabiliteDossier`) suit la même bascule : inactive,
 > elle disparaît, résultat existant compris. L'adresse partagée entre simulateurs (ADR-0048) n'est pas non plus
@@ -97,6 +100,7 @@ Tous derrière la même bascule : hors des environnements actifs, aucun ne s'aff
 | Entrée                  | Où                                                                                                                                                                                                        | Condition d'affichage                                                                        |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | Bloc de la home         | `VulnerabiliteSection`, après « Comment bénéficier de l'aide de l'État »                                                                                                                                  | bascule active ; l'aperçu de résultat est illustratif, sans score                            |
+| Lien de la home         | `LogementConcerneRgaSection`, sous le bouton principal : « Ou estimer d'abord la vulnérabilité… »                                                                                                         | bascule active                                                                               |
 | Page de sensibilisation | `/comprendre-le-rga` : l'infographie « Ma maison est-elle vulnérable au phénomène RGA ? » en trois temps, un encart en haut de page et un bouton en bas ; lien depuis « Qu'est-ce que le RGA » de la home | bascule active, pour la page (sinon 404, hors sitemap) comme pour le lien                    |
 | Écran « non éligible »  | `ResultNonEligible` : callout « mais vous pouvez agir » et bouton                                                                                                                                         | bascule active, maison, propriétaire ; en iframe, sauf `?vulnerabilite=0`                    |
 | « Ma liste » du compte  | `VulnerabiliteMaListe`, trois cas : à faire, points à traiter, au top                                                                                                                                     | bascule active, à toutes les étapes du parcours                                              |
@@ -139,10 +143,10 @@ domain/
   services/eligibilite-fonds.service.ts    ← renvoi vers `/simulateur`, règles importées
   services/recommandations.service.ts      ← fiches regroupées en trois sections
   catalogues/recommandations.catalogue.ts  ← fiches conseil, par critère et réponse déclenchante
-  rules/navigation/step-flow.rules.ts      ← ordre des étapes + branchement arbre → essence
+  rules/navigation/step-flow.rules.ts      ← ordre linéaire des étapes
   value-objects/resultat-content.const.ts  ← textes de l'écran de résultat, partagés HTML + PDF
 stores/vulnerabilite.store.ts              ← Zustand + sessionStorage (pas de localStorage)
-components/                                ← 14 étapes, 10 illustrations SVG, synthèse, recommandations
+components/                                ← 13 étapes, 10 illustrations SVG, synthèse, recommandations
 components/pdf/VulnerabilitePdfDocument.tsx ← PDF téléchargeable depuis l'écran de résultat
 components/pdf/TelechargerPdfButton.tsx    ← bouton, chargé en `next/dynamic` (seul accès à la lib PDF)
 actions/enregistrer-resultat.actions.ts    ← écriture anonyme (best-effort)
@@ -198,7 +202,7 @@ Quatre règles à connaître :
 
 ### Écran de résultat
 
-Dans l'ordre : la synthèse, le callout expert, la pédagogie, les fiches.
+Dans l'ordre : la synthèse, le callout expert, la pédagogie, les fiches, les professionnels à consulter.
 
 - **Synthèse** (`SyntheseResultat`) : mise en avant DSFR (`fr-callout`, pas une alerte — c'est un
   contenu éditorial, pas un retour système). Accent `pink-tuile` dès qu'un point est critique,
@@ -220,6 +224,11 @@ Dans l'ordre : la synthèse, le callout expert, la pédagogie, les fiches.
   sa catégorie et son nombre de points, et chaque fiche un liseré gauche et le badge de sa
   catégorie (couleurs dans `CATEGORIES_AFFICHAGE.accent`, jeton DSFR à l'écran, hexadécimal dans
   le PDF, qui reprend le même repérage).
+- **Professionnels à consulter** (`ProfessionnelsAConsulter`) : toujours affichés, quel que soit le
+  résultat, y compris sans aucun point identifié. Six tuiles DSFR non cliquables (expert technique,
+  bureaux d'études géotechnique et structures, hydrologue, paysagiste, architecte), chacune avec un
+  pictogramme et une phrase sur le rôle du métier, sans lien vers un annuaire. Les pictogrammes sont
+  copiés du DSFR dans `public/illustrations/professionnels/`. Le PDF reprend métiers et phrases en liste.
 
 ---
 
@@ -227,7 +236,7 @@ Dans l'ordre : la synthèse, le callout expert, la pédagogie, les fiches.
 
 Chaque simulation terminée écrit une ligne dans `vulnerabilite_simulations` — table **strictement
 anonyme** : pas de FK `users`, pas d'adresse, pas de commune, pas de coordonnées, pas
-d'identifiant de visiteur. Seuls le code département et les réponses : les catégories se relisent
+d'identifiant de visiteur. Seuls le code département, l'aléa RGA et les réponses : les catégories se relisent
 dans la grille en vigueur, elles ne sont pas stockées.
 
 Deux garde-fous, parce que la page est publique et non authentifiée :
@@ -239,7 +248,8 @@ Deux garde-fous, parce que la page est publique et non authentifiée :
 
 Répartition Matomo / BDD (ADR-0031) : Matomo pour le volume, le funnel et la répartition par
 département ; la table pour la répartition par réponse et le nombre moyen de points par
-catégorie (critiques en tête), que Matomo ne sait pas agréger. Onglet `/administration/vulnerabilite`, ouvert à tous les agents (agrégats non nominatifs,
+catégorie (critiques en tête), que Matomo ne sait pas agréger. Le pointeur du parcours (§ 5) donne en plus les
+comptes créés sur la période qui ont fait une simulation, et leur part. Onglet `/administration/vulnerabilite`, ouvert à tous les agents (agrégats non nominatifs,
 même logique qu'ADR-0017).
 
 ### Export PDF
@@ -247,8 +257,8 @@ même logique qu'ADR-0017).
 Bouton secondaire « Télécharger les solutions en PDF » sur l'écran de résultat
 (`ResultVulnerabilite.tsx`) : génère et télécharge, **entièrement côté client**
 (`PDFDownloadLink` de `@react-pdf/renderer`), un PDF reprenant la synthèse, le callout d'avertissement
-(sans le CTA vers `/simulateur`, hors-sujet une fois imprimé), la pédagogie RGA et les cartes de
-recommandation par section — un en-tête façon .gouv.fr (bandeau tricolore + Ministère + « Fonds Prévention
+(sans le CTA vers `/simulateur`, hors-sujet une fois imprimé), la pédagogie RGA, les cartes de
+recommandation par section et les professionnels à consulter — un en-tête façon .gouv.fr (bandeau tricolore + Ministère + « Fonds Prévention
 Argile ») en tête de document pour que le lecteur se souvienne d'où il vient une fois imprimé ou
 partagé.
 
@@ -256,7 +266,7 @@ partagé.
 (`View`/`Text`/`Svg`), le CSS/DSFR n'étant pas disponible dans ce rendu — y compris le triangle
 d'alerte « Problème », dessiné en SVG plutôt qu'en glyphe unicode (les polices standard PDFKit
 n'ont pas « ▲ »). La synthèse et les sections sont calculées une fois et passées aux deux rendus ; les
-textes (callout, pédagogie) sont partagés via `resultat-content.const.ts`.
+textes (callout, pédagogie, professionnels) sont partagés via `resultat-content.const.ts`.
 
 **Illustrations des fiches.** `@react-pdf/renderer` n'accepte que PNG et JPEG : le bouton
 convertit d'abord les schémas SVG en PNG dans le navigateur (`rasteriser-illustrations.ts`,
@@ -269,7 +279,7 @@ synthèse ou le callout. Le titre d'une section est attaché à sa première fic
 insécable : `minPresenceAhead` a été essayé et ne l'empêchait pas de rester seul en bas de page.
 
 **`@react-pdf/renderer` n'est jamais dans le first-load** : la lib pèse ~256 Ko gzip, soit plus
-que tout le reste de la page, alors que le bouton n'apparaît qu'à la 14e étape. `ResultVulnerabilite`
+que tout le reste de la page, alors que le bouton n'apparaît qu'à la 13e étape. `ResultVulnerabilite`
 la charge donc en `next/dynamic(..., { ssr: false })` via `TelechargerPdfButton.tsx`, seul module à
 l'importer. Corollaire à ne pas défaire : rien d'autre ne doit importer ce module en statique — y
 compris pour une constante partagée — sinon la lib revient dans le bundle d'entrée de
@@ -323,7 +333,8 @@ Priorisé. Les points bloquants pour une mise en production sont marqués **P0**
 
 ### Méthode et contenu
 
-- Préciser à l'écran ce que « proche » veut dire pour l'arbre et la haie.
+- Préciser à l'écran ce que « proche » veut dire pour la haie : l'arbre l'a déjà (moins de 1,5 fois sa hauteur
+  adulte), la haie seulement sur une réponse (moins de 2 mètres).
 - La fiche arbre s'affiche aussi sur « je ne sais pas », alors que son texte suppose un arbre
   présent : à reformuler ou à dédoubler.
 
@@ -340,10 +351,9 @@ Priorisé. Les points bloquants pour une mise en production sont marqués **P0**
   tests : la navigation arrière passe par `history`. Du code mort qui a l'air couvert.
 - Remplacer les couleurs en dur de `CATEGORIES_AFFICHAGE` (badge et PDF) par les classes ou
   variables DSFR pour suivre un éventuel thème sombre.
-- `ETAPES_NUMEROTEES_BASE` (`vulnerabilite-step.enum.ts`) duplique volontairement l'ordre et la
-  règle de branchement de `step-flow.rules.ts` : à dériver si une seconde question conditionnelle
-  apparaît.
-- Ajouter un test négatif RBAC sur les trois Server Actions de `vulnerabilite-stats.actions.ts`
+- `ETAPES_NUMEROTEES` (`vulnerabilite-step.enum.ts`) duplique l'ordre de `step-flow.rules.ts` :
+  à dériver si une question conditionnelle réapparaît.
+- Ajouter un test négatif RBAC sur les quatre Server Actions de `vulnerabilite-stats.actions.ts`
   (cf. [RBAC-TEST-PLAN §5](../security/RBAC-TEST-PLAN.md)) — gravité faible (agrégats anonymes),
   mais c'est la règle du repo pour toute nouvelle surface.
 - Créer le funnel Matomo du simulateur (sans l'étape `vulnerabilite_step_source_chaleur_sous_sol`, retirée),
@@ -365,8 +375,8 @@ Priorisé. Les points bloquants pour une mise en production sont marqués **P0**
 | Synthèse du résultat (callout)         | `vulnerabilite-rga/domain/services/synthese-resultat.service.ts`                                                      |
 | Renvoi conditionnel vers `/simulateur` | `vulnerabilite-rga/domain/services/eligibilite-fonds.service.ts`                                                      |
 | Sections de recommandations            | `vulnerabilite-rga/domain/services/recommandations.service.ts`                                                        |
-| Navigation et branchement              | `vulnerabilite-rga/domain/rules/navigation/step-flow.rules.ts`                                                        |
-| Orchestrateur des 14 étapes            | `vulnerabilite-rga/components/VulnerabiliteFormulaire.tsx`                                                            |
+| Ordre des étapes                       | `vulnerabilite-rga/domain/rules/navigation/step-flow.rules.ts`                                                        |
+| Orchestrateur des 13 étapes            | `vulnerabilite-rga/components/VulnerabiliteFormulaire.tsx`                                                            |
 | Écriture anonyme                       | `vulnerabilite-rga/actions/enregistrer-resultat.actions.ts`                                                           |
 | Table anonyme                          | `shared/database/schema/vulnerabilite-simulations.ts`                                                                 |
 | PDF téléchargeable                     | `vulnerabilite-rga/components/pdf/VulnerabilitePdfDocument.tsx`                                                       |

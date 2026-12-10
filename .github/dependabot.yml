@@ -5,6 +5,10 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    ignore:
+      # Les types suivent le runtime (Node 24.x, cf. .node-version) : pas de major au-dessus.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       security:
         patterns:

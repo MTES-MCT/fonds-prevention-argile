@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { KIT_COLLECTIVITES_URL } from "@/features/kit-communication/domain/kit-routes";
 import { RgaFooter } from "../RgaFooter/RgaFooter";
 
 const Footer = () => {
@@ -69,6 +70,11 @@ const Footer = () => {
             <li className="fr-footer__bottom-item" key="integration-iframe">
               <Link className="fr-footer__bottom-link" href="/documentation/integration-iframe">
                 Intégrer le simulateur sur son site
+              </Link>
+            </li>
+            <li className="fr-footer__bottom-item">
+              <Link className="fr-footer__bottom-link" href={KIT_COLLECTIVITES_URL}>
+                Collectivités
               </Link>
             </li>
             <li className="fr-footer__bottom-item">

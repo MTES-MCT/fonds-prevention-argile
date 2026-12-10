@@ -25,14 +25,19 @@ un contrôle.
 | En-têtes servis en production et sur staging | Réglage de l'hébergeur ou déploiement qui les fait sauter            | `verification-production.yml`                              | Chaque jour, et à la demande  | Ouvre une issue          |
 | Mises à jour proposées                       | Dépendance ou action GitHub restée sur une version sans correctif    | `dependabot.yml` (npm et `github-actions`)                 | Chaque semaine                | Non (ouvre des PR)       |
 | Délai avant adoption                         | Version malveillante d'un paquet, retirée dans les jours qui suivent | `pnpm-workspace.yaml` (`minimumReleaseAge`)                | Chaque installation           | Oui                      |
-| Scripts d'installation                       | Code exécuté à l'installation d'une dépendance                       | `.npmrc` (`ignore-scripts`), `allowBuilds`                 | Chaque installation           | Oui                      |
+| Scripts d'installation                       | Code exécuté à l'installation d'une dépendance                       | `pnpm-workspace.yaml` (`allowBuilds`)                      | Chaque installation           | Oui                      |
 
 « Bloque » suppose que les jobs sont requis pour fusionner : voir § 4.
+
+Dependabot ne propose pas de major pour `@types/node` : les types suivent le runtime (Node 24.x,
+`.node-version`) et se relèvent à la main quand il change.
 
 ### Durcissement des workflows eux-mêmes
 
 - **Aucun droit par défaut** : chaque workflow commence par `permissions: {}`, chaque job déclare
-  les siens. Seul l'audit hebdomadaire a un droit d'écriture (`issues: write`).
+  les siens. Seuls l'audit hebdomadaire et la vérification quotidienne des en-têtes ont un droit
+  d'écriture (`issues: write`) : ils ouvrent une issue de suivi à l'échec, la relancent tant qu'il
+  dure et la ferment au premier passage vert sur `main`.
 - **Actions figées par empreinte de commit**, la version en commentaire : une étiquette (`v4`) peut
   être déplacée par son auteur, pas une empreinte. Dependabot propose les montées de version.
 - **`persist-credentials: false`** à chaque checkout : le jeton du job ne reste pas dans `.git`.
@@ -50,6 +55,11 @@ local (`.husky/pre-commit`) garde, lui, le mode `pre-commit`, qui est le bon ava
 
 `pnpm-lock.yaml` n'a plus d'empreinte dans `.talismanrc` : un lockfile n'est fait que de hachés
 sha512, et l'empreinte à recalculer à chaque montée de version faisait échouer toute PR Dependabot.
+
+Les affiches du kit de communication (PDF et aperçus JPEG, sous `public/`) y sont déclarées une à une,
+avec leur empreinte : leur contenu compressé passe pour du base64 et faisait échouer le scan. Un fichier
+remplacé change d'empreinte et repasse donc par le scan tant que `.talismanrc` n'est pas mis à jour
+(`talisman --checksum "<fichier>"`).
 
 ---
 

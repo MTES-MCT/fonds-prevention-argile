@@ -47,6 +47,14 @@ crée pas d'étape « département ».
    Aller-vers) et le wizard de création de dossier, hors de ce contexte, sont inchangés.
    Les écrans de résultat ne changent pas : leurs contenus complémentaires ne sont pas prêts.
 
+### Amendement (décembre 2026) : le menu principal revient dans le tunnel
+
+Le site public a désormais un menu principal (prestations éligibles, simulateur de vulnérabilité,
+conseiller local, collectivités), demandé sur toutes ses pages, simulateurs compris. `HeaderTunnel`
+le porte donc aussi, avec un bouton de menu sur mobile. Le reste de la décision tient : ni ProConnect,
+ni connexion, ni compte dans le header du tunnel, seulement l'aide. Le menu rouvre des sorties du
+parcours : à surveiller dans les abandons de l'étape adresse.
+
 ## Options envisagées
 
 ### Option A — Étape à part entière, numéro partagé, préremplissage dans le store (retenue)
@@ -97,8 +105,8 @@ crée pas d'étape « département ».
 - Dans le wizard Aller-vers, l'arrêt anticipé reste reporté à `ADRESSE` : un dossier non
   éligible dès l'étape 1 sort après la carte, **sans** année ni niveaux. C'est suffisant pour
   le rattachement territorial, qui ne dépend que de l'adresse.
-- Le header du tunnel évite `fr-header__tools-links` (le JS DSFR le recopie dans un menu
-  mobile absent et plante au démarrage) et place l'aide mobile dans un bouton, un lien de la
+- Le header du tunnel évite `fr-header__tools-links` (le JS DSFR le recopiait dans un menu
+  mobile alors absent et plantait au démarrage ; depuis l'amendement, il y dupliquerait l'aide) et place l'aide mobile dans un bouton, un lien de la
   marque héritant du `::before` de `fr-enlarge-link`.
 - Déplacer « Précédent » au-dessus de la carte (maquette) a été écarté pour l'instant :
   la barre côte à côte suffit à garder « Suivant » visible, sans changer une habitude.

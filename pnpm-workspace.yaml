@@ -78,6 +78,12 @@ overrides:
   nanoid: "^3.3.18"
   # GHSA-68fv-2mgg-jv7q (transitif via next > postcss, au build)
   source-map-js: "^1.2.2"
+  # Injection de commande et d'arguments sous Windows, 1 Critical et 2 High
+  # (transitif via eslint, outillage seulement)
+  cross-spawn: "^7.1.2"
+  # Zip Slip (GHSA-2756-j7rr-9464, transitif via exceljs) : exceljs demande ^0.10.11
+  # et ne s'en sert que dans son lecteur en flux, que l'application n'appelle pas.
+  unzipper: "^0.12.5"
   # Parsing de schéma protobuf non borné (transitif via maplibre-gl)
   protocol-buffers-schema: "^3.6.1"
 
