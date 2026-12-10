@@ -1,0 +1,33 @@
+{
+  "lead": "Deux versions d'un e-mail à envoyer à vos habitants, par exemple via une liste de diffusion de la commune.",
+  "messages": [
+    {
+      "id": "version-a",
+      "title": "Version A",
+      "paragraphes": [
+        "Objet : Votre maison est-elle concernée par le risque sécheresse ?",
+        "Bonjour [Prénom],",
+        "Votre maison n'a aucune fissure aujourd'hui ? C'est justement le bon moment pour vérifier si elle est exposée au risque de sécheresse et de retrait-gonflement des argiles (RGA).",
+        "Ce phénomène agit sous les fondations, parfois longtemps avant l'apparition de fissures ou de désordres visibles.",
+        "Pour aider les propriétaires à agir avant qu'il ne soit trop tard, l'État a mis en place, à titre expérimental [dans votre département], le Fonds de prévention argile.",
+        "Il peut prendre en charge :\n– 70 à 90 % du coût du diagnostic de vulnérabilité de votre maison ;\n– 50 à 80 % du coût des travaux de prévention recommandés, jusqu'à 14 000 € HT.",
+        "En quelques minutes, vérifiez simplement si votre maison peut bénéficier du dispositif. La démarche est gratuite et sans engagement : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=email",
+        "Et si vous avez des questions, [nom de la structure locale] vous accompagne gratuitement et en toute neutralité :\n– [numéro]\n– [e-mail]",
+        "Cordialement,\n[Signature]"
+      ]
+    },
+    {
+      "id": "version-b",
+      "title": "Version B",
+      "paragraphes": [
+        "Bonjour [Prénom],",
+        "Le saviez-vous ? Dans certaines régions, le sol contient de l'argile, qui gonfle avec la pluie et se rétracte avec la sécheresse. Un peu comme une éponge.",
+        "Répété chaque année, ce mouvement peut fragiliser les fondations d'une maison, même sans aucun signe visible aujourd'hui.",
+        "L'État prend en charge 70 à 90 % du coût d'un diagnostic et, si besoin, 50 à 80 % du coût des travaux de prévention (jusqu'à 14 000 €), pour agir avant l'apparition de fissures.",
+        "En 2 minutes, sans engagement, vous saurez si vous êtes concerné : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=email",
+        "Et si besoin, [nom de la structure locale] répond à vos questions, gratuitement et en toute neutralité :\n– [numéro]\n– [e-mail]",
+        "Cordialement,\n[Signature]"
+      ]
+    }
+  ]
+}

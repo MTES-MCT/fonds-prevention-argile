@@ -202,7 +202,7 @@ Quatre règles à connaître :
 
 ### Écran de résultat
 
-Dans l'ordre : la synthèse, le callout expert, la pédagogie, les fiches.
+Dans l'ordre : la synthèse, le callout expert, la pédagogie, les fiches, les professionnels à consulter.
 
 - **Synthèse** (`SyntheseResultat`) : mise en avant DSFR (`fr-callout`, pas une alerte — c'est un
   contenu éditorial, pas un retour système). Accent `pink-tuile` dès qu'un point est critique,
@@ -224,6 +224,11 @@ Dans l'ordre : la synthèse, le callout expert, la pédagogie, les fiches.
   sa catégorie et son nombre de points, et chaque fiche un liseré gauche et le badge de sa
   catégorie (couleurs dans `CATEGORIES_AFFICHAGE.accent`, jeton DSFR à l'écran, hexadécimal dans
   le PDF, qui reprend le même repérage).
+- **Professionnels à consulter** (`ProfessionnelsAConsulter`) : toujours affichés, quel que soit le
+  résultat, y compris sans aucun point identifié. Six tuiles DSFR non cliquables (expert technique,
+  bureaux d'études géotechnique et structures, hydrologue, paysagiste, architecte), chacune avec un
+  pictogramme et une phrase sur le rôle du métier, sans lien vers un annuaire. Les pictogrammes sont
+  copiés du DSFR dans `public/illustrations/professionnels/`. Le PDF reprend métiers et phrases en liste.
 
 ---
 
@@ -252,8 +257,8 @@ même logique qu'ADR-0017).
 Bouton secondaire « Télécharger les solutions en PDF » sur l'écran de résultat
 (`ResultVulnerabilite.tsx`) : génère et télécharge, **entièrement côté client**
 (`PDFDownloadLink` de `@react-pdf/renderer`), un PDF reprenant la synthèse, le callout d'avertissement
-(sans le CTA vers `/simulateur`, hors-sujet une fois imprimé), la pédagogie RGA et les cartes de
-recommandation par section — un en-tête façon .gouv.fr (bandeau tricolore + Ministère + « Fonds Prévention
+(sans le CTA vers `/simulateur`, hors-sujet une fois imprimé), la pédagogie RGA, les cartes de
+recommandation par section et les professionnels à consulter — un en-tête façon .gouv.fr (bandeau tricolore + Ministère + « Fonds Prévention
 Argile ») en tête de document pour que le lecteur se souvienne d'où il vient une fois imprimé ou
 partagé.
 
@@ -261,7 +266,7 @@ partagé.
 (`View`/`Text`/`Svg`), le CSS/DSFR n'étant pas disponible dans ce rendu — y compris le triangle
 d'alerte « Problème », dessiné en SVG plutôt qu'en glyphe unicode (les polices standard PDFKit
 n'ont pas « ▲ »). La synthèse et les sections sont calculées une fois et passées aux deux rendus ; les
-textes (callout, pédagogie) sont partagés via `resultat-content.const.ts`.
+textes (callout, pédagogie, professionnels) sont partagés via `resultat-content.const.ts`.
 
 **Illustrations des fiches.** `@react-pdf/renderer` n'accepte que PNG et JPEG : le bouton
 convertit d'abord les schémas SVG en PNG dans le navigateur (`rasteriser-illustrations.ts`,

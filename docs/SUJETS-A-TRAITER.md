@@ -325,6 +325,84 @@ introuvable, AMO obligatoire), que `resolveReglesAmoForParcours` permet de garde
 
 ---
 
+## Kit de communication
+
+### Reprendre les autres listes de suggestions avec `ChampSuggestions`
+
+Le champ de territoire du kit repose depuis le 1er décembre 2026 sur `ChampSuggestions`
+(`src/shared/components/ChampSuggestions`), calqué sur le champ « Territoire » de la page d'accueil
+d'[Aides-territoires](https://aides-territoires.beta.gouv.fr/) : une ligne par proposition, la nature
+entre parenthèses (« Nancy (Commune - 54000, 54100) »), sans titre de groupe. `SelectMultiple`
+(administration des structures) et `AddressAutocompleteInput` (création de dossier) gardent chacun leur
+propre liste.
+
+**Préalable** : une recette du champ du kit, puis décider si la sélection multiple entre dans le
+composant ou reste à part.
+
+### Carte et sécheresses classées : 2 596 communes des départements pilotes sans données
+
+Le bloc « Risque argile à … » du kit réutilise les données des pages habitants : centre de la carte
+(`features/seo/data/generated`) et arrêtés de catastrophe naturelle, importés pour les 150 communes les
+plus peuplées de chaque département pilote (dans le Nord, aucune commune de moins de 3 500 habitants). Les 2 596 autres communes de ces départements n'ont ni l'un
+ni l'autre : leur kit n'affiche pas le bloc. Une intercommunalité ou un département n'affiche qu'un total
+d'épisodes, sans tableau.
+
+**Préalable** : choisir entre étendre l'import à toutes les communes des départements pilotes (import
+hebdomadaire 2,6 fois plus long) et se replier sur la carte et le total de l'intercommunalité.
+
+### Finir l'affiche A4 du kit
+
+Sans affiche propre à son département, un territoire reçoit l'affiche générique, dont le navigateur écrit
+le bandeau du bas au téléchargement : la structure qui signe (`structureQuiSigne`, règle dans
+`docs/ARCHITECTURE.md` § 2), sinon un renvoi au site (`bandeauAffiche`, `TelechargerAffiche`). Seul le Gers a un PDF départemental, servi tel quel. Restent :
+
+- **Hors expérimentation** : une maquette et un bouton qui ne fait rien (`BoutonAVenir`, `PageKit.tsx`),
+  l'affiche générique annonçant une aide que ces territoires n'ont pas. À ne pas mettre en production tel
+  quel : un bouton qui ne répond pas passe pour une panne.
+- **Signataire à confirmer avec le métier** : à plusieurs structures, l'une signe d'après le code du
+  territoire, même quand elles se sont réparti le département. Mesuré en local le 8 décembre 2026 : 168
+  communes du Nord dont l'intercommunalité n'est rattachée à aucun des cinq Soliha, et les pages des
+  départements 54 et 59, peuvent ainsi porter une structure qui ne les couvre pas. Pour les communes,
+  rattacher ces intercommunalités à leur structure en base suffit, sans changement de code ; pour les pages
+  département, la règle reste à décider.
+- **Partage de la Dordogne** : Adil 24 et Soliha se partagent les 503 communes par leur code (263 et 240),
+  pas par leur population. À revoir si l'une des deux structures le conteste.
+- **Logos** : aucun n'est déposé, le bandeau est en texte seul, décision en attente côté équipe. Le dépôt est
+  prêt (un fichier par structure ou par réseau, décrit dans le README) ; l'accord des structures pour l'usage
+  de leur logo est à obtenir avant.
+- **PDF départementaux** : décider s'ils gardent un sens à côté du bandeau écrit sur la générique. Une
+  intercommunalité à cheval reçoit celui de son premier département livré, même s'il n'est pas le sien.
+- **Sécheresses de la commune** : la phrase que portait la maquette (`phraseSecheresses`) n'est plus affichée
+  en département pilote ; la retirer ou la porter sur l'affiche.
+
+**Préalable** : arbitrer l'usage des logos, le bandeau des territoires à plusieurs structures et l'affiche des
+territoires hors expérimentation.
+
+### Référencement naturel du kit de communication
+
+Les pages du kit portent peu de texte pensé pour la recherche : une commune qui cherche « retrait-gonflement
+des argiles » avec son nom a peu de chances d'y arriver seule. À reprendre en seconde version : texte
+d'introduction par territoire, titres et descriptions, liens depuis les pages des habitants.
+
+**Préalable** : décider des requêtes visées et des pages à ouvrir à l'indexation (aujourd'hui l'accueil, le
+kit générique, l'article, les 11 départements pilotes et les pages génériques d'outils).
+
+### Livrer les 14 pages d'outils restantes du kit
+
+Chaque outil a sa page, générique (`/kit-de-communication/outils/[outil]`) et par territoire
+(`/kit-de-communication/territoire/[slug]/outils/[outil]`), avec un menu latéral entre outils. Les quatre
+outils faits de messages sont livrés (PanneauPocket, réseaux sociaux, bulletin, campagne e-mail). Les liens
+vers les 14 autres passent par `urlOutilKit`
+(`kit-routes.ts`) et mènent encore à leur fiche Notion (`FICHES_NOTION_OUTILS`). Livrer un outil : son contenu dans
+`outils/content/`, son identifiant dans `OUTILS_LIVRES`.
+
+Le gabarit ne sait rendre que des messages à copier. Les outils d'une autre nature (affiche, flyers,
+vidéos, code du simulateur, tableau des éléments de langage) demandent chacun leur rendu.
+
+**Préalable** : valider les quatre pages livrées, puis choisir l'ordre des outils. Le bloc « Besoin d'aide »
+donne l'adresse de contact du site ; le prototype y mettait l'adresse d'une personne de l'équipe, à
+confirmer avant de la publier.
+
 ## Sécurité et dépendances
 
 ### Migration Next 16, ESLint 10, `@vitejs/plugin-react` 6, remplacement de `@react-email/components`

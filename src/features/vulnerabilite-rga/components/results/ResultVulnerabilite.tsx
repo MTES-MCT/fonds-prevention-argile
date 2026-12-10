@@ -6,6 +6,7 @@ import { SyntheseResultat } from "./SyntheseResultat";
 import { CalloutExpertRga } from "./CalloutExpertRga";
 import { ComprendreSourcesVulnerabilite } from "./ComprendreSourcesVulnerabilite";
 import { RecommandationsList } from "./RecommandationsList";
+import { ProfessionnelsAConsulter } from "./ProfessionnelsAConsulter";
 import {
   compterPoints,
   type PointVulnerabilite,
@@ -69,6 +70,7 @@ export function ContenuResultatVulnerabilite({
               {avis}
               <ComprendreSourcesVulnerabilite />
               <RecommandationsList sections={sections} />
+              <ProfessionnelsAConsulter />
 
               <div className="flex flex-col md:flex-row md:flex-wrap md:justify-end gap-3 fr-mt-4w">
                 <TelechargerPdfButton synthese={synthese} sections={sections} eligibleFonds={eligibleFonds} />

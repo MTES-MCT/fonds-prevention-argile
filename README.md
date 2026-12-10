@@ -158,6 +158,27 @@ pnpm qa:cas-de-test --comptes
 | `pnpm clean`         | Nettoie le cache Next.js                                                   |
 | `pnpm fresh`         | Réinstallation complète, `pnpm-lock.yaml` compris (supprimé puis régénéré) |
 
+`pnpm kit:generate-territoires` régénère `public/data/kit-territoires.json`, le référentiel des communes et
+intercommunalités que la recherche du kit de communication charge dans le navigateur, et
+`public/data/kit-communes-epci.json`, qui rattache chaque commune à son intercommunalité pour trouver sa
+structure locale. À relancer quand le découpage change (communes nouvelles au 1er janvier), puis à committer.
+
+`pnpm kit:generate-affiches` génère l'aperçu de chaque affiche du kit, le fond d'impression de l'affiche
+générique et les listes des affiches et des logos livrés (`src/features/kit-communication/data/`). Demande
+`poppler` (`brew install poppler`). Après chaque dépôt, relancer la commande et committer les fichiers
+déposés avec ceux qu'elle génère. Un PDF ou un aperçu ajouté ou remplacé se déclare aussi dans
+`.talismanrc`, avec l'empreinte que donne `talisman --checksum "<fichier>"` : sans elle, la détection de
+secrets de la CI refuse la PR. Ce qui se dépose :
+
+- **affiche générique** : `public/documents/kit-de-communication/affiches/affiche-generique.pdf`, au bandeau
+  du bas laissé vide ; le navigateur y écrit la structure du territoire au téléchargement ;
+- **affiche d'un département**, servie telle quelle à la place de la générique : même dossier, sous le nom
+  `affiche-<code du département>.pdf` (`affiche-36.pdf`) ;
+- **logo d'une structure ou de son réseau**, posé dans le bandeau : `public/images/kit-de-communication/logos/`,
+  en PNG, sous le nom en minuscules, sans accents, tirets pour les espaces. « Adil 32 » prend `adil-32.png`
+  s'il existe, sinon `adil.png`, le logo que partagent toutes les structures dont le nom commence par « Adil ».
+  Renommer une structure en base peut détacher son logo : le bandeau repasse en texte seul.
+
 ## Tests
 
 ```bash
