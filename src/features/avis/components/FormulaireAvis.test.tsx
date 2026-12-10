@@ -75,4 +75,26 @@ describe("FormulaireAvis", () => {
       expect.objectContaining({ sujet: "simulateur", avisId: "avis-1", note: 2 })
     );
   });
+
+  it("aligne les notes sur une ligne et réduit le bouton et le remerciement en version compacte", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<FormulaireAvis cible={{ sujet: "vulnerabilite" }} origine="en_direct" compact />);
+
+    expect(container.querySelectorAll(".fr-fieldset__element--inline")).toHaveLength(5);
+    expect(screen.getByRole("button", { name: "Envoyer ma réponse" })).toHaveClass("fr-btn--sm");
+
+    await user.click(screen.getByLabelText("Facile"));
+    await user.click(screen.getByRole("button", { name: "Envoyer ma réponse" }));
+
+    const merci = await screen.findByRole("status");
+    expect(merci).toHaveClass("fr-alert--sm");
+    expect(merci).toHaveTextContent("Merci pour votre aide !");
+    expect(screen.queryByRole("heading", { name: "Merci pour votre aide !" })).toBeNull();
+  });
+
+  it("garde les notes en colonne hors version compacte", () => {
+    const { container } = render(<FormulaireAvis cible={etape} origine="mail" />);
+
+    expect(container.querySelector(".fr-fieldset__element--inline")).toBeNull();
+  });
 });

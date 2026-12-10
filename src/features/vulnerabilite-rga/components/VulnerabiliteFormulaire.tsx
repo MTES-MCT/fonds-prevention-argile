@@ -250,7 +250,7 @@ function FormulaireInterne({ agent }: { agent?: ContexteAgentVulnerabilite }) {
           answers={answers}
           result={result}
           onRestart={reset}
-          avis={<AvisEnDirect sujet="vulnerabilite" codeDepartement={answers.adresse?.codeDepartement} />}
+          avis={<AvisEnDirect sujet="vulnerabilite" codeDepartement={answers.adresse?.codeDepartement} compact />}
         />
       );
 

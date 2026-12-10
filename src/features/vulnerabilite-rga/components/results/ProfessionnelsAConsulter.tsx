@@ -15,19 +15,19 @@ const PICTOGRAMMES: Record<ProfessionnelId, string> = {
   architecte: "/illustrations/professionnels/contract.svg",
 };
 
-// Texte partagé avec le PDF téléchargeable (`resultat-content.const.ts`).
+// Rendu dans le callout « Comment réduire cette vulnérabilité ? ». Texte partagé avec le PDF (`resultat-content.const.ts`).
 export function ProfessionnelsAConsulter() {
   return (
-    <section className="fr-mt-6w fr-pt-2w border-t-4 border-(--border-default-grey)">
-      <h2 className="fr-h4 fr-mb-1w">{PROFESSIONNELS_TITRE}</h2>
-      <p className="fr-mb-3w">{PROFESSIONNELS_INTRO}</p>
-      <ul className="fr-raw-list fr-grid-row fr-grid-row--gutters">
+    <div className="fr-mt-4w">
+      <h3 className="fr-h6 fr-mb-1w">{PROFESSIONNELS_TITRE}</h3>
+      <p className="fr-text--md fr-mb-2w">{PROFESSIONNELS_INTRO}</p>
+      <ul className="fr-raw-list flex flex-col gap-3">
         {PROFESSIONNELS_ITEMS.map((item) => (
-          <li key={item.id} className="fr-col-12 fr-col-md-6">
+          <li key={item.id}>
             <div className="fr-tile fr-tile--sm fr-tile--horizontal fr-tile--no-icon h-full">
               <div className="fr-tile__body">
                 <div className="fr-tile__content">
-                  <h3 className="fr-tile__title">{item.label}</h3>
+                  <h4 className="fr-tile__title">{item.label}</h4>
                   <p className="fr-tile__desc">{item.description}</p>
                 </div>
               </div>
@@ -44,6 +44,6 @@ export function ProfessionnelsAConsulter() {
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import { useMatomo } from "@/shared/components/Matomo/useMatomo";
 import { MATOMO_EVENTS } from "@/shared/constants";
 import { CALLOUT_EXPERT_TITLE, getCalloutExpertTexte } from "../../domain/value-objects/resultat-content.const";
 import { useVulnerabiliteContext } from "../shared/VulnerabiliteContext";
+import { ProfessionnelsAConsulter } from "./ProfessionnelsAConsulter";
 
 interface CalloutExpertRgaProps {
   /** Le renvoi vers le simulateur d'éligibilité et la promesse de financement n'ont de sens que si le logement peut y prétendre. */
@@ -12,17 +13,16 @@ interface CalloutExpertRgaProps {
 }
 
 /**
- * Avertissement affiché avant la liste de recommandations : ce simulateur donne des
- * pistes indicatives, pas un diagnostic. Toujours affiché, quel que soit le résultat.
- * Texte partagé avec le PDF téléchargeable (`resultat-content.const.ts`).
+ * Suite à donner après les fiches : ce simulateur n'est pas un diagnostic, voici à qui s'adresser.
+ * Toujours affiché, quel que soit le résultat. Textes partagés avec le PDF (`resultat-content.const.ts`).
  */
 export function CalloutExpertRga({ eligibleFonds }: CalloutExpertRgaProps) {
   const { trackEvent } = useMatomo();
   const { agent, urlSimulateurEligibilite = "/simulateur" } = useVulnerabiliteContext();
 
   return (
-    <div className="fr-callout fr-icon-info-line fr-callout--blue-ecume fr-my-4w">
-      <p className="fr-callout__title">{CALLOUT_EXPERT_TITLE}</p>
+    <section className="fr-callout fr-icon-info-line fr-callout--blue-ecume fr-my-6w">
+      <h2 className="fr-callout__title">{CALLOUT_EXPERT_TITLE}</h2>
       <p className="fr-callout__text whitespace-pre-line">{getCalloutExpertTexte(eligibleFonds)}</p>
       {eligibleFonds && (
         <Link
@@ -33,6 +33,7 @@ export function CalloutExpertRga({ eligibleFonds }: CalloutExpertRgaProps) {
           Vérifier mon éligibilité au Fonds Prévention Argile
         </Link>
       )}
-    </div>
+      <ProfessionnelsAConsulter />
+    </section>
   );
 }
