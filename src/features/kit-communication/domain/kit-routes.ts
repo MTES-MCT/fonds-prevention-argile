@@ -16,7 +16,23 @@ export function urlKitTerritoire(territoire?: TerritoireKit): string {
 export const KIT_ACCES_URL = "/kit";
 
 // Outils dont la page est livrée : y ajouter un identifiant suffit à y faire mener tous ses liens.
-export const OUTILS_LIVRES: readonly string[] = ["panneaupocket", "reseaux", "bulletin", "campagne"];
+export const OUTILS_LIVRES: readonly string[] = [
+  "panneaupocket",
+  "reseaux",
+  "bulletin",
+  "article",
+  "campagne",
+  "affiche",
+  "banniere",
+  "qrcode",
+  "videos",
+  "integrer",
+  "reunion",
+  "presentation",
+  "webinaire",
+  "langage",
+  "temoignages",
+];
 
 // Fiche de chaque outil dans la base Notion « Tout le kit de communication », où mène un outil non livré.
 export const FICHES_NOTION_OUTILS: Readonly<Record<string, string>> = {

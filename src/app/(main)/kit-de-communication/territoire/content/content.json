@@ -317,8 +317,8 @@
           {
             "id": "banniere",
             "icon": "fr-icon-mail-send-line",
-            "title": "Bannière mail et signature",
-            "text": "Deux façons de mettre en avant le fonds dans vos e-mails"
+            "title": "Bannière mail",
+            "text": "Une bannière à placer sous votre signature d'e-mail"
           },
           {
             "id": "visuels",
