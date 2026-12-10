@@ -1,5 +1,5 @@
 import { extractCoordinates, searchAddress } from "@/shared/adapters/ban";
-import { rgaZonesRepository } from "@/shared/database/repositories";
+import { releverAlea } from "@/shared/services/rga";
 import {
   lienGoogleMaps,
   pointFiable,
@@ -34,9 +34,10 @@ async function geocoder(adresse: AdresseMaisonDeclaree): Promise<PointGps | null
   }
 }
 
+// Même règle que le simulateur : la zone la plus contraignante de la parcelle (ADR-0057).
 async function zoneDuPoint(point: PointGps): Promise<ZoneAleaDn | null> {
   try {
-    return zoneAleaDn(await rgaZonesRepository.findAleaByCoordinates(point.lon, point.lat));
+    return zoneAleaDn((await releverAlea(point.lat, point.lon)).alea);
   } catch (error) {
     console.warn("Recherche de la zone d'aléa impossible :", error instanceof Error ? error.message : error);
     return null;
