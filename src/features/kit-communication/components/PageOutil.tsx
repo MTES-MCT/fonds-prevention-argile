@@ -1,34 +1,21 @@
 import contenuAccueil from "@/app/(main)/kit-de-communication/content/content.json";
 import content from "@/app/(main)/kit-de-communication/territoire/content/content.json";
 
+import { afficheDuTerritoire } from "../domain/affiches";
+import type { ContenuOutil } from "../domain/contenu-outil";
 import { titreTerritoire, type EtatKit } from "../domain/etat-kit";
 import { urlKitTerritoire } from "../domain/kit-routes";
 import { trouverOutil, valeursDuTerritoire } from "../domain/outils-kit";
 import type { StructureLocale } from "../domain/structure-locale";
 import type { TerritoireKit } from "../domain/territoire";
+import { BlocsOutil } from "./BlocsOutil";
 import { BoutonCopier } from "./BoutonCopier";
 import { ChangerTerritoire } from "./ChangerTerritoire";
 import { FilArianeKit } from "./FilArianeKit";
 import { LienOutil } from "./LienOutil";
 import { MenuOutils } from "./MenuOutils";
 import { BoiteMessage, LegendesChamps, champsDe } from "./MessageKit";
-
-export interface MessageOutil {
-  id: string;
-  title: string;
-  paragraphes: string[];
-  /** Le message se termine par les coordonnées de la structure locale. */
-  contact?: boolean;
-  /** Consigne pour la collectivité, affichée hors du message pour ne pas partir avec la copie. */
-  note?: string;
-}
-
-export interface ContenuOutil {
-  lead: string;
-  messages: MessageOutil[];
-  /** Renvois vers d'autres outils, sous les messages. */
-  suite?: { title: string; liens: { texte: string; outil: string }[] };
-}
+import { Affiche } from "./PageKit";
 
 interface PageOutilProps {
   outil: string;
@@ -92,8 +79,26 @@ export function PageOutil({ outil, contenu, territoire, etat, structures = [] }:
                 </div>
               </div>
             </div>
+            {contenu.blocs && (
+              <BlocsOutil
+                blocs={contenu.blocs}
+                territoire={territoire}
+                affiche={
+                  <Affiche
+                    etat={etat}
+                    affichePdf={afficheDuTerritoire(territoire)}
+                    territoire={territoire}
+                    structures={structures}
+                    niveauTitre="h2"
+                  />
+                }
+              />
+            )}
             <LegendesChamps
-              complete={champs.some((champ) => valeurs[champ]) || Boolean(structure)}
+              complete={
+                champs.some((champ) => valeurs[champ]) ||
+                (Boolean(structure) && contenu.messages.some((message) => message.contact))
+              }
               aCompleter={champs.some((champ) => !valeurs[champ])}
             />
             {contenu.messages.map((message) => (
