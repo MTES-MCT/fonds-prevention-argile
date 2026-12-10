@@ -1,16 +1,15 @@
-import Link from "next/link";
-
 import contenuAccueil from "@/app/(main)/kit-de-communication/content/content.json";
 import content from "@/app/(main)/kit-de-communication/territoire/content/content.json";
 
 import { titreTerritoire, type EtatKit } from "../domain/etat-kit";
-import { urlKitTerritoire, urlOutilKit } from "../domain/kit-routes";
+import { urlKitTerritoire } from "../domain/kit-routes";
 import { trouverOutil, valeursDuTerritoire } from "../domain/outils-kit";
 import type { StructureLocale } from "../domain/structure-locale";
 import type { TerritoireKit } from "../domain/territoire";
 import { BoutonCopier } from "./BoutonCopier";
 import { ChangerTerritoire } from "./ChangerTerritoire";
 import { FilArianeKit } from "./FilArianeKit";
+import { LienOutil } from "./LienOutil";
 import { MenuOutils } from "./MenuOutils";
 import { BoiteMessage, LegendesChamps, champsDe } from "./MessageKit";
 
@@ -28,8 +27,6 @@ export interface ContenuOutil {
   /** Renvois vers d'autres outils, sous les messages. */
   suite?: { title: string; liens: { texte: string; outil: string }[] };
 }
-
-const LIEN_FLECHE = "fr-link fr-icon-arrow-right-line fr-link--icon-right";
 
 interface PageOutilProps {
   outil: string;
@@ -117,9 +114,9 @@ export function PageOutil({ outil, contenu, territoire, etat, structures = [] }:
                   {contenu.suite.liens.map((lien) => (
                     <li key={lien.outil}>
                       {lien.texte}{" "}
-                      <Link className={LIEN_FLECHE} href={urlOutilKit(lien.outil, territoire)}>
-                        {trouverOutil(lien.outil)?.outil.title}
-                      </Link>
+                      <LienOutil outil={lien.outil} territoire={territoire}>
+                        {trouverOutil(lien.outil)?.outil.title ?? lien.outil}
+                      </LienOutil>
                     </li>
                   ))}
                 </ul>

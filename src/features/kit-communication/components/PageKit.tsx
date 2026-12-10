@@ -26,7 +26,6 @@ import {
   type BandeauAffiche,
 } from "../domain/bandeau-affiche";
 import { titreTerritoire, type EtatKit } from "../domain/etat-kit";
-import { urlOutilKit } from "../domain/kit-routes";
 import { phraseSecheresses, type RisqueTerritoire } from "../domain/risque-territoire";
 import { structureQuiSigne, valeursDesChamps, type StructureLocale } from "../domain/structure-locale";
 import type { TerritoireKit } from "../domain/territoire";
@@ -34,6 +33,7 @@ import { slugTerritoire } from "../domain/territoire-slug";
 import { BoutonCopier } from "./BoutonCopier";
 import { ChangerTerritoire } from "./ChangerTerritoire";
 import { FilArianeKit } from "./FilArianeKit";
+import { LienOutil } from "./LienOutil";
 import { BoiteMessage, LegendesChamps, champsDe } from "./MessageKit";
 import { RisqueArgile } from "./RisqueArgile";
 import { SelecteurTerritoire } from "./SelecteurTerritoire";
@@ -62,8 +62,6 @@ interface BlocFaq {
   pour?: string[];
   test_vulnerabilite?: boolean;
 }
-
-const LIEN_FLECHE = "fr-link fr-icon-arrow-right-line fr-link--icon-right";
 
 function ConseillersAContacter({ structures }: { structures: StructureLocale[] }) {
   const { conseiller } = content;
@@ -243,9 +241,9 @@ function Messages({
           />
           <BoutonCopier cibleId={`message-${canal.id}`} label={commencer.copier} labelCopie={commencer.copie} />
           <p className="fr-mt-4w fr-mb-0">
-            <Link className={LIEN_FLECHE} href={urlOutilKit(canal.id, territoire)}>
+            <LienOutil outil={canal.id} territoire={territoire}>
               {commencer.tous_les_messages}
-            </Link>
+            </LienOutil>
           </p>
         </div>
       ))}
@@ -477,9 +475,9 @@ function FaqHabitants({
             <h2 className="fr-h3">{faq.title}</h2>
             {etat !== "hors" && (
               <p>
-                <Link className={LIEN_FLECHE} href={urlOutilKit("langage", territoire)}>
+                <LienOutil outil="langage" territoire={territoire}>
                   {faq.tous_les_elements}
-                </Link>
+                </LienOutil>
               </p>
             )}
           </div>
@@ -564,7 +562,9 @@ function Outils({ territoire }: { territoire: TerritoireKit | null }) {
                     <div className="fr-tile__body">
                       <div className="fr-tile__content">
                         <h4 className="fr-tile__title">
-                          <Link href={urlOutilKit(outil.id, territoire)}>{outil.title}</Link>
+                          <LienOutil outil={outil.id} territoire={territoire} className="">
+                            {outil.title}
+                          </LienOutil>
                         </h4>
                         <p className="fr-tile__desc">{outil.text}</p>
                       </div>

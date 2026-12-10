@@ -23,7 +23,12 @@ export function BandeauWebinaire({ textes }: { textes: TextesBandeauWebinaire })
           <p>
             <span className="fr-notice__title">{textes.title}</span>{" "}
             <span className="fr-notice__desc">{textes.text}</span>{" "}
-            <a className="fr-notice__link" href={KIT_WEBINAIRE_URL} target="_blank" rel="noopener noreferrer">
+            <a
+              className="fr-notice__link"
+              href={KIT_WEBINAIRE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={`${textes.lien_label} – nouvelle fenêtre`}>
               {textes.lien_label}
             </a>
           </p>
