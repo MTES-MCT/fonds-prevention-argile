@@ -83,7 +83,18 @@ describe("PageOutil", () => {
   });
 
   it("renvoie depuis le bulletin vers les outils qui le complètent", () => {
-    render(<PageOutil outil="bulletin" contenu={CONTENUS_OUTILS.bulletin} territoire={CHATEAUROUX} etat="pilote" />);
+    render(
+      <PageOutil
+        outil="bulletin"
+        contenu={CONTENUS_OUTILS.bulletin}
+        territoire={CHATEAUROUX}
+        etat="pilote"
+        structures={[ADIL]}
+      />
+    );
+
+    expect(message("article")).toHaveTextContent("votre conseiller local de Adil 36 qui répondra à vos questions");
+    expect(message("article")).toHaveTextContent("📞 02 00 00 00 00");
 
     expect(screen.getByRole("heading", { level: 2, name: "Pour aller plus loin" })).toBeInTheDocument();
     // Ces deux outils ne sont pas encore livrés : leurs liens, du menu comme du texte, mènent à leur fiche Notion.
