@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -104,8 +104,14 @@ function Bloc({
                     {bloc.lignes.map((ligne) => (
                       <tr key={ligne.join("|")}>
                         {ligne.map((cellule, rang) => (
-                          <td key={rang} className="whitespace-pre-line">
-                            {cellule}
+                          // Le DSFR interdit le retour à la ligne dans une cellule, et ignore les sauts de ligne du texte.
+                          <td key={rang} className="fr-cell--multiline">
+                            {cellule.split("\n").map((morceau, rangMorceau) => (
+                              <Fragment key={rangMorceau}>
+                                {rangMorceau > 0 && <br />}
+                                {morceau}
+                              </Fragment>
+                            ))}
                           </td>
                         ))}
                       </tr>
@@ -129,7 +135,8 @@ function Bloc({
       );
     case "image":
       return (
-        <figure className="fr-mb-4w max-w-[30rem]">
+        // Jamais au-delà de sa taille réelle : un QR code agrandi devient flou.
+        <figure className="fr-mb-4w" style={{ maxWidth: `min(30rem, ${bloc.largeur}px)` }}>
           <Image
             alt={bloc.alt}
             className="block w-full h-auto border border-(--border-default-grey)"
