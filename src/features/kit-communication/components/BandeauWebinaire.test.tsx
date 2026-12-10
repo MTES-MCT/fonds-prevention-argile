@@ -7,7 +7,7 @@ import { BandeauWebinaire } from "./BandeauWebinaire";
 const TEXTES = {
   title: "Participez au webinaire jeudi à 11h",
   text: "Embarquer les habitants",
-  lien_label: "Inscription ici",
+  lien_label: "Rejoindre la visio",
   fermer: "Masquer le message",
 };
 

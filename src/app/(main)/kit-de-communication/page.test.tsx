@@ -58,7 +58,7 @@ describe("page d'accueil du kit de communication des collectivités", () => {
     expect(screen.getByText(sansInsecable(content.pourquoi.sources))).toBeInTheDocument();
   });
 
-  it("ouvre l'inscription au webinaire dans une nouvelle fenêtre", () => {
+  it("ouvre la visio du webinaire dans une nouvelle fenêtre", () => {
     render(<KitDeCommunicationPage />);
 
     const bouton = screen.getByRole("link", { name: new RegExp(content.webinaire.cta_label) });
