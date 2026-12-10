@@ -2,6 +2,8 @@ import { EligibilityReason } from "../../value-objects/eligibility-reason.enum";
 import { DEPARTEMENTS_ELIGIBLES_RGA } from "@/shared/constants/rga.constants";
 import { RuleResult } from "../rule-result.types";
 
+const ZONES_ELIGIBLES: readonly string[] = ["fort", "moyen"];
+
 /**
  * Vérifie si le département est éligible (11 départements pilotes)
  */
@@ -17,17 +19,15 @@ export function checkDepartementEligible(codeDepartement: string | undefined): R
   };
 }
 
-/**
- * Vérifie si la zone d'exposition est forte
- */
-export function checkZoneForte(zoneExposition: string | null | undefined): RuleResult {
+// L'aléa moyen est éligible au même titre que l'aléa fort.
+export function checkZoneEligible(zoneExposition: string | null | undefined): RuleResult {
   if (!zoneExposition) {
-    return { passed: false, reason: EligibilityReason.ZONE_NON_FORTE };
+    return { passed: false, reason: EligibilityReason.ZONE_NON_ELIGIBLE };
   }
 
-  const passed = zoneExposition === "fort";
+  const passed = ZONES_ELIGIBLES.includes(zoneExposition);
   return {
     passed,
-    reason: passed ? undefined : EligibilityReason.ZONE_NON_FORTE,
+    reason: passed ? undefined : EligibilityReason.ZONE_NON_ELIGIBLE,
   };
 }

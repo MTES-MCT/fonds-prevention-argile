@@ -4,7 +4,7 @@ import type { EligibilityChecks } from "../../entities/eligibility-result.entity
 import {
   checkMaison,
   checkDepartementEligible,
-  checkZoneForte,
+  checkZoneEligible,
   checkAnneeConstruction,
   checkNiveaux,
   checkEtatMaison,
@@ -97,7 +97,7 @@ export function evaluateEligibility(answers: PartialRGASimulationData): {
   }
 
   if (answers.logement?.zone_dexposition !== undefined) {
-    const zoneResult = checkZoneForte(answers.logement.zone_dexposition);
+    const zoneResult = checkZoneEligible(answers.logement.zone_dexposition);
     checks.zoneForte = zoneResult.passed;
     if (!zoneResult.passed) {
       return { checks, shouldExit: true, failedAtStep: SimulateurStep.ADRESSE };
@@ -229,7 +229,7 @@ export function evaluateAllChecks(answers: PartialRGASimulationData): Eligibilit
   }
 
   if (answers.logement?.zone_dexposition !== undefined) {
-    checks.zoneForte = checkZoneForte(answers.logement.zone_dexposition).passed;
+    checks.zoneForte = checkZoneEligible(answers.logement.zone_dexposition).passed;
   }
 
   if (answers.logement?.annee_de_construction !== undefined) {

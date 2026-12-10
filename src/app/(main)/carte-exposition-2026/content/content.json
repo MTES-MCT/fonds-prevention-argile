@@ -50,11 +50,11 @@
       },
       {
         "question": "Mon logement était éligible, est-ce que la mise à jour de la carte change quelque chose ?",
-        "answer": "<p>Non. Si votre logement était déjà situé dans une zone d'exposition forte au RGA, votre éligibilité et votre dossier en cours ne sont pas affectés par cette mise à jour.</p>"
+        "answer": "<p>Non. Si votre logement était déjà situé dans une zone d'exposition forte ou moyenne au RGA, votre éligibilité et votre dossier en cours ne sont pas affectés par cette mise à jour.</p>"
       },
       {
         "question": "Cela impacte-t-il d'autres critères d'éligibilité ?",
-        "answer": "<p>Non, cette mise à jour de la carte a pour seule conséquence pour les demandeurs d'augmenter le nombre de maisons individuelles éligibles car situées en zone d'exposition forte au RGA.</p>"
+        "answer": "<p>Non, cette mise à jour de la carte a pour seule conséquence pour les demandeurs d'augmenter le nombre de maisons individuelles éligibles car situées en zone d'exposition forte ou moyenne au RGA.</p>"
       }
     ]
   }

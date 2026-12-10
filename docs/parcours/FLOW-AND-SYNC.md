@@ -1033,7 +1033,7 @@ statiquement.
 > **Corollaire côté écran agent** : l'étape adresse ne verrouille l'adresse et la carte que si
 > la simulation reprise porte déjà une **zone d'exposition** (`peutReprendreAdresseExistante`).
 > Un dossier créé sans simulation a des coordonnées mais aucun bâtiment sélectionné :
-> verrouillé, il condamnait l'agent à un « Zone d'exposition forte : NON » incorrigible, la
+> verrouillé, il condamnait l'agent à un « Zone d'exposition forte ou moyenne : NON » incorrigible, la
 > carte verrouillée n'interrogeant plus la BDNB. Le prédicat reconnaît une sélection réelle à
 > **deux marqueurs, dont un seul suffit** : une zone renseignée, ou un identifiant **RNB**. Le
 > second couvre le cas « hors zone argileuse », où la zone vaut légitimement `null` — et il

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { checkDepartementEligible, checkZoneForte } from "./zone-argile.rules";
+import { checkDepartementEligible, checkZoneEligible } from "./zone-argile.rules";
 import { EligibilityReason } from "../../value-objects/eligibility-reason.enum";
 
 describe("zone-argile.rules", () => {
@@ -31,35 +31,35 @@ describe("zone-argile.rules", () => {
     });
   });
 
-  describe("checkZoneForte", () => {
+  describe("checkZoneEligible", () => {
     it("retourne passed pour zone forte", () => {
-      const result = checkZoneForte("fort");
+      const result = checkZoneEligible("fort");
       expect(result.passed).toBe(true);
       expect(result.reason).toBeUndefined();
     });
 
-    it("retourne failed pour zone moyenne", () => {
-      const result = checkZoneForte("moyen");
-      expect(result.passed).toBe(false);
-      expect(result.reason).toBe(EligibilityReason.ZONE_NON_FORTE);
+    it("retourne passed pour zone moyenne", () => {
+      const result = checkZoneEligible("moyen");
+      expect(result.passed).toBe(true);
+      expect(result.reason).toBeUndefined();
     });
 
     it("retourne failed pour zone faible", () => {
-      const result = checkZoneForte("faible");
+      const result = checkZoneEligible("faible");
       expect(result.passed).toBe(false);
-      expect(result.reason).toBe(EligibilityReason.ZONE_NON_FORTE);
+      expect(result.reason).toBe(EligibilityReason.ZONE_NON_ELIGIBLE);
     });
 
     it("retourne failed pour undefined", () => {
-      const result = checkZoneForte(undefined);
+      const result = checkZoneEligible(undefined);
       expect(result.passed).toBe(false);
-      expect(result.reason).toBe(EligibilityReason.ZONE_NON_FORTE);
+      expect(result.reason).toBe(EligibilityReason.ZONE_NON_ELIGIBLE);
     });
 
     it("retourne failed pour null (hors zone argileuse)", () => {
-      const result = checkZoneForte(null);
+      const result = checkZoneEligible(null);
       expect(result.passed).toBe(false);
-      expect(result.reason).toBe(EligibilityReason.ZONE_NON_FORTE);
+      expect(result.reason).toBe(EligibilityReason.ZONE_NON_ELIGIBLE);
     });
   });
 });

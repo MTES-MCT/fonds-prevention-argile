@@ -1,7 +1,7 @@
 import {
   checkDepartementEligible,
   checkNonMitoyen,
-  checkZoneForte,
+  checkZoneEligible,
 } from "@/features/simulateur/domain/rules/eligibility";
 import type { PartialVulnerabiliteReponses, ReponseAleaRga } from "../types/vulnerabilite-reponses.types";
 
@@ -13,7 +13,7 @@ interface ElementsEligibiliteFonds {
 
 /**
  * Le logement remplit-il les critères d'éligibilité au fonds que ce simulateur connaît
- * (département, aléa fort, maison non mitoyenne) ? Les règles sont celles du simulateur
+ * (département, aléa fort ou moyen, maison non mitoyenne) ? Les règles sont celles du simulateur
  * d'éligibilité, jamais recodées ici.
  */
 export function remplitCriteresEligibiliteFondsDepuis({
@@ -25,7 +25,7 @@ export function remplitCriteresEligibiliteFondsDepuis({
 
   return (
     checkDepartementEligible(codeDepartement ?? undefined).passed &&
-    checkZoneForte(aleaRga).passed &&
+    checkZoneEligible(aleaRga).passed &&
     checkNonMitoyen(mitoyen).passed
   );
 }
