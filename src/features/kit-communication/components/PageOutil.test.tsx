@@ -65,7 +65,8 @@ describe("PageOutil", () => {
       screen.getByText("Prévoyez l'accord écrit de la personne pour la citation et le prénom.")
     ).toBeInTheDocument();
     expect(message("temoignage")).not.toHaveTextContent("accord écrit");
-    expect(screen.getByText(content.commencer.legende_complete)).toBeInTheDocument();
+    // Rien n'y vient du territoire : seul le surlignage « à compléter » est annoncé.
+    expect(screen.queryByText(content.commencer.legende_complete)).not.toBeInTheDocument();
     expect(screen.getByText(content.commencer.legende_a_completer)).toBeInTheDocument();
   });
 
