@@ -102,7 +102,7 @@ export const REGISTRE_ROUTES: Record<string, DeclarationRoute> = {
     protection: "publique",
     debit: "lecture",
     justification:
-      "Donnée géographique publique : niveau d'aléa argile pour un point, utilisé par le simulateur anonyme.",
+      "Donnée géographique publique : aléa argile de la parcelle sous un point, utilisé par le simulateur anonyme.",
   },
   "api/webhooks/brevo › POST": {
     protection: "secret",

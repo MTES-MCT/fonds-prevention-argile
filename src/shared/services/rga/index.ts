@@ -1,1 +1,1 @@
-export { getAleaByCoordinates } from "./rga-alea.service";
+export { getAleaByCoordinates, releverAlea, type ReleveAlea } from "./rga-alea.service";

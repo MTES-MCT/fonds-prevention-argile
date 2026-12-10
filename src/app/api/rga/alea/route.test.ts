@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-vi.mock("@/shared/services/rga", () => ({ getAleaByCoordinates: vi.fn(async () => "fort") }));
+vi.mock("@/shared/services/rga", () => ({
+  getAleaByCoordinates: vi.fn(async () => ({ alea: "fort", aleaAuPoint: "moyen" })),
+}));
 
 import { getAleaByCoordinates } from "@/shared/services/rga";
 import { DEBITS, reinitialiserDebits } from "@/shared/services/limitation-debit/limitation-debit";
@@ -15,10 +17,10 @@ describe("GET /api/rga/alea", () => {
     reinitialiserDebits();
   });
 
-  it("coordonnées valides → niveau d'aléa", async () => {
+  it("coordonnées valides → aléa de la parcelle et aléa du point", async () => {
     const reponse = await appeler("?lat=46.81&lon=1.69");
 
-    expect(await reponse.json()).toEqual({ alea: "fort" });
+    expect(await reponse.json()).toEqual({ alea: "fort", aleaAuPoint: "moyen" });
     expect(getAleaByCoordinates).toHaveBeenCalledWith(46.81, 1.69);
   });
 
