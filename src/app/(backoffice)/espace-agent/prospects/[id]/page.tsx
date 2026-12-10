@@ -12,7 +12,8 @@ import { Status } from "@/shared/domain/value-objects/status.enum";
 import { ActionsRealisees } from "../../shared";
 import { VulnerabiliteDossier } from "../../shared/components/VulnerabiliteDossier";
 import { SituationParticulier } from "@/shared/domain/value-objects/situation-particulier.enum";
-import { ArchiveProspectButton } from "./components/ArchiveProspectButton";
+import { ArchivageProspectActions } from "./components/ArchivageProspectActions";
+import { CalloutProspectArchive } from "./components/CalloutProspectArchive";
 import { CalloutSimulationAEffectuer } from "./components/CalloutSimulationAEffectuer";
 import { RenvoyerInvitationButton } from "../../shared";
 import { QualificationSection } from "./components/qualification/QualificationSection";
@@ -54,6 +55,7 @@ export default async function ProspectDetailPage({ params, searchParams }: PageP
   }
 
   const prospect = result.data;
+  const estArchive = prospect.situationParticulier === SituationParticulier.ARCHIVE;
   const nomComplet = formatNomComplet(prospect.particulier.prenom, prospect.particulier.nom);
 
   // Pièces à prévoir pour l'étape courante, tirées de la démarche DN correspondante.
@@ -121,16 +123,20 @@ export default async function ProspectDetailPage({ params, searchParams }: PageP
         <div className="fr-mb-4w">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
             <h1 className="fr-h2 fr-mb-2w">{nomComplet}</h1>
-            {prospect.situationParticulier !== SituationParticulier.ARCHIVE && (
-              <ArchiveProspectButton parcoursId={prospect.parcoursId} />
-            )}
+            <ArchivageProspectActions
+              parcoursId={prospect.parcoursId}
+              estArchive={estArchive}
+              peutAgir={prospect.peutAgirCommeResponsable}
+            />
           </div>
           <div className="fr-badges-group">
-            {prospect.situationParticulier === SituationParticulier.ARCHIVE ? (
+            {estArchive ? (
               // Dossier archivé : un seul badge "Archivé". Évite d'afficher
               // "Invitation envoyée" ou autres labels step trompeurs sur un
               // dossier qui n'a pas vocation à progresser.
-              <p className="fr-badge fr-badge--error">Archivé le {formatDateShort(prospect.createdAt.toISOString())}</p>
+              <p className="fr-badge fr-badge--error">
+                {prospect.archivedAt ? `Archivé le ${formatDateShort(prospect.archivedAt.toISOString())}` : "Archivé"}
+              </p>
             ) : (
               <>
                 <p className="fr-badge fr-badge--new">
@@ -149,6 +155,13 @@ export default async function ProspectDetailPage({ params, searchParams }: PageP
         {/* Section informations */}
         <div className="fr-grid-row fr-grid-row--gutters">
           <div className="fr-col-12 fr-col-md-8">
+            {estArchive && (
+              <CalloutProspectArchive
+                archivedAt={prospect.archivedAt}
+                archiveReason={prospect.archiveReason}
+                peutDesarchiver={prospect.peutAgirCommeResponsable}
+              />
+            )}
             {/* Invitation envoyée mais compte pas encore réclamé → renvoi possible. */}
             {!prospect.hasUserClaimed && prospect.invitationSentAt && (
               <RenvoyerInvitationButton parcoursId={prospect.parcoursId} email={prospect.particulier.email} />

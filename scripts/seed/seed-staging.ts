@@ -68,6 +68,7 @@ const FAKE_PARCOURS_FILES = [
   "13-amo-av-arrete-2026.sql",
   "14-dossiers-amo-hybrides.sql",
   "15-demandeurs-proches.sql",
+  "16-chronologie-dossiers.sql",
 ];
 
 // ============================================================================
