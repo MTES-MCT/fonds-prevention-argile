@@ -531,10 +531,10 @@ Trois règles à connaître :
 **Tranche de revenus et taux de subvention.** Deux annotations de plus, calculées depuis le
 formulaire DN seul (`calculerTrancheDossier`, `domain/tranche-revenu/`) :
 
-| Annotation         | Type DN          | Valeur                                                                    |
-| ------------------ | ---------------- | ------------------------------------------------------------------------- |
-| Tranche de revenus | liste déroulante | `TMO`, `MO`, `INT`, `Hors plafond`, `Non calculable` (libellés exacts)    |
-| Taux de subvention | nombre entier    | `90`, `85`, `70` (phases étude et travaux), `0` hors plafond, non calculé |
+| Annotation         | Type DN          | Valeur                                                                 |
+| ------------------ | ---------------- | ---------------------------------------------------------------------- |
+| Tranche de revenus | liste déroulante | `TMO`, `MO`, `INT`, `Hors plafond`, `Non calculable` (libellés exacts) |
+| Taux de subvention | nombre entier    | `90`, `85`, `70` (phase étude), `0` hors plafond, non calculé          |
 
 - **Un nombre ne se vide pas par l'API** (`AnnotationValueInput` est `@oneOf`, `null` refusé) :
   un taux devenu incalculable reste en place, la tranche affichant « Non calculable ». Un taux
@@ -548,8 +548,9 @@ formulaire DN seul (`calculerTrancheDossier`, `domain/tranche-revenu/`) :
 - **Île-de-France lue sur le département de la commune** déclarée dans DN (le champ « Commune »
   expose `departement.code`, pas la région). Le contrôle de l'avis l'emploie aussi pour chiffrer
   un écart : un dossier n'a qu'un barème, plus celui de la simulation FPA.
-- **Taux** : `TAUX_SUBVENTION` reprend le tableau « Taux de subvention de l'État » de la page
-  d'accueil ; un test échoue si les deux divergent.
+- **Taux** : `TAUX_SUBVENTION` reprend la ligne « Phase étude » du tableau « Taux de subvention de
+  l'État » de la page d'accueil ; un test échoue si les deux divergent. La phase travaux a ses
+  propres taux depuis décembre 2026 (95, 95 et 85 %), que l'annotation ne porte pas.
 
 **Lien Google Maps et zone d'aléa de la maison.** Deux annotations de plus, tirées de l'adresse du
 **dépôt** (« Adresse postale de la maison », texte libre, et « Commune »), que le demandeur a pu
