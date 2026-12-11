@@ -8,7 +8,7 @@ type Logement = PartialRGASimulationData["logement"];
  *
  * La vraie question est : **un bâtiment a-t-il déjà été sélectionné sur la carte ?** Un dossier
  * créé par un Aller-vers « sans simulation » porte l'adresse et ses coordonnées, mais n'a jamais
- * vu la carte : le verrouiller condamnait l'agent à un « Zone d'exposition forte : NON »
+ * vu la carte : le verrouiller condamnait l'agent à un « Zone d'exposition forte ou moyenne : NON »
  * qu'aucune saisie ne pouvait corriger, la carte verrouillée n'interrogeant plus la BDNB.
  *
  * D'où les deux marqueurs d'une sélection réelle, dont **un seul suffit** :

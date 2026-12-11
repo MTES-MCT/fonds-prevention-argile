@@ -16,7 +16,7 @@ export type TypeMenage = (typeof TYPES_MENAGE)[keyof typeof TYPES_MENAGE];
 
 type TypeMenageEligible = typeof TYPES_MENAGE.TMO | typeof TYPES_MENAGE.MO | typeof TYPES_MENAGE.INT;
 
-// Taux des phases étude et travaux, repris du tableau « Taux de subvention de l'État » de la page d'accueil.
+// Taux de la phase étude, repris du tableau « Taux de subvention de l'État » de la page d'accueil.
 export const TAUX_SUBVENTION: Record<TypeMenageEligible, number> = {
   [TYPES_MENAGE.TMO]: 90,
   [TYPES_MENAGE.MO]: 85,

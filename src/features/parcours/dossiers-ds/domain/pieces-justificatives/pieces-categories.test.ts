@@ -53,7 +53,7 @@ describe("mentionObligation", () => {
   });
 
   it("fait primer la condition sur `required`, dans les deux sens", () => {
-    const condition = { libelle: "Obligatoire uniquement si indivision" };
+    const condition = { libelle: "Uniquement sans document officiel indiquant l'année de construction" };
     expect(mentionObligation({ required: true, condition })).toBe(condition.libelle);
     expect(mentionObligation({ required: false, condition })).toBe(condition.libelle);
   });

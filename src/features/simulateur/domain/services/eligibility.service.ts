@@ -118,7 +118,7 @@ export const EligibilityService = {
 function getReasonFromChecks(checks: EligibilityChecks): EligibilityReason | null {
   if (checks.maison === false) return EligibilityReason.APPARTEMENT;
   if (checks.departementEligible === false) return EligibilityReason.DEPARTEMENT_NON_ELIGIBLE;
-  if (checks.zoneForte === false) return EligibilityReason.ZONE_NON_FORTE;
+  if (checks.zoneForte === false) return EligibilityReason.ZONE_NON_ELIGIBLE;
   if (checks.anneeConstruction === false) return EligibilityReason.CONSTRUCTION_RECENTE;
   if (checks.niveaux === false) return EligibilityReason.TROP_DE_NIVEAUX;
   if (checks.etatMaisonEligible === false) return EligibilityReason.MAISON_TROP_ENDOMMAGEE;

@@ -244,14 +244,14 @@ describe("SimulationService", () => {
     it("évalue l'éligibilité à la dernière étape (REVENUS → RESULTAT)", () => {
       let state = SimulationService.start(SimulationService.create());
 
-      // Parcours complet non éligible (zone moyen)
+      // Parcours complet non éligible (zone faible)
       state = SimulationService.submitAnswer(state, { logement: { type: "maison" } }, SKIP_EARLY_EXIT);
       state = SimulationService.submitAnswer(
         state,
         {
           logement: {
             code_departement: "47",
-            zone_dexposition: "moyen",
+            zone_dexposition: "faible",
             code_region: "75",
           },
         },
