@@ -31,10 +31,18 @@ const bloc = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("affiche") }),
 ]);
 
+/** Image posée dans un message, copiée avec lui : le QR code d'un article de bulletin. */
+const paragrapheImage = z.strictObject({
+  image: z.string().startsWith("/"),
+  alt: z.string(),
+  largeur: z.number().int().positive(),
+  hauteur: z.number().int().positive(),
+});
+
 const message = z.strictObject({
   id: z.string(),
   title: z.string(),
-  paragraphes: z.array(z.string()).min(1),
+  paragraphes: z.array(z.union([z.string(), paragrapheImage])).min(1),
   contact: z.boolean().optional(),
   note: z.string().optional(),
 });
@@ -53,5 +61,8 @@ export const schemaContenuOutil = z.strictObject({
 
 export type LienBloc = z.infer<typeof lienBloc>;
 export type BlocOutil = z.infer<typeof bloc>;
+export type ParagrapheImage = z.infer<typeof paragrapheImage>;
+/** Texte, intertitre (`# `, `## `) ou image ; `**…**` met en gras dans un texte. */
+export type ParagrapheMessage = string | ParagrapheImage;
 export type MessageOutil = z.infer<typeof message>;
 export type ContenuOutil = z.infer<typeof schemaContenuOutil>;
