@@ -46,6 +46,7 @@ CREATE FUNCTION pg_temp.motif_archivage(raison text) RETURNS text LANGUAGE sql I
     messages(v) AS (VALUES
       ('Le Fonds Prévention Argile concerne uniquement les maisons individuelles.'),
       ('Votre logement n''est pas situé dans une zone d''aléa argile fort.'),
+      ('Votre logement n''est pas situé dans une zone d''aléa argile fort ou moyen.'),
       ('Votre département ne fait pas partie des 11 départements pilotes.'),
       ('Votre maison doit avoir été construite il y a au moins 15 ans.'),
       ('Votre maison ne doit pas avoir plus de 3 niveaux.'),
