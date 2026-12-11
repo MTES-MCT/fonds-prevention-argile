@@ -1,4 +1,10 @@
 {
+  "notice": {
+    "title": "Nouveauté",
+    "description": "Les maisons en zone d'aléa moyen deviennent éligibles et la phase travaux est mieux financée.",
+    "more": "En savoir plus",
+    "more_link": "/evolutions-du-dispositif"
+  },
   "logement_concerne_section": {
     "image": {
       "alt": "Fonds prévention argile - Un service de l'État",
