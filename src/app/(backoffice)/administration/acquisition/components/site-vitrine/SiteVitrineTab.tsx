@@ -49,11 +49,14 @@ export default function SiteVitrineTab({ stats, loading }: SiteVitrineTabProps) 
     if (!visitesTriees.length) return null;
 
     // "week"/"month" : chaque point est le début d'une semaine/mois, pas un jour isolé
-    const datesFormatees = visitesTriees.map((v) =>
-      granularite === "month"
-        ? new Date(v.date).toLocaleDateString("fr-FR", { month: "short", year: "2-digit" })
-        : new Date(v.date).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })
-    );
+    const datesFormatees = visitesTriees.map((v) => {
+      const libelle =
+        granularite === "month"
+          ? new Date(v.date).toLocaleDateString("fr-FR", { month: "short", year: "2-digit" })
+          : new Date(v.date).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
+      // dsfr-chart ne sait pas styler un tronçon : le pas partiel se signale dans son libellé.
+      return v.enCours ? `${libelle} (en cours)` : libelle;
+    });
     const visitesValues = visitesTriees.map((v) => v.visites);
 
     return {
@@ -63,6 +66,9 @@ export default function SiteVitrineTab({ stats, loading }: SiteVitrineTabProps) 
   }, [visitesTriees, granularite]);
 
   const labelGranularite = granularite === "week" ? "par semaine" : granularite === "month" ? "par mois" : "par jour";
+  const pasEnCours =
+    granularite === "week" ? "la semaine en cours" : granularite === "month" ? "le mois en cours" : "aujourd'hui";
+  const mentionEnCours = visitesTriees.at(-1)?.enCours ? `. Le dernier point, ${pasEnCours}, est partiel` : "";
 
   return (
     <div>
@@ -123,6 +129,7 @@ export default function SiteVitrineTab({ stats, loading }: SiteVitrineTabProps) 
           </h2>
           <p className="fr-text--sm fr-mb-0 fr-mt-1v" style={{ color: "var(--text-mention-grey)" }}>
             Visites sur l&apos;ensemble du site, {labelGranularite}
+            {mentionEnCours}
           </p>
         </div>
         <div className="fr-p-2w">

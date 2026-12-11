@@ -39,18 +39,13 @@ export function getGranulariteEvolution(periodeId: PeriodeId): GranulariteEvolut
   return "jour";
 }
 
-/** Fenêtre du graphique d'évolution : glissante au jour, en semaines ou mois complets au-delà. */
+/** Fenêtre du graphique d'évolution : du premier pas pris en entier jusqu'au pas en cours compris. */
 export function getFenetreEvolution(periodeId: PeriodeId, maintenant: Date = new Date()): FenetreEvolution {
   const granularite = getGranulariteEvolution(periodeId);
   const debutPeriode = getDateDebutPeriode(periodeId, maintenant);
-  if (granularite === "jour") {
-    return { granularite, debut: debutPeriode, fin: pasSuivant(debutDuPas(maintenant, "jour"), "jour") };
-  }
-  // Un pas partiel ferait croire à une chute : le premier est pris en entier, celui en cours écarté.
+  const fin = pasSuivant(debutDuPas(maintenant, granularite), granularite);
+  if (granularite === "jour") return { granularite, debut: debutPeriode, fin };
+  // Un premier pas partiel ferait croire à une chute : il est pris en entier.
   const debut = debutDuPas(debutPeriode, granularite);
-  return {
-    granularite,
-    debut: debut < SERVICE_START_DATE ? SERVICE_START_DATE : debut,
-    fin: debutDuPas(maintenant, granularite),
-  };
+  return { granularite, debut: debut < SERVICE_START_DATE ? SERVICE_START_DATE : debut, fin };
 }

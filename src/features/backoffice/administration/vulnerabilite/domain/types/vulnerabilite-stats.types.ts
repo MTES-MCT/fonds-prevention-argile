@@ -24,6 +24,8 @@ export interface PointEvolutionSimulations {
   /** Premier jour du pas (jour, lundi ou 1er du mois), au format AAAA-MM-JJ. */
   date: string;
   simulations: number;
+  /** Pas pas encore terminé : sa valeur monte encore. */
+  enCours?: boolean;
 }
 
 export interface EvolutionSimulations {

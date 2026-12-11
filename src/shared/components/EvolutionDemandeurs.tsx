@@ -35,12 +35,12 @@ export function EvolutionDemandeurs({ evolution }: EvolutionDemandeursProps) {
     };
   }, [evolution.labels, seriesVisibles]);
 
-  const pas = {
-    jour: "jour",
-    semaine: "semaine (lundi), hors semaine en cours",
-    mois: "mois, hors mois en cours",
-  }[evolution.granularite];
-  const sousTitre = `Comptes créés, dossiers d'éligibilité et demandes de paiement du diagnostic acceptés par la DDT, par ${pas}`;
+  const pas = { jour: "jour", semaine: "semaine (lundi)", mois: "mois" }[evolution.granularite];
+  const enCours = { jour: "le jour", semaine: "la semaine", mois: "le mois" }[evolution.granularite];
+  const mentionEnCours = evolution.dernierPasEnCours
+    ? `. Le dernier point est ${enCours} en cours : il est partiel`
+    : "";
+  const sousTitre = `Comptes créés, dossiers d'éligibilité et demandes de paiement du diagnostic acceptés par la DDT, par ${pas}${mentionEnCours}`;
 
   return (
     <div className="fr-mb-6w">

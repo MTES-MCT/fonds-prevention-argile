@@ -19,28 +19,30 @@ describe("EvolutionSimulationsCard", () => {
       ],
     });
 
-    expect(screen.getByText("Aucune simulation sur les semaines complètes de la période.")).toBeInTheDocument();
+    expect(screen.getByText("Aucune simulation sur la période.")).toBeInTheDocument();
     expect(container.querySelector("line-chart")).toBeNull();
   });
 
-  it("annonce aussi l'absence de pas complet, sans point à tracer", () => {
+  it("annonce aussi l'absence de simulation, sans point à tracer", () => {
     rendre({ granularite: "month", points: [] });
 
-    expect(screen.getByText("Aucune simulation sur les mois complets de la période.")).toBeInTheDocument();
+    expect(screen.getByText("Aucune simulation sur la période.")).toBeInTheDocument();
   });
 
-  it("trace les points et précise que le pas en cours est exclu", () => {
+  it("trace le pas en cours et le signale comme partiel", () => {
     const { container } = rendre({
       granularite: "day",
       points: [
         { date: "2026-11-08", simulations: 3 },
-        { date: "2026-11-09", simulations: 0 },
+        { date: "2026-11-09", simulations: 0, enCours: true },
       ],
     });
 
-    expect(screen.getByText("Nombre de simulations réalisées par jour, aujourd'hui exclu")).toBeInTheDocument();
+    expect(
+      screen.getByText("Nombre de simulations réalisées par jour. Le dernier point, aujourd'hui, est partiel")
+    ).toBeInTheDocument();
     const graphe = container.querySelector("line-chart");
-    expect(graphe?.getAttribute("x")).toBe('[["08/11","09/11"]]');
+    expect(graphe?.getAttribute("x")).toBe('[["08/11","09/11 (en cours)"]]');
     expect(graphe?.getAttribute("y")).toBe("[[3,0]]");
   });
 });

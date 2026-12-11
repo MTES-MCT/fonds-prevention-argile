@@ -1,5 +1,7 @@
 import { FunnelStatistiques } from "./matomo-funnels.types";
-import { GranulariteVisites } from "./matomo.types";
+import { GranulariteVisites, VisiteParJour } from "./matomo.types";
+
+export type { VisiteParJour };
 
 /**
  * Statistiques globales de l'application
@@ -89,19 +91,4 @@ export interface Statistiques {
    * Null si les données ne sont pas disponibles ou si l'accès est restreint
    */
   funnelSimulateurRGA: FunnelStatistiques | null;
-}
-
-/**
- * Visites pour un jour donné
- */
-export interface VisiteParJour {
-  /**
-   * Date au format YYYY-MM-DD
-   */
-  date: string;
-
-  /**
-   * Nombre de visites ce jour-là
-   */
-  visites: number;
 }
