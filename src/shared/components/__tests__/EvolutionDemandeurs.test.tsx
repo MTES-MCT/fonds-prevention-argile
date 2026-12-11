@@ -6,13 +6,14 @@ import { EvolutionDemandeurs } from "../EvolutionDemandeurs";
 vi.mock("@/shared/hooks/useDsfrChart", () => ({ useDsfrChart: () => true }));
 
 const evolution = {
-  labels: ["nov. 2026", "déc. 2026"],
+  labels: ["nov. 2026", "déc. 2026 (en cours)"],
   series: [
     { nom: "Comptes créés", counts: [3, 4] },
     { nom: "Éligibilités acceptées", counts: [1, 0] },
     { nom: "Paiements du diagnostic acceptés", counts: [0, 2] },
   ],
   granularite: "mois" as const,
+  dernierPasEnCours: true,
 };
 
 const nomsAffiches = (container: HTMLElement) =>
@@ -39,6 +40,11 @@ describe("EvolutionDemandeurs", () => {
     ]);
     await userEvent.click(screen.getByLabelText("Éligibilités acceptées"));
     expect(nomsAffiches(container)).toHaveLength(3);
+  });
+
+  it("prévient que le dernier point est partiel", () => {
+    render(<EvolutionDemandeurs evolution={evolution} />);
+    expect(screen.getByText(/Le dernier point est le mois en cours : il est partiel/)).toBeTruthy();
   });
 
   it("le dit quand toutes les courbes sont masquées", async () => {
