@@ -1,0 +1,25 @@
+{
+  "lead": "Une affiche A4 à imprimer pour l'accueil de la mairie, les commerces ou les salles d'attente.",
+  "blocs": [
+    {
+      "type": "affiche"
+    },
+    {
+      "type": "titre",
+      "texte": "Un autre modèle à adapter"
+    },
+    {
+      "type": "texte",
+      "texte": "Voici un modèle d'affiche réalisé pour le CAUE du Gers, à l'occasion du Salon de l'habitat. Vous pouvez le dupliquer sur Canva et l'adapter à votre département."
+    },
+    {
+      "type": "liens",
+      "liens": [
+        {
+          "label": "Ouvrir le modèle sur Canva",
+          "href": "https://canva.link/pwrivlag202412y"
+        }
+      ]
+    }
+  ]
+}

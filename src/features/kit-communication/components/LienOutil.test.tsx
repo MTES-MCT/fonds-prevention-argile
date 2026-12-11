@@ -10,13 +10,13 @@ const INDRE = { type: "departement" as const, nom: "Indre", code: "36", codesDep
 
 describe("LienOutil", () => {
   it("ouvre la fiche Notion d'un outil non livré dans un nouvel onglet", () => {
-    render(<LienOutil outil="affiche">Affiche</LienOutil>);
+    render(<LienOutil outil="flyers">Flyers</LienOutil>);
 
-    const lien = screen.getByRole("link", { name: "Affiche" });
-    expect(lien).toHaveAttribute("href", expect.stringContaining("notion.site/Affiche-"));
+    const lien = screen.getByRole("link", { name: "Flyers" });
+    expect(lien).toHaveAttribute("href", expect.stringContaining("notion.site/Flyers-"));
     expect(lien).toHaveAttribute("target", "_blank");
     expect(lien).toHaveAttribute("rel", "noopener noreferrer");
-    expect(lien).toHaveAttribute("title", "Affiche – nouvelle fenêtre");
+    expect(lien).toHaveAttribute("title", "Flyers – nouvelle fenêtre");
   });
 
   it("ouvre aussi dans un nouvel onglet le kit Notion, où mène un outil sans fiche", () => {

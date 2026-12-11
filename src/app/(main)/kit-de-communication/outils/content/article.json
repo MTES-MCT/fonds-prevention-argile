@@ -1,0 +1,50 @@
+{
+  "lead": "Un texte complet pour la page de votre site consacrée au risque argile. Copiez les blocs dans l'ordre, et complétez-les si besoin.",
+  "messages": [
+    {
+      "id": "introduction",
+      "title": "Titre et introduction",
+      "note": "Le lien « Tester ma maison » peut prendre la forme d'un bouton sur votre page.",
+      "paragraphes": [
+        "# Protéger nos maisons face à la sécheresse et au phénomène RGA",
+        "Après les sécheresses suivies de pluies, de plus en plus de maisons se fissurent. Un test gratuit de 5 minutes aide à repérer ce qui rend la vôtre vulnérable.",
+        "👉 **Tester ma maison** : https://fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga?mtm_medium=pageweb"
+      ]
+    },
+    {
+      "id": "phenomene",
+      "title": "Le phénomène en bref",
+      "note": "Vous pouvez y ajouter une infographie des trois facteurs, avec ce texte alternatif : « Les trois facteurs de vulnérabilité d'une maison au RGA : le sol, la structure de la maison et l'environnement proche. »",
+      "paragraphes": [
+        "## Le phénomène en bref",
+        "Les sols argileux se rétractent quand ils sèchent et gonflent quand ils se réhumidifient. Ces mouvements peuvent fragiliser les fondations et fissurer les murs : c'est le retrait-gonflement des argiles (RGA). Il concerne 12,1 millions de maisons en France, et le changement climatique amplifie le phénomène. Le risque dépend de trois facteurs : le sol, la structure de la maison et son environnement proche.",
+        "Le test ne remplace pas un diagnostic réalisé par un professionnel. Il donne un bilan et des pistes d'action."
+      ]
+    },
+    {
+      "id": "fonds",
+      "title": "Le Fonds de prévention argile",
+      "contact": true,
+      "paragraphes": [
+        "## Le Fonds de prévention argile",
+        "[Le département] fait partie des onze départements où l'État expérimente un fonds qui peut financer, sous conditions et selon les ressources du foyer, un diagnostic de vulnérabilité et des travaux de prévention. Un conseiller local gratuit vous explique la démarche.",
+        "Vérifiez votre éligibilité : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=pageweb",
+        "Le simulateur donne une première indication, pas une garantie d'aide.",
+        "Contact du conseiller local :"
+      ]
+    }
+  ],
+  "suite": {
+    "title": "Pour aller plus loin",
+    "liens": [
+      {
+        "texte": "Pour afficher le simulateur d'éligibilité directement dans votre page :",
+        "outil": "integrer"
+      },
+      {
+        "texte": "Des visuels pour illustrer la page :",
+        "outil": "visuels"
+      }
+    ]
+  }
+}

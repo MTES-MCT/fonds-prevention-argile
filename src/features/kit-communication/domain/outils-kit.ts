@@ -20,7 +20,7 @@ export function trouverOutil(id: string): { outil: OutilKit; categorie: Categori
   return null;
 }
 
-/** Valeurs des champs entre crochets pour un territoire : la structure locale, et le département d'un territoire éligible. */
+/** Valeurs des champs entre crochets pour un territoire : la structure locale, puis le département et la commune d'un territoire éligible. */
 export function valeursDuTerritoire(
   territoire: TerritoireKit | null,
   etat: EtatKit,
@@ -30,5 +30,9 @@ export function valeursDuTerritoire(
   const code = territoire?.codesDepartement[0];
   if (etat !== "pilote" || !code) return valeurs;
 
-  return { ...valeurs, "[dans votre département]": lieuDepartement(code, getDepartementName(code)) };
+  return {
+    ...valeurs,
+    "[dans votre département]": lieuDepartement(code, getDepartementName(code)),
+    ...(territoire.type === "commune" && { "[nom de la commune]": territoire.nom }),
+  };
 }
