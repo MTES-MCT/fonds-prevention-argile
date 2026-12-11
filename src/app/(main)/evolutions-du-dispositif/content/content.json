@@ -4,33 +4,46 @@
     "current": "Nouveauté décembre 2026 - Évolutions du dispositif"
   },
   "hero": {
-    "title": "Le Fonds prévention argile évolue : plus de maisons éligibles et une phase travaux mieux financée",
-    "source": "Mise à jour de décembre 2026",
-    "intro": [
-      "Depuis le lancement de l'expérimentation, propriétaires, conseillers locaux, accompagnateurs et collectivités nous ont fait part de leurs retours. L'État les a entendus et ajuste à nouveau les règles du dispositif, pour que davantage de propriétaires puissent passer à l'action, et plus facilement.",
-      "Deux évolutions principales : les maisons situées en zone d'aléa moyen deviennent éligibles, et la phase travaux est mieux prise en charge, avec des taux de subvention et des plafonds relevés."
-    ],
+    "badge": "Nouveauté décembre 2026",
+    "title": "Le Fonds prévention argile évolue",
+    "intro": "À l'écoute des propriétaires et des acteurs de terrain, l'État simplifie le passage à l'action : plus de maisons éligibles, des travaux mieux financés.",
     "cta_label": "Vérifier mon éligibilité",
-    "cta_url": "/simulateur"
+    "cta_url": "/simulateur",
+    "chiffres": [
+      { "ancre": "#zone", "chiffre": "Aléa moyen", "detail": "désormais éligible", "icone": "fr-icon-map-pin-2-line" },
+      {
+        "ancre": "#travaux",
+        "chiffre": "Jusqu'à 95 %",
+        "detail": "de subvention en phase travaux",
+        "icone": "fr-icon-hammer-line"
+      },
+      {
+        "ancre": "#avances",
+        "chiffre": "Avances et acomptes",
+        "detail": "pour tous, sur les deux phases",
+        "icone": "fr-icon-calendar-check-line"
+      }
+    ]
   },
   "evolutions": {
-    "title": "Ce qui change pour vous",
     "zone": {
+      "id": "zone",
       "numero": "1",
       "title": "Les maisons en zone d'aléa moyen deviennent éligibles",
-      "description": "Jusqu'ici, seules les maisons situées en zone d'aléa fort pouvaient bénéficier du fonds. Les maisons en zone d'aléa moyen le peuvent désormais, aux mêmes conditions.",
+      "description": "Aux mêmes conditions que les maisons en zone d'aléa fort.",
       "niveaux": [
         { "alea": "fort", "label": "Aléa fort", "statut": "Éligible", "nouveau": false },
         { "alea": "moyen", "label": "Aléa moyen", "statut": "Éligible", "nouveau": true },
         { "alea": "faible", "label": "Aléa faible", "statut": "Non éligible", "nouveau": false }
       ],
       "chiffre": "12,1 millions",
-      "chiffre_detail": "de maisons individuelles sont situées en zone d'exposition moyenne ou forte, soit 61,5 % des maisons individuelles."
+      "chiffre_detail": "de maisons individuelles en zone d'exposition moyenne ou forte"
     },
     "travaux": {
+      "id": "travaux",
       "numero": "2",
       "title": "La phase travaux est mieux financée",
-      "description": "Les taux de subvention de l'État augmentent pour tous les ménages éligibles, et les plafonds de l'accompagnement pendant les travaux sont relevés.",
+      "description": "Taux de subvention et plafonds relevés pour tous les ménages éligibles.",
       "tranches": [
         { "cle": "tres_modeste", "badge": "TMO", "label": "Très modeste", "badgeColor": "fr-badge--blue-ecume" },
         { "cle": "modeste", "badge": "MO", "label": "Modeste", "badgeColor": "fr-badge--yellow-moutarde" },
@@ -38,7 +51,7 @@
       ],
       "taux": [
         {
-          "title": "Taux de subvention de la phase travaux",
+          "title": "Phase travaux",
           "valeurs": {
             "tres_modeste": { "avant": 90, "apres": 95 },
             "modeste": { "avant": 85, "apres": 95 },
@@ -46,7 +59,7 @@
           }
         },
         {
-          "title": "Taux de subvention des travaux de prévention",
+          "title": "Travaux de prévention",
           "valeurs": {
             "tres_modeste": { "avant": 80, "apres": 95 },
             "modeste": { "avant": 70, "apres": 95 },
@@ -54,37 +67,27 @@
           }
         }
       ],
-      "taux_unite": "du montant TTC",
+      "taux_legende": "Taux de subvention, en % du montant TTC",
       "plafonds": {
-        "title": "Plafonds de dépenses éligibles de la phase travaux",
+        "title": "Plafonds de dépenses",
         "lignes": [
-          {
-            "label": "Maîtrise d'œuvre (recherche d'entreprises, suivi et contrôle des travaux)",
-            "avant": 1800,
-            "apres": 3000
-          },
-          { "label": "Assistance administrative à maîtrise d'ouvrage (AMO administratif)", "avant": 200, "apres": 500 }
+          { "label": "Maîtrise d'œuvre", "avant": 1800, "apres": 3000 },
+          { "label": "AMO administratif", "avant": 200, "apres": 500 }
         ],
         "unite": "HT"
-      },
-      "inchange": "La phase étude (diagnostic de vulnérabilité) garde ses taux de 90 %, 85 % et 70 %, et ses plafonds."
-    }
-  },
-  "links": {
-    "title": "Pour en savoir plus",
-    "items": [
-      { "label": "Tous les montants des aides de l'État", "url": "/#montant-des-aides", "external": false },
-      {
-        "label": "La carte d'exposition au RGA mise à jour en 2026",
-        "url": "/carte-exposition-2026",
-        "external": false
-      },
-      {
-        "label": "Consulter la carte des zones exposées au RGA sur Géorisques",
-        "url": "https://www.georisques.gouv.fr/cartes-interactives#/",
-        "external": true
       }
-    ]
+    },
+    "avances": {
+      "id": "avances",
+      "numero": "3",
+      "title": "Des avances et acomptes pour tous",
+      "description": "Une partie de l'aide peut être versée sans attendre la fin des prestations, quels que soient vos revenus.",
+      "phases": [
+        { "title": "Phase étude", "detail": "Diagnostic de vulnérabilité" },
+        { "title": "Phase travaux", "detail": "Maîtrise d'œuvre et travaux de prévention" }
+      ],
+      "versements": ["Avance", "Acompte"]
+    }
   },
   "faq_section": {
     "title": "Questions fréquentes",
@@ -100,10 +103,6 @@
       {
         "question": "Les autres critères d'éligibilité changent-ils ?",
         "answer": "<p>Non. Il faut toujours être propriétaire occupant d'une maison individuelle non mitoyenne, achevée depuis au moins 15 ans, de 3 niveaux au plus, située dans l'un des départements pilotes, assurée, et respecter les plafonds de ressources.</p>"
-      },
-      {
-        "question": "La phase étude est-elle concernée ?",
-        "answer": "<p>Non. Le diagnostic de vulnérabilité garde ses taux de subvention (90 %, 85 % ou 70 % du montant TTC selon vos revenus) et ses plafonds.</p>"
       }
     ]
   }

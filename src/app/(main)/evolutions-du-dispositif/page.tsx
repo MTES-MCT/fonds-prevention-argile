@@ -8,7 +8,7 @@ import EvolutionsCles from "./components/EvolutionsCles";
 import content from "./content/content.json";
 
 const DESCRIPTION =
-  "Les maisons en zone d'aléa moyen deviennent éligibles au Fonds prévention argile, et la phase travaux est mieux financée.";
+  "Aléa moyen désormais éligible, phase travaux mieux financée, avances et acomptes pour tous : ce qui change au Fonds prévention argile.";
 
 export const metadata: Metadata = {
   title: "Évolutions du dispositif | Fonds Prévention Argile",
@@ -23,9 +23,9 @@ export const metadata: Metadata = {
 export default function EvolutionsDuDispositifPage() {
   return (
     <>
-      <section className="fr-py-2v">
+      <section className="fr-container-fluid fr-pb-6w bg-(--background-alt-blue-france)">
         <div className="fr-container">
-          <nav role="navigation" className="fr-breadcrumb" aria-label="vous êtes ici :">
+          <nav role="navigation" className="fr-breadcrumb fr-mt-0 fr-pt-3v" aria-label="vous êtes ici :">
             <button className="fr-breadcrumb__button" aria-expanded="false" aria-controls="breadcrumb-evolutions">
               Voir le fil d'Ariane
             </button>
@@ -45,50 +45,37 @@ export default function EvolutionsDuDispositifPage() {
             </div>
           </nav>
 
+          <p className="fr-badge fr-badge--new fr-mb-2w">{content.hero.badge}</p>
           <h1>{content.hero.title}</h1>
-          <p className="fr-text--sm fr-mb-4w text-(--text-mention-grey)">{content.hero.source}</p>
+          <p className="fr-text--lead fr-col-lg-8 fr-px-0">{content.hero.intro}</p>
 
-          <div className="fr-grid-row">
-            <div className="fr-col-12 fr-col-lg-9">
-              {content.hero.intro.map((paragraphe, index) => (
-                <p key={index} className="fr-text--lead">
-                  {paragraphe}
-                </p>
-              ))}
-              <Link className="fr-btn fr-btn--icon-right fr-icon-arrow-right-line fr-mb-6w" href={content.hero.cta_url}>
-                {content.hero.cta_label}
-              </Link>
-            </div>
-          </div>
+          <ul className="fr-raw-list fr-grid-row fr-grid-row--gutters fr-mb-4w">
+            {content.hero.chiffres.map((item) => (
+              <li key={item.ancre} className="fr-col-12 fr-col-md-4">
+                <a
+                  href={item.ancre}
+                  className="flex h-full items-center gap-4 rounded-lg bg-(--background-default-grey) fr-p-3w [background-image:none] no-underline hover:bg-(--background-default-grey-hover)">
+                  <span className={`${item.icone} fr-icon--lg text-(--text-title-blue-france)`} aria-hidden="true" />
+                  <span>
+                    <span className="fr-h5 block fr-mb-0 text-(--text-title-blue-france)">{item.chiffre}</span>
+                    <span className="fr-text--sm block fr-mb-0 text-(--text-default-grey)">{item.detail}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
 
-          <EvolutionsCles />
-
-          <div className="fr-callout fr-mt-6w fr-mb-4w">
-            <h3 className="fr-callout__title">{content.links.title}</h3>
-            <ul className="fr-mt-2w">
-              {content.links.items.map((lien) => (
-                <li key={lien.url} className="fr-mb-1w">
-                  {lien.external ? (
-                    <a
-                      className="fr-link fr-icon-external-link-line fr-link--icon-right"
-                      href={lien.url}
-                      target="_blank"
-                      rel="noopener noreferrer">
-                      {lien.label}
-                    </a>
-                  ) : (
-                    <Link className="fr-link" href={lien.url}>
-                      {lien.label}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <Link className="fr-btn fr-btn--lg fr-btn--icon-right fr-icon-arrow-right-line" href={content.hero.cta_url}>
+            {content.hero.cta_label}
+          </Link>
         </div>
       </section>
 
-      <section className="fr-container-fluid fr-py-10w">
+      <div className="fr-container fr-mt-4w">
+        <EvolutionsCles />
+      </div>
+
+      <section className="fr-container-fluid fr-py-8w">
         <div className="fr-container">
           <div className="fr-grid-row fr-grid-row--gutters">
             <div className="fr-col-12 fr-col-lg-4">

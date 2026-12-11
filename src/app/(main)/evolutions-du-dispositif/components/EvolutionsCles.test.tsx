@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 
 import accueil from "@/app/(main)/(home)/content/content.json";
 
@@ -49,6 +49,17 @@ describe("EvolutionsCles", () => {
     expect(moyen).toHaveTextContent("Éligible");
     expect(moyen).toHaveTextContent("Nouveau");
     expect(screen.getByText("Aléa faible").closest("li")).toHaveTextContent("Non éligible");
+  });
+
+  it("ouvre avances et acomptes sur les deux phases", () => {
+    render(<EvolutionsCles />);
+    const section = within(screen.getByRole("region", { name: content.evolutions.avances.title }));
+
+    for (const phase of ["Phase étude", "Phase travaux"]) {
+      const carte = section.getByRole("heading", { level: 3, name: phase }).closest("li");
+      expect(carte).toHaveTextContent("Avance");
+      expect(carte).toHaveTextContent("Acompte");
+    }
   });
 
   it("annonce l'ancien et le nouveau montant aux lecteurs d'écran", () => {
