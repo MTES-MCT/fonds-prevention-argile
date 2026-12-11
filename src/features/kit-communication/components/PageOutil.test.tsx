@@ -96,6 +96,16 @@ describe("PageOutil", () => {
 
     expect(message("article")).toHaveTextContent("votre conseiller local de Adil 36 qui répondra à vos questions");
     expect(message("article")).toHaveTextContent("📞 02 00 00 00 00");
+    // Le titre de l'article et le QR code sont dans le message, pour partir avec la copie.
+    expect(within(message("article")).getByText(/^Votre maison est-elle vulnérable/)).toHaveAttribute(
+      "data-copie",
+      "h2"
+    );
+    expect(within(message("article")).getByRole("img", { name: /QR code/ })).toHaveAttribute(
+      "src",
+      "/images/kit-de-communication/qr-code-site.png"
+    );
+    expect(within(message("article")).getByText("trois facteurs").tagName).toBe("STRONG");
 
     expect(screen.getByRole("heading", { level: 2, name: "Pour aller plus loin" })).toBeInTheDocument();
     // Le QR code a sa page ; les visuels, pas encore livrés, mènent à leur fiche Notion.

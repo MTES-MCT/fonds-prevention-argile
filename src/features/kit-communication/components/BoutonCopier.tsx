@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { htmlDepuisTexte } from "../domain/copie-html";
+import { htmlDepuisElement } from "./copie-html";
 
 interface BoutonCopierProps {
   /** Élément dont le texte est copié, tel qu'il s'affiche. */
@@ -14,13 +14,13 @@ interface BoutonCopierProps {
 const DUREE_CONFIRMATION_MS = 2000;
 
 /** Texte brut et HTML ensemble : chaque application colle la version qu'elle sait lire, liens compris. */
-async function copierTexteEtHtml(texte: string): Promise<void> {
+async function copierTexteEtHtml(texte: string, html: string): Promise<void> {
   if (typeof ClipboardItem !== "undefined" && navigator.clipboard.write) {
     try {
       await navigator.clipboard.write([
         new ClipboardItem({
           "text/plain": new Blob([texte], { type: "text/plain" }),
-          "text/html": new Blob([htmlDepuisTexte(texte)], { type: "text/html" }),
+          "text/html": new Blob([html], { type: "text/html" }),
         }),
       ]);
       return;
@@ -35,9 +35,9 @@ export function BoutonCopier({ cibleId, label, labelCopie }: BoutonCopierProps) 
   const [copie, setCopie] = useState(false);
 
   const copier = async () => {
-    const texte = document.getElementById(cibleId)?.innerText;
-    if (!texte) return;
-    await copierTexteEtHtml(texte);
+    const cible = document.getElementById(cibleId);
+    if (!cible?.innerText) return;
+    await copierTexteEtHtml(cible.innerText, htmlDepuisElement(cible, window.location.origin));
     setCopie(true);
     setTimeout(() => setCopie(false), DUREE_CONFIRMATION_MS);
   };

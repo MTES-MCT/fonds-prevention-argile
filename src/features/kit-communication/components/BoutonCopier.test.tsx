@@ -8,9 +8,10 @@ class FauxClipboardItem {
   constructor(readonly contenus: Record<string, Blob>) {}
 }
 
-function cible(texte: string) {
+function cible(html: string, texte: string) {
   const element = document.createElement("div");
   element.id = "message";
+  element.innerHTML = html;
   // jsdom ne calcule pas innerText.
   Object.defineProperty(element, "innerText", { value: texte });
   document.body.append(element);
@@ -33,7 +34,7 @@ describe("BoutonCopier", () => {
   });
 
   it("copie le message en texte brut et en HTML, ses adresses devenues des liens", async () => {
-    cible("Testez : https://exemple.fr/test");
+    cible('<p>Testez : <span class="surligne">https://exemple.fr/test</span></p>', "Testez : https://exemple.fr/test");
     render(<BoutonCopier cibleId="message" label="Copier" labelCopie="Copié" />);
 
     await userEvent.click(screen.getByRole("button", { name: "Copier" }));
@@ -49,7 +50,7 @@ describe("BoutonCopier", () => {
 
   it("copie au moins le texte brut quand le navigateur refuse le HTML", async () => {
     write.mockRejectedValue(new Error("refusé"));
-    cible("Bonjour");
+    cible("<p>Bonjour</p>", "Bonjour");
     render(<BoutonCopier cibleId="message" label="Copier" labelCopie="Copié" />);
 
     await userEvent.click(screen.getByRole("button", { name: "Copier" }));
