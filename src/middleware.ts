@@ -8,7 +8,7 @@ import {
   DEFAULT_REDIRECTS,
   SESSION_DURATION,
   getCookieOptions,
-  decodeToken,
+  verifierSessionEdge,
   isValidRole,
   isProtectedRoute,
   getDefaultRedirect,
@@ -56,8 +56,8 @@ export async function middleware(request: NextRequest) {
 
   // Si on a une session, gérer les redirections
   if (session) {
-    // Décodage non vérifié : il écarte une session sans preuve MFA, il n'en authentifie aucune.
-    const payload = decodeToken(session);
+    // Signature vérifiée : une session que les pages refusent (secret changé) ne doit pas renvoyer vers l'espace.
+    const payload = await verifierSessionEdge(session);
     if (!estSessionConforme(payload)) {
       return effacerSession(isProtected ? redirigerVersConnexion(request, path) : NextResponse.next());
     }

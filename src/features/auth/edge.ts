@@ -14,6 +14,9 @@ export * from "./domain/value-objects/session-mfa";
 // JWT decode uniquement (sans crypto Node.js)
 export { decodeToken, isTokenExpired, getRoleFromToken } from "./utils/jwt-decode.utils";
 
+// Vérification de signature en WebCrypto (jose), sans crypto Node.js
+export { verifierSessionEdge } from "./utils/jwt-edge.utils";
+
 // Helpers de validation (sans crypto Node.js)
 export { isValidRole, isValidAuthMethod, validateSessionCookies } from "./utils/validation.utils";
 

@@ -19,7 +19,7 @@ vi.mock("@/features/auth/edge", async () => ({
   DEFAULT_REDIRECTS: { login: "/connexion" },
   SESSION_DURATION: { redirectCookie: 600 },
   getCookieOptions: () => ({}),
-  decodeToken: vi.fn(),
+  verifierSessionEdge: vi.fn(),
   isValidRole: vi.fn(() => true),
   isProtectedRoute: vi.fn(),
   getDefaultRedirect: vi.fn(() => "/mon-compte"),
@@ -33,7 +33,7 @@ vi.mock("@/features/auth/edge", async () => ({
 }));
 
 import { middleware } from "./middleware";
-import { decodeToken, isProtectedRoute } from "@/features/auth/edge";
+import { verifierSessionEdge, isProtectedRoute } from "@/features/auth/edge";
 
 const SESSION_AGENT_MFA = { authMethod: "proconnect", role: UserRole.AMO, proConnectAcr: "eidas1-mfa" };
 const SESSION_AGENT_SANS_MFA = { authMethod: "proconnect", role: UserRole.AMO };
@@ -82,7 +82,7 @@ describe("middleware — authentification & redirection (§7)", () => {
 
   it("AMO authentifié avec redirectTo=/administration → renvoyé vers /espace-amo (pas l'admin)", async () => {
     vi.mocked(isProtectedRoute).mockReturnValue(false);
-    vi.mocked(decodeToken).mockReturnValue(SESSION_AGENT_MFA as never);
+    vi.mocked(verifierSessionEdge).mockResolvedValue(SESSION_AGENT_MFA as never);
 
     const res = await middleware(
       makeRequest("/connexion", {
@@ -99,7 +99,7 @@ describe("middleware — authentification & redirection (§7)", () => {
     "redirectTo hors du site (%s) → redirection par défaut, jamais vers l'extérieur",
     async (destination) => {
       vi.mocked(isProtectedRoute).mockReturnValue(false);
-      vi.mocked(decodeToken).mockReturnValue(SESSION_AGENT_MFA as never);
+      vi.mocked(verifierSessionEdge).mockResolvedValue(SESSION_AGENT_MFA as never);
 
       const res = await middleware(
         makeRequest("/connexion", { session: "tok", session_role: UserRole.AMO, redirect_to: destination })
@@ -120,7 +120,7 @@ describe("middleware — authentification & redirection (§7)", () => {
   describe("sessions antérieures à la double authentification", () => {
     it("sur la page de connexion → effacées, sans redirection (pas de boucle)", async () => {
       vi.mocked(isProtectedRoute).mockReturnValue(false);
-      vi.mocked(decodeToken).mockReturnValue(SESSION_AGENT_SANS_MFA as never);
+      vi.mocked(verifierSessionEdge).mockResolvedValue(SESSION_AGENT_SANS_MFA as never);
 
       const res = await middleware(
         makeRequest("/connexion/agent", { session: "tok", session_role: UserRole.AMO, session_auth: "proconnect" })
@@ -132,7 +132,7 @@ describe("middleware — authentification & redirection (§7)", () => {
 
     it("sur une route agent → renvoyées vers /connexion/agent en mémorisant la page", async () => {
       vi.mocked(isProtectedRoute).mockReturnValue(true);
-      vi.mocked(decodeToken).mockReturnValue(SESSION_AGENT_SANS_MFA as never);
+      vi.mocked(verifierSessionEdge).mockResolvedValue(SESSION_AGENT_SANS_MFA as never);
 
       const res = await middleware(
         makeRequest("/espace-agent/dossiers", { session: "tok", session_role: UserRole.AMO })
@@ -143,9 +143,9 @@ describe("middleware — authentification & redirection (§7)", () => {
       expect(res.headers.getSetCookie().some((cookie) => cookie.startsWith("redirect_to=%2Fespace-agent"))).toBe(true);
     });
 
-    it("jeton illisible → effacé même si un cookie de rôle subsiste", async () => {
+    it("jeton illisible ou mal signé → effacé même si un cookie de rôle subsiste", async () => {
       vi.mocked(isProtectedRoute).mockReturnValue(true);
-      vi.mocked(decodeToken).mockReturnValue(null);
+      vi.mocked(verifierSessionEdge).mockResolvedValue(null);
 
       const res = await middleware(
         makeRequest("/administration", { session: "abc", session_role: UserRole.ADMINISTRATEUR })
@@ -157,7 +157,7 @@ describe("middleware — authentification & redirection (§7)", () => {
 
     it("session agent avec preuve MFA → conservée", async () => {
       vi.mocked(isProtectedRoute).mockReturnValue(true);
-      vi.mocked(decodeToken).mockReturnValue(SESSION_AGENT_MFA as never);
+      vi.mocked(verifierSessionEdge).mockResolvedValue(SESSION_AGENT_MFA as never);
 
       const res = await middleware(
         makeRequest("/espace-agent/dossiers", { session: "tok", session_role: UserRole.AMO })
@@ -169,7 +169,10 @@ describe("middleware — authentification & redirection (§7)", () => {
 
     it("session demandeur FranceConnect → conservée, hors périmètre de la 2FA", async () => {
       vi.mocked(isProtectedRoute).mockReturnValue(true);
-      vi.mocked(decodeToken).mockReturnValue({ authMethod: "franceconnect", role: UserRole.PARTICULIER } as never);
+      vi.mocked(verifierSessionEdge).mockResolvedValue({
+        authMethod: "franceconnect",
+        role: UserRole.PARTICULIER,
+      } as never);
 
       const res = await middleware(makeRequest("/mon-compte", { session: "tok", session_role: UserRole.PARTICULIER }));
 
