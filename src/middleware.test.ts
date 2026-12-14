@@ -20,9 +20,7 @@ vi.mock("@/features/auth/edge", async () => ({
   SESSION_DURATION: { redirectCookie: 600 },
   getCookieOptions: () => ({}),
   verifierSessionEdge: vi.fn(),
-  isValidRole: vi.fn(() => true),
   isProtectedRoute: vi.fn(),
-  getDefaultRedirect: vi.fn(() => "/mon-compte"),
   ROUTES: {
     backoffice: {
       administration: { root: "/administration" },
@@ -80,34 +78,17 @@ describe("middleware — authentification & redirection (§7)", () => {
     expect(location).not.toContain("/connexion/agent");
   });
 
-  it("AMO authentifié avec redirectTo=/administration → renvoyé vers /espace-amo (pas l'admin)", async () => {
+  it("session valide sur une page de connexion → laisse passer, la page tranche après relecture en base", async () => {
     vi.mocked(isProtectedRoute).mockReturnValue(false);
     vi.mocked(verifierSessionEdge).mockResolvedValue(SESSION_AGENT_MFA as never);
 
     const res = await middleware(
-      makeRequest("/connexion", {
-        session: "tok",
-        session_role: UserRole.AMO,
-        redirect_to: "/administration",
-      })
+      makeRequest("/connexion/agent", { session: "tok", session_role: UserRole.AMO, redirect_to: "/administration" })
     );
 
-    expect(res.headers.get("location")).toContain("/espace-agent");
+    expect(res.headers.get("location")).toBeNull();
+    expect(cookiesEffaces(res)).toEqual([]);
   });
-
-  it.each(["https://site-pirate.example/", "//site-pirate.example", "/\\site-pirate.example"])(
-    "redirectTo hors du site (%s) → redirection par défaut, jamais vers l'extérieur",
-    async (destination) => {
-      vi.mocked(isProtectedRoute).mockReturnValue(false);
-      vi.mocked(verifierSessionEdge).mockResolvedValue(SESSION_AGENT_MFA as never);
-
-      const res = await middleware(
-        makeRequest("/connexion", { session: "tok", session_role: UserRole.AMO, redirect_to: destination })
-      );
-
-      expect(res.headers.get("location")).toBe("https://app.test/mon-compte");
-    }
-  );
 
   it("route publique sans session → laisse passer (pas de redirection)", async () => {
     vi.mocked(isProtectedRoute).mockReturnValue(false);

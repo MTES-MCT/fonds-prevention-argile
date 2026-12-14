@@ -9,14 +9,10 @@ import {
   SESSION_DURATION,
   getCookieOptions,
   verifierSessionEdge,
-  isValidRole,
   isProtectedRoute,
-  getDefaultRedirect,
   ROUTES,
   estSessionConforme,
 } from "@/features/auth/edge";
-import { UserRole } from "@/shared/domain/value-objects";
-import { estCheminInterne } from "@/features/auth/utils/chemin-interne.utils";
 
 /**
  * Middleware de gestion de l'authentification
@@ -24,7 +20,7 @@ import { estCheminInterne } from "@/features/auth/utils/chemin-interne.utils";
  * Responsabilités :
  * - Vérifier que l'utilisateur est authentifié (session valide)
  * - Rediriger vers la page de connexion si non authentifié
- * - Rediriger les utilisateurs connectés hors des pages de connexion
+ * - Effacer une session mal signée, expirée ou sans preuve MFA
  *
  * Note : Les autorisations (rôles) sont gérées par les pages elles-mêmes
  * via les composants AccesNonAutorise pour une meilleure UX
@@ -44,7 +40,6 @@ export async function middleware(request: NextRequest) {
 
   // Vérifier le type de route
   const isProtected = isProtectedRoute(path);
-  const isAuthRoute = PUBLIC_ROUTES.auth.some((route) => path.startsWith(route));
 
   // Récupérer le cookie de session
   const session = request.cookies.get(COOKIE_NAMES.SESSION)?.value;
@@ -56,7 +51,7 @@ export async function middleware(request: NextRequest) {
 
   // Si on a une session, gérer les redirections
   if (session) {
-    // Signature vérifiée : une session que les pages refusent (secret changé) ne doit pas renvoyer vers l'espace.
+    // Signature vérifiée : une session signée avec un ancien JWT_SECRET est effacée, pas gardée jusqu'à expiration.
     const payload = await verifierSessionEdge(session);
     if (!estSessionConforme(payload)) {
       return effacerSession(isProtected ? redirigerVersConnexion(request, path) : NextResponse.next());
@@ -69,36 +64,7 @@ export async function middleware(request: NextRequest) {
       return effacerSession(NextResponse.redirect(new URL(DEFAULT_REDIRECTS.login, request.url)));
     }
 
-    // Si route d'auth et session existe -> rediriger vers le bon espace
-    if (isAuthRoute && role && isValidRole(role)) {
-      // Vérifier s'il y a une URL de redirection sauvegardée
-      const redirectTo = request.cookies.get(COOKIE_NAMES.REDIRECT_TO)?.value;
-
-      // Cookie non signé : une valeur qui sortirait du site retombe sur la redirection par défaut.
-      if (estCheminInterne(redirectTo)) {
-        // Vérifier que la redirection est compatible avec le rôle
-        const isAmoRole = role === UserRole.AMO;
-        const isAdminRoute = redirectTo.startsWith(ROUTES.backoffice.administration.root);
-
-        if (isAmoRole && isAdminRoute) {
-          // AMO tentant d'accéder à /administration -> rediriger vers espace-amo
-          const response = NextResponse.redirect(new URL(ROUTES.backoffice.espaceAgent.root, request.url));
-          response.cookies.delete(COOKIE_NAMES.REDIRECT_TO);
-          return response;
-        }
-
-        // Supprimer le cookie redirectTo et rediriger
-        const response = NextResponse.redirect(new URL(redirectTo, request.url));
-        response.cookies.delete(COOKIE_NAMES.REDIRECT_TO);
-        return response;
-      }
-
-      // Sinon redirection par défaut selon le rôle
-      const defaultRedirect = getDefaultRedirect(role);
-      return NextResponse.redirect(new URL(defaultRedirect, request.url));
-    }
-
-    // Si session valide alors laisser passer les pages géreront elles-mêmes les autorisations (rôles)
+    // Pas de renvoi d'une page de connexion vers l'espace ici : la page le décide en relisant l'agent en base.
   }
 
   return NextResponse.next();
