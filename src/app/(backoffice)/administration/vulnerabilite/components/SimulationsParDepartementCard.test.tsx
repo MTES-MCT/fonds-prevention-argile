@@ -3,15 +3,12 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SimulationsParDepartementCard } from "./SimulationsParDepartementCard";
 
-const cellules = (nom: RegExp) =>
-  within(screen.getByRole("rowheader", { name: nom }).closest("tr") as HTMLElement)
-    .getAllByRole("cell")
-    .map((c) => c.textContent);
+const total = () => screen.getByText(/^Total :/).textContent;
 
 const lignesDuCorps = () => within(screen.getAllByRole("rowgroup")[1]).getAllByRole("row");
 
 describe("SimulationsParDepartementCard", () => {
-  it("affiche le taux de chaque ligne, le total et la part hors départements pilotes", () => {
+  it("affiche le taux de chaque ligne et, au-dessus du tableau, le total et la barre des départements pilotes", () => {
     render(
       <SimulationsParDepartementCard
         loading={false}
@@ -23,8 +20,11 @@ describe("SimulationsParDepartementCard", () => {
     );
 
     expect(lignesDuCorps().map((l) => l.textContent)).toEqual(["36 IndrePilote3075 %", "75 Paris1025 %"]);
-    expect(cellules(/^Total \(2 départements\)/)).toEqual(["40", "100 %"]);
-    expect(cellules(/^Hors des 11 départements pilotes/)).toEqual(["10", "25 %"]);
+    expect(total()).toBe("Total : 40 simulations dans 2 départements");
+    expect(screen.getByText("25 % des simulations viennent de départements hors des 11 pilotes")).toBeInTheDocument();
+    expect(screen.getByText("11 départements pilotes : 75 % (30)")).toBeInTheDocument();
+    expect(screen.getByText("Autres départements : 25 % (10)")).toBeInTheDocument();
+    expect(screen.getByTestId("barre-repartition-pilotes").firstElementChild).toHaveStyle({ width: "75%" });
   });
 
   it("replie au-delà de vingt lignes sans changer le total", async () => {
@@ -36,12 +36,12 @@ describe("SimulationsParDepartementCard", () => {
     render(<SimulationsParDepartementCard loading={false} departements={departements} />);
 
     expect(lignesDuCorps()).toHaveLength(20);
-    expect(cellules(/^Total/)[0]).toBe("50");
+    expect(total()).toContain("50 simulations dans 25 départements");
 
     await userEvent.click(screen.getByRole("button", { name: "Afficher les 25 départements" }));
 
     expect(lignesDuCorps()).toHaveLength(25);
-    expect(cellules(/^Total/)[0]).toBe("50");
+    expect(total()).toContain("50 simulations dans 25 départements");
   });
 
   it("signale l'absence de donnée", () => {

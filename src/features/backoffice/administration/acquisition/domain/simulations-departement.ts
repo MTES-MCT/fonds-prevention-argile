@@ -106,7 +106,9 @@ export interface RepartitionPilotes {
 }
 
 /** Part des lignes hors départements pilotes, arrondie ; l'autre part en est le complément pour que le total fasse 100. */
-export function repartitionPilotes(lignes: LigneSimulationsDepartement[]): RepartitionPilotes | null {
+export function repartitionPilotes(
+  lignes: Pick<LigneSimulationsDepartement, "pilote" | "simulations">[]
+): RepartitionPilotes | null {
   const pilotes = lignes.filter((l) => l.pilote).reduce((somme, l) => somme + l.simulations, 0);
   const horsPilotes = lignes.filter((l) => !l.pilote).reduce((somme, l) => somme + l.simulations, 0);
   const total = pilotes + horsPilotes;

@@ -1,4 +1,8 @@
 import { isDepartementEligible } from "@/shared/constants/rga.constants";
+import {
+  repartitionPilotes,
+  type RepartitionPilotes,
+} from "@/features/backoffice/administration/acquisition/domain/simulations-departement";
 import type { VulnerabiliteTopDepartement } from "./types/vulnerabilite-stats.types";
 
 export interface LigneRepartitionDepartement extends VulnerabiliteTopDepartement {
@@ -10,8 +14,7 @@ export interface LigneRepartitionDepartement extends VulnerabiliteTopDepartement
 export interface RepartitionDepartements {
   lignes: LigneRepartitionDepartement[];
   total: number;
-  horsPilotes: number;
-  partHorsPilotes: number;
+  pilotes: RepartitionPilotes | null;
 }
 
 function part(valeur: number, total: number): number {
@@ -25,6 +28,5 @@ export function repartirParDepartement(departements: VulnerabiliteTopDepartement
     pilote: isDepartementEligible(d.codeDepartement),
     part: part(d.simulations, total),
   }));
-  const horsPilotes = lignes.filter((l) => !l.pilote).reduce((somme, l) => somme + l.simulations, 0);
-  return { lignes, total, horsPilotes, partHorsPilotes: part(horsPilotes, total) };
+  return { lignes, total, pilotes: repartitionPilotes(lignes) };
 }

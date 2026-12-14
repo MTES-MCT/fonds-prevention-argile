@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import type { VulnerabiliteTopDepartement } from "@/features/backoffice/administration/vulnerabilite/domain/types/vulnerabilite-stats.types";
 import { repartirParDepartement } from "@/features/backoffice/administration/vulnerabilite/domain/repartition-departements";
-import { DEPARTEMENTS_ELIGIBLES_RGA } from "@/shared/constants/rga.constants";
+import { RepartitionPilotesBarre } from "@/app/(backoffice)/administration/acquisition/components/simulateur/RepartitionPilotesBarre";
 
 const LIGNES_REPLIEES = 20;
 
@@ -35,7 +35,7 @@ export function SimulationsParDepartementCard({ departements, loading }: Simulat
     );
   }
 
-  const { lignes, total, horsPilotes, partHorsPilotes } = repartirParDepartement(departements ?? []);
+  const { lignes, total, pilotes } = repartirParDepartement(departements ?? []);
   const lignesAffichees = toutAfficher ? lignes : lignes.slice(0, LIGNES_REPLIEES);
 
   return (
@@ -52,6 +52,15 @@ export function SimulationsParDepartementCard({ departements, loading }: Simulat
             simulations réalisées. Taux : part de ce total.
           </span>
         </h2>
+        {total > 0 && (
+          <p className="fr-text--sm fr-mb-0">
+            Total :{" "}
+            <strong>
+              {nombre(total)} simulation{total > 1 ? "s" : ""}
+            </strong>{" "}
+            dans {lignes.length} département{lignes.length > 1 ? "s" : ""}
+          </p>
+        )}
       </div>
 
       {total === 0 ? (
@@ -60,6 +69,13 @@ export function SimulationsParDepartementCard({ departements, loading }: Simulat
         </p>
       ) : (
         <>
+          {pilotes && (
+            <RepartitionPilotesBarre
+              repartition={pilotes}
+              sujet="simulations"
+              note="Estimation sur le cumul de tous les départements : une visite peut y compter plusieurs fois."
+            />
+          )}
           <div className="fr-table fr-mb-0 fr-px-4v fr-mb-2w">
             <div className="fr-table__wrapper">
               <div className="fr-table__container">
@@ -95,30 +111,6 @@ export function SimulationsParDepartementCard({ departements, loading }: Simulat
                         </tr>
                       ))}
                     </tbody>
-                    <tfoot>
-                      <tr style={{ fontWeight: 700 }}>
-                        <th scope="row" className="fr-text--sm">
-                          Total ({lignes.length} département{lignes.length > 1 ? "s" : ""})
-                        </th>
-                        <td className="fr-text--sm" style={aDroite}>
-                          {nombre(total)}
-                        </td>
-                        <td className="fr-text--sm" style={aDroite}>
-                          100 %
-                        </td>
-                      </tr>
-                      <tr style={{ fontWeight: 700 }}>
-                        <th scope="row" className="fr-text--sm">
-                          Hors des {DEPARTEMENTS_ELIGIBLES_RGA.length} départements pilotes
-                        </th>
-                        <td className="fr-text--sm" style={aDroite}>
-                          {nombre(horsPilotes)}
-                        </td>
-                        <td className="fr-text--sm" style={aDroite}>
-                          {nombre(partHorsPilotes)} %
-                        </td>
-                      </tr>
-                    </tfoot>
                   </table>
                 </div>
               </div>

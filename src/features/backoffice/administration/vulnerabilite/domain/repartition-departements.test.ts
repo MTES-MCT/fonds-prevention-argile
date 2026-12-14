@@ -14,10 +14,13 @@ describe("repartirParDepartement", () => {
       ["75", false, 15],
       ["13", false, 1.7],
     ]);
-    expect(repartition).toMatchObject({ total: 60, horsPilotes: 10, partHorsPilotes: 16.7 });
+    expect(repartition).toMatchObject({
+      total: 60,
+      pilotes: { pilotes: 50, horsPilotes: 10, partPilotes: 83, partHorsPilotes: 17 },
+    });
   });
 
   it("ne divise pas par zéro sans simulation", () => {
-    expect(repartirParDepartement([])).toEqual({ lignes: [], total: 0, horsPilotes: 0, partHorsPilotes: 0 });
+    expect(repartirParDepartement([])).toEqual({ lignes: [], total: 0, pilotes: null });
   });
 });
