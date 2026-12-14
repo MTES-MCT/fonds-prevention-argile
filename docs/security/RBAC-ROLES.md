@@ -148,9 +148,15 @@ les gardes — layouts, pages, `generateMetadata`, Server Actions — passent pa
 `getCurrentUser` → `checkUserAccess` ou directement. Conséquence voulue : les sessions ouvertes
 avant la 2FA tombent au **déploiement**, sans attendre leurs 8 h.
 
-- Le **middleware** décode la session (sans vérifier la signature, faute de crypto Node en
-  Edge) uniquement pour écarter et effacer une session non conforme ; il n'en authentifie
-  aucune. Sans lui, une ancienne session bouclait entre `/connexion/agent` et l'espace agent.
+- Le **middleware** vérifie la signature de la session (`verifierSessionEdge`, HS256 en
+  WebCrypto par `jose`, même verdict que `verifyToken`) pour écarter et effacer une session
+  mal signée, expirée ou non conforme ; il n'en autorise aucune, le rôle relu en base restant
+  seul juge. Sans lui, une ancienne session bouclait entre `/connexion/agent` et l'espace agent.
+  Jusqu'en décembre 2026 il se contentait de **décoder** le jeton : après une rotation de
+  `JWT_SECRET`, une session signée avec l'ancien secret passait pour valide sur `/connexion`
+  (renvoi vers l'espace) alors que la page la refusait (renvoi vers `/connexion`), en boucle
+  pendant toute la durée de vie du cookie (24 h demandeur, 8 h agent). Elle est désormais
+  effacée au premier passage.
 - La **déconnexion** ProConnect lit la session signée **sans** juger sa conformité
   (`lireSessionSignee`) : une ancienne session doit pouvoir se fermer chez ProConnect.
 - La MFA **ne remplace aucune autorisation** : rôle, périmètre et propriété restent vérifiés
