@@ -286,6 +286,25 @@ describe("getVulnerabiliteTopDepartements", () => {
     expect(result).toEqual([{ codeDepartement: "36", nomDepartement: "Indre", simulations: 12 }]);
   });
 
+  it("fusionne les variantes d'un même code et écarte les valeurs qui ne sont pas un département", async () => {
+    vi.mocked(getClientEnv).mockReturnValue({
+      NEXT_PUBLIC_MATOMO_DIMENSION_DEPARTEMENT_ID: "5",
+    } as ReturnType<typeof getClientEnv>);
+    vi.mocked(fetchMatomoCountByDimension).mockResolvedValue(
+      new Map([
+        ["3", 4],
+        ["Value not defined", 50],
+        ["03", 6],
+      ])
+    );
+
+    const result = await getVulnerabiliteTopDepartements("30j");
+
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({ codeDepartement: "03", nomDepartement: "Allier" });
+    expect(result[0].simulations % 10).toBe(0);
+  });
+
   it("somme les sous-périodes au lieu de demander un `range`, que Matomo ne pré-archive pas", async () => {
     vi.mocked(getClientEnv).mockReturnValue({
       NEXT_PUBLIC_MATOMO_DIMENSION_DEPARTEMENT_ID: "5",

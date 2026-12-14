@@ -27,6 +27,7 @@ import {
   plageDerniersJours,
 } from "@/features/backoffice/administration/acquisition/domain/decoupage-periode";
 import { cumulerCompteurs } from "@/features/backoffice/administration/acquisition/domain/cumul-compteurs";
+import { estCodeDepartementConnu } from "@/features/backoffice/administration/acquisition/domain/simulations-departement";
 import {
   PERIODES,
   SERVICE_START_DATE,
@@ -209,16 +210,21 @@ export async function getVulnerabiliteTopDepartements(periodeId: PeriodeId): Pro
     );
     const counts = cumulerCompteurs(parAppel);
 
-    const result: VulnerabiliteTopDepartement[] = [];
-    for (const [code, simulations] of counts) {
-      result.push({
-        codeDepartement: toOfficialCodeDepartement(code),
-        nomDepartement: getDepartementName(code) ?? code,
-        simulations,
-      });
+    // « 3 » et « 03 » sont le même département ; une valeur inconnue fausserait la part hors pilotes.
+    const parCode = new Map<string, number>();
+    for (const [valeur, simulations] of counts) {
+      if (!estCodeDepartementConnu(valeur)) continue;
+      const code = toOfficialCodeDepartement(valeur);
+      parCode.set(code, (parCode.get(code) ?? 0) + simulations);
     }
 
-    return result.sort((a, b) => b.simulations - a.simulations);
+    return [...parCode]
+      .map(([code, simulations]) => ({
+        codeDepartement: code,
+        nomDepartement: getDepartementName(code) ?? code,
+        simulations,
+      }))
+      .sort((a, b) => b.simulations - a.simulations || a.codeDepartement.localeCompare(b.codeDepartement));
   } catch (error) {
     console.error("[getVulnerabiliteTopDepartements] echec Matomo:", error instanceof Error ? error.message : error);
     return [];
