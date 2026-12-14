@@ -18,6 +18,7 @@ d'architecture.
 | Tester les webhooks Brevo                                                       | [`webhooks-brevo.md`](./webhooks-brevo.md)       |
 | Importer ou réimporter des structures, rôle par rôle (AMO, Aller-vers, experts) | [`import-structures.md`](./import-structures.md) |
 | Relancer l'import des arrêtés de catastrophe naturelle, lire son bilan          | [`import-catnat.md`](./import-catnat.md)         |
+| Changer tous les secrets (chaque trimestre, ou après un incident)               | [`rotation-secrets.md`](./rotation-secrets.md)   |
 
 ## Deux règles pour tout ce dossier
 
