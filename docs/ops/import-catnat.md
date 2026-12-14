@@ -16,7 +16,7 @@ pour les 1 650 communes du cocon SEO. Le site les compare et affiche la plus à 
   [`cron-import-catnat.yml`](../../.github/workflows/cron-import-catnat.yml), sur staging et sur
   production. Il appelle `POST /api/cron/import-catnat` avec `CRON_SECRET`, le même secret que la
   synchronisation des parcours : rien de plus à configurer.
-- **À la demande** : Actions → CRON import catnat → « Run workflow », ou dans un one-off :
+- **À la demande** : Actions → CRON import catnat → « Run workflow », en choisissant l'environnement (`staging` par défaut), ou dans un one-off :
 
 ```bash
 scalingo --app fonds-argile --region osc-secnum-fr1 run "pnpm seo:import-catnat"
