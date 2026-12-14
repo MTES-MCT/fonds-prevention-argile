@@ -74,6 +74,9 @@ export interface VisiteParJour {
    * Nombre de visites ce jour
    */
   visites: number;
+
+  /** Le pas contient aujourd'hui : la valeur est partielle et monte jusqu'à sa fin. */
+  enCours?: boolean;
 }
 
 /**

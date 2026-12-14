@@ -37,6 +37,7 @@ import type { GranulariteVisites } from "@/features/backoffice/administration/ac
 import type {
   CritereReponsesStats,
   EvolutionSimulations,
+  PointEvolutionSimulations,
   ReponseDistribution,
   VulnerabilitePointsMoyens,
   VulnerabiliteComptesStats,
@@ -126,26 +127,25 @@ function pasSuivant(date: Date, granularite: GranulariteVisites): Date {
   return d;
 }
 
-/** Un point par pas achevé, du pas qui contient `debut` au dernier terminé avant `fin`, à zéro sans simulation. */
+/** Un point par pas, du pas qui contient `debut` à celui qui contient `fin`, à zéro sans simulation. */
 export function compterSimulationsParPas(
   dates: Date[],
   debut: Date,
   fin: Date,
   granularite: GranulariteVisites
 ): EvolutionSimulations {
-  const compte = new Map<string, number>();
-  for (
-    let pas = debutDuPas(debut, granularite);
-    pasSuivant(pas, granularite) <= fin;
-    pas = pasSuivant(pas, granularite)
-  ) {
-    compte.set(pas.toISOString().slice(0, 10), 0);
+  const points: PointEvolutionSimulations[] = [];
+  for (let pas = debutDuPas(debut, granularite); pas < fin; pas = pasSuivant(pas, granularite)) {
+    const point: PointEvolutionSimulations = { date: pas.toISOString().slice(0, 10), simulations: 0 };
+    if (pasSuivant(pas, granularite) > fin) point.enCours = true;
+    points.push(point);
   }
+  const index = new Map(points.map((point) => [point.date, point]));
   for (const date of dates) {
-    const cle = debutDuPas(date, granularite).toISOString().slice(0, 10);
-    if (compte.has(cle)) compte.set(cle, (compte.get(cle) ?? 0) + 1);
+    const point = index.get(debutDuPas(date, granularite).toISOString().slice(0, 10));
+    if (point && date < fin) point.simulations++;
   }
-  return { granularite, points: [...compte].map(([date, simulations]) => ({ date, simulations })) };
+  return { granularite, points };
 }
 
 /**
@@ -162,11 +162,11 @@ export async function getVulnerabiliteStatsBdd(periodeId: PeriodeId): Promise<Vu
   const rows = await vulnerabiliteSimulationsRepo.findSince(depuisLeDebut ? debut : debutDuPas(debut, granularite));
   const rowsPeriode = rows.filter((r) => r.createdAt >= debut);
   const dates = rows.map((r) => r.createdAt);
-  const debutSerie = depuisLeDebut ? (premiereDate(dates) ?? fin) : debut;
+  const debutSerie = depuisLeDebut ? premiereDate(dates) : debut;
 
   return {
     totalSimulations: rowsPeriode.length,
-    evolution: compterSimulationsParPas(dates, debutSerie, fin, granularite),
+    evolution: debutSerie ? compterSimulationsParPas(dates, debutSerie, fin, granularite) : { granularite, points: [] },
     reponses: computeReponsesStats(rowsPeriode),
     pointsMoyens: computePointsMoyens(rowsPeriode),
   };

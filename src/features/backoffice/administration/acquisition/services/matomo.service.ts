@@ -114,9 +114,12 @@ export async function getMatomoStatistiques(periodeId?: PeriodeId, segment?: str
   // Structure : { "date": nombre } (day) ou { "début,fin": nombre } (week/month).
   // Limite connue : en week/month les buckets de bord débordent de la fenêtre, donc le total
   // la dépasse un peu. Assumé pour une courbe de tendance.
+  const dernierJour = formaterDateMatomo(fenetre.dernierJour);
   const visitesParJour: VisiteParJour[] = Object.entries(visites ?? {}).map(([date, valeur]) => ({
     date: extractDateDebut(date),
     visites: lireVisites(valeur),
+    // La fin du pas (« début,fin », ou le jour seul) atteint aujourd'hui : il n'est pas terminé.
+    ...((date.split(",").at(-1) ?? date) >= dernierJour ? { enCours: true } : {}),
   }));
   const nombreVisitesTotales = visitesParJour.reduce((total, jour) => total + jour.visites, 0);
 

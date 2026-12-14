@@ -10,9 +10,9 @@ interface EvolutionSimulationsCardProps {
 }
 
 const PAS = {
-  day: { libelle: "par jour", enCours: "aujourd'hui exclu", complets: "jours complets" },
-  week: { libelle: "par semaine", enCours: "semaine en cours exclue", complets: "semaines complètes" },
-  month: { libelle: "par mois", enCours: "mois en cours exclu", complets: "mois complets" },
+  day: { libelle: "par jour", enCours: "aujourd'hui" },
+  week: { libelle: "par semaine", enCours: "la semaine en cours" },
+  month: { libelle: "par mois", enCours: "le mois en cours" },
 } as const;
 
 /** Simulations de vulnérabilité enregistrées par jour, semaine ou mois selon la période choisie. */
@@ -23,14 +23,16 @@ export function EvolutionSimulationsCard({ evolution, loading }: EvolutionSimula
     if (!evolution || evolution.points.every((p) => p.simulations === 0)) return null;
 
     // Dates en UTC : un point "week" ou "month" est le premier jour de son pas.
-    const labels = evolution.points.map((p) =>
-      new Date(p.date).toLocaleDateString(
+    const labels = evolution.points.map((p) => {
+      const libelle = new Date(p.date).toLocaleDateString(
         "fr-FR",
         evolution.granularite === "month"
           ? { month: "short", year: "2-digit", timeZone: "UTC" }
           : { day: "2-digit", month: "2-digit", timeZone: "UTC" }
-      )
-    );
+      );
+      // dsfr-chart ne sait pas styler un tronçon : le pas partiel se signale dans son libellé.
+      return p.enCours ? `${libelle} (en cours)` : libelle;
+    });
 
     return {
       x: JSON.stringify([labels]),
@@ -39,6 +41,7 @@ export function EvolutionSimulationsCard({ evolution, loading }: EvolutionSimula
   }, [evolution]);
 
   const pas = PAS[evolution?.granularite ?? "day"];
+  const mentionEnCours = evolution?.points.at(-1)?.enCours ? `. Le dernier point, ${pas.enCours}, est partiel` : "";
 
   return (
     <div
@@ -49,7 +52,8 @@ export function EvolutionSimulationsCard({ evolution, loading }: EvolutionSimula
       }}>
       <h2 className="fr-h4 fr-mb-1v">Évolution des simulations</h2>
       <p className="fr-text--sm fr-mb-2w" style={{ color: "var(--text-mention-grey)" }}>
-        Nombre de simulations réalisées {pas.libelle}, {pas.enCours}
+        Nombre de simulations réalisées {pas.libelle}
+        {mentionEnCours}
       </p>
 
       {(loading || (chartData && !chartLoaded)) && (
@@ -59,7 +63,7 @@ export function EvolutionSimulationsCard({ evolution, loading }: EvolutionSimula
       )}
       {!loading && !chartData && (
         <p className="fr-text--sm fr-mb-0" style={{ color: "var(--text-mention-grey)" }}>
-          Aucune simulation sur les {pas.complets} de la période.
+          Aucune simulation sur la période.
         </p>
       )}
       {!loading && chartData && chartLoaded && (

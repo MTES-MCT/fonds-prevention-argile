@@ -78,7 +78,7 @@ describe("getVulnerabiliteStatsBdd", () => {
       expect((await evolution("12m")).granularite).toBe("month");
     });
 
-    it("trace autant de pas complets que la période en compte, jours sans simulation compris", async () => {
+    it("trace les pas de la période jusqu'au pas en cours, jours sans simulation compris", async () => {
       vi.mocked(vulnerabiliteSimulationsRepo.findSince).mockResolvedValue([]);
 
       const bornes = async (periode: Parameters<typeof getVulnerabiliteStatsBdd>[0]) => {
@@ -86,14 +86,15 @@ describe("getVulnerabiliteStatsBdd", () => {
         return [points.length, points[0].date, points.at(-1)?.date];
       };
 
-      expect(await bornes("7j")).toEqual([7, "2026-11-03", "2026-11-09"]);
-      expect(await bornes("30j")).toEqual([30, "2026-10-11", "2026-11-09"]);
-      expect(await bornes("90j")).toEqual([13, "2026-08-10", "2026-11-02"]);
-      expect(await bornes("12m")).toEqual([12, "2025-11-01", "2026-10-01"]);
+      expect(await bornes("7j")).toEqual([8, "2026-11-03", "2026-11-10"]);
+      expect(await bornes("30j")).toEqual([31, "2026-10-11", "2026-11-10"]);
+      expect(await bornes("90j")).toEqual([14, "2026-08-10", "2026-11-09"]);
+      expect(await bornes("12m")).toEqual([13, "2025-11-01", "2026-11-01"]);
+      expect((await evolution("12m")).points.at(-1)?.enCours).toBe(true);
       expect((await evolution("7j")).points.every((p) => p.simulations === 0)).toBe(true);
     });
 
-    it("compte le premier pas en entier et laisse de côté le pas en cours", async () => {
+    it("compte le premier pas en entier et le pas en cours, signalé", async () => {
       vi.mocked(vulnerabiliteSimulationsRepo.findSince).mockResolvedValue([
         makeRow({ createdAt: new Date("2025-11-02T10:00:00Z") }),
         makeRow({ createdAt: new Date("2025-11-20T10:00:00Z") }),
@@ -104,7 +105,7 @@ describe("getVulnerabiliteStatsBdd", () => {
 
       expect(vulnerabiliteSimulationsRepo.findSince).toHaveBeenCalledWith(new Date("2025-11-01T00:00:00Z"));
       expect(stats.evolution.points[0]).toEqual({ date: "2025-11-01", simulations: 2 });
-      expect(stats.evolution.points.map((p) => p.date)).not.toContain("2026-11-01");
+      expect(stats.evolution.points.at(-1)).toEqual({ date: "2026-11-01", simulations: 1, enCours: true });
       // Les cartes gardent la période exacte : la simulation du 2 novembre 2025 n'en fait pas partie.
       expect(stats.totalSimulations).toBe(2);
     });
@@ -118,7 +119,14 @@ describe("getVulnerabiliteStatsBdd", () => {
       const { points } = await evolution("tout");
 
       expect(points[0]).toEqual({ date: "2026-06-01", simulations: 1 });
-      expect(points.map((p) => p.date)).toEqual(["2026-06-01", "2026-07-01", "2026-08-01", "2026-09-01", "2026-10-01"]);
+      expect(points.map((p) => p.date)).toEqual([
+        "2026-06-01",
+        "2026-07-01",
+        "2026-08-01",
+        "2026-09-01",
+        "2026-10-01",
+        "2026-11-01",
+      ]);
     });
 
     it("ne trace aucun point « Depuis le début » sans simulation", async () => {
@@ -219,12 +227,13 @@ describe("compterSimulationsParPas", () => {
     ]);
   });
 
-  it("laisse de côté le pas en cours, incomplet", () => {
+  it("garde le pas en cours, signalé, sans compter ce qui suit la fin", () => {
     const { points } = compterSimulationsParPas(dates, new Date("2026-03-02"), new Date("2026-03-04T12:00:00Z"), "day");
 
     expect(points).toEqual([
       { date: "2026-03-02", simulations: 1 },
       { date: "2026-03-03", simulations: 0 },
+      { date: "2026-03-04", simulations: 0, enCours: true },
     ]);
   });
 
