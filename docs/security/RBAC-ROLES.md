@@ -101,6 +101,11 @@ Deux points de coupure, et un seul suffit pour tout le back-office :
   Conséquence voulue : **une session déjà ouverte tombe au rendu suivant**, sans attendre
   l'expiration du JWT ; le layout espace-agent renvoie vers `/connexion/agent`. Un agent
   rétrogradé perd de même ses droits à la requête suivante.
+- **Les pages de connexion ne renvoient vers l'espace qu'un utilisateur que `getCurrentUser`
+  accepte** (`destinationSiDejaConnecte`, rôle relu en base). Le middleware le faisait sur la
+  seule foi du jeton : un agent désactivé, supprimé ou sans rôle, dont la session reste bien
+  signée, bouclait entre `/connexion/agent` et l'espace jusqu'à l'expiration du cookie
+  (décembre 2026). Il voit désormais la page de connexion, où ProConnect le refuse.
 
 > **Le rôle du JWT ne fait jamais foi** (novembre 2026). Il est figé à la connexion. La gestion
 > des agents (`agents.actions.ts`), les actions de démarches DN (`demarches-admin.actions.ts`)
@@ -151,7 +156,8 @@ avant la 2FA tombent au **déploiement**, sans attendre leurs 8 h.
 - Le **middleware** vérifie la signature de la session (`verifierSessionEdge`, HS256 en
   WebCrypto par `jose`, même verdict que `verifyToken`) pour écarter et effacer une session
   mal signée, expirée ou non conforme ; il n'en autorise aucune, le rôle relu en base restant
-  seul juge. Sans lui, une ancienne session bouclait entre `/connexion/agent` et l'espace agent.
+  seul juge, et ne renvoie plus une page de connexion vers l'espace (cf. § 2.1). Sans lui, une
+  ancienne session bouclait entre `/connexion/agent` et l'espace agent.
   Jusqu'en décembre 2026 il se contentait de **décoder** le jeton : après une rotation de
   `JWT_SECRET`, une session signée avec l'ancien secret passait pour valide sur `/connexion`
   (renvoi vers l'espace) alors que la page la refusait (renvoi vers `/connexion`), en boucle
@@ -746,7 +752,7 @@ autorisation que la lecture — ownership entreprise pour un dossier avec AMO, s
 | Garde administration                            | `src/app/(backoffice)/administration/page.tsx`                                                                                                                 |
 | Niveau d'accès de chaque page d'administration  | `src/app/(backoffice)/administration/garde-pages.test.ts` (`NIVEAUX`)                                                                                          |
 | Registre des routes d'API et de leur protection | `src/app/registre-routes.ts` + `src/app/garde-routes.test.ts`                                                                                                  |
-| Adresse de retour après connexion               | `auth/utils/chemin-interne.utils.ts` (`estCheminInterne`)                                                                                                      |
+| Adresse de retour après connexion               | `auth/utils/chemin-interne.utils.ts` (`estCheminInterne`) + `services/deja-connecte.service.ts`                                                                |
 | Garde entreprise AMO                            | `src/app/(backoffice)/components/AmoGuard.tsx`                                                                                                                 |
 | Garde ré-ouverture demande                      | `agent-scope.service.ts` (`canReopenRefusedDemande`) + `dossiers/actions/reouvrir-demande.actions.ts`                                                          |
 | Garde « qualification vaut validation AMO »     | `prospects/services/suite-qualification.service.ts` (`peutValiderCommeAmo`) + rôle AMO dans `qualify-prospect.actions.ts`                                      |
