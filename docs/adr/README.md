@@ -86,5 +86,6 @@ purement cosmétique.
 | 0056 | [Deux sources comparées pour l'historique des catastrophes naturelles, la plus à jour retenue](0056-sources-decisions-catastrophe-naturelle.md) | Accepté               |
 | 0057 | [L'aléa d'un logement est le plus fort de sa parcelle](0057-alea-le-plus-fort-de-la-parcelle.md)                                                | Accepté               |
 | 0058 | [Aperçus de partage construits par un helper commun, images servies par `/og`](0058-apercus-de-partage-par-helper-commun.md)                    | Accepté               |
+| 0059 | [Simulations d'éligibilité enregistrées en base, sans identité](0059-simulations-eligibilite-anonymes-en-base.md)                               | Accepté               |
 
 <!-- Ajouter chaque nouvel ADR ici -->
