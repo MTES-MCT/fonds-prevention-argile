@@ -171,7 +171,7 @@ export default function SimulationsPanel() {
             <div className="fr-col-12 fr-col-lg-6">
               <BarresCard
                 titre="Étape de sortie"
-                description="Question à laquelle les simulations non éligibles s'arrêtent, dans l'ordre du simulateur."
+                description="Question dont la réponse rend la simulation non éligible, dans l'ordre du simulateur. Un appartement est compté au type de logement, même si le résultat ne s'affiche qu'après l'adresse."
                 lignes={(stats?.etapesSortie ?? []).map((e) => ({
                   cle: e.etape,
                   label: e.label,

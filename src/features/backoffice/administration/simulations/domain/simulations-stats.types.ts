@@ -53,7 +53,7 @@ export interface SimulationsEligibiliteStats {
   chiffres: ChiffresSimulations;
   /** Toutes les raisons rencontrées, de la plus fréquente à la moins fréquente. */
   motifs: MotifSimulation[];
-  /** Étapes où les non éligibles s'arrêtent, dans l'ordre des questions. */
+  /** Étapes dont la réponse élimine les non éligibles, dans l'ordre des questions. */
   etapesSortie: EtapeSortie[];
   reponses: CritereReponsesStats[];
   departements: LigneDepartementSimulations[];
