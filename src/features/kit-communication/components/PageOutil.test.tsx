@@ -59,9 +59,12 @@ describe("PageOutil", () => {
     );
     expect(screen.getAllByRole("button", { name: content.commencer.copier })).toHaveLength(contenu.messages.length);
 
-    expect(message("lancement")).toHaveTextContent("📞 02 00 00 00 00");
-    expect(message("reunion")).toHaveTextContent("Des aides de l'État dans l'Indre permettent");
-    expect(message("reunion")).toHaveTextContent("[lieu]");
+    expect(message("temoignage")).toHaveTextContent("[Prénom], habitante de [commune]");
+    // La consigne s'adresse à la collectivité : elle reste hors du message copié.
+    expect(
+      screen.getByText("Prévoyez l'accord écrit de la personne pour la citation et le prénom.")
+    ).toBeInTheDocument();
+    expect(message("temoignage")).not.toHaveTextContent("accord écrit");
     expect(screen.getByText(content.commencer.legende_complete)).toBeInTheDocument();
     expect(screen.getByText(content.commencer.legende_a_completer)).toBeInTheDocument();
   });
@@ -71,8 +74,7 @@ describe("PageOutil", () => {
 
     expect(screen.getByRole("button", { name: content.page_outil.personnaliser })).toBeInTheDocument();
     expect(screen.queryByText(content.entete.badge_pilote)).not.toBeInTheDocument();
-    expect(message("lancement")).toHaveTextContent("[numéro]");
-    expect(message("reunion")).toHaveTextContent("[dans votre département]");
+    expect(message("temoignage")).toHaveTextContent("[Citation de la propriétaire suite au diagnostic]");
     expect(screen.queryByText(content.commencer.legende_complete)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: content.page_outil.aide.email })).toHaveAttribute(
       "href",
@@ -81,7 +83,18 @@ describe("PageOutil", () => {
   });
 
   it("renvoie depuis le bulletin vers les outils qui le complètent", () => {
-    render(<PageOutil outil="bulletin" contenu={CONTENUS_OUTILS.bulletin} territoire={CHATEAUROUX} etat="pilote" />);
+    render(
+      <PageOutil
+        outil="bulletin"
+        contenu={CONTENUS_OUTILS.bulletin}
+        territoire={CHATEAUROUX}
+        etat="pilote"
+        structures={[ADIL]}
+      />
+    );
+
+    expect(message("article")).toHaveTextContent("votre conseiller local de Adil 36 qui répondra à vos questions");
+    expect(message("article")).toHaveTextContent("📞 02 00 00 00 00");
 
     expect(screen.getByRole("heading", { level: 2, name: "Pour aller plus loin" })).toBeInTheDocument();
     // Ces deux outils ne sont pas encore livrés : leurs liens, du menu comme du texte, mènent à leur fiche Notion.
