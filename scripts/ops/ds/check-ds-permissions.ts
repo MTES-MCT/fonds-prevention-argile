@@ -12,6 +12,7 @@
  *   npx tsx scripts/ops/ds/check-ds-permissions.ts            # instance configurée (env)
  *   npx tsx scripts/ops/ds/check-ds-permissions.ts --instance=both   # teste les deux domaines
  *   pnpm ds:check-permissions
+ *   pnpm ds:check-permissions --strict   # rotation du jeton : les quatre démarches, toutes OK
  *
  * Prérequis : DEMARCHES_SIMPLIFIEES_GRAPHQL_API_KEY + DEMARCHES_SIMPLIFIEES_ID_* dans l'env
  * (en local via .env.local ; sur Scalingo les variables sont déjà injectées).
@@ -26,16 +27,26 @@ const INSTANCES = {
 
 const configuredUrl = process.env.DEMARCHES_SIMPLIFIEES_GRAPHQL_API_URL || INSTANCES.simplifiees;
 
-// Démarches configurées (on ignore celles non renseignées).
-const DEMARCHES = [
+// Strict : après une rotation du jeton, une démarche absente ou introuvable est un échec, pas un oubli toléré.
+const strict = process.argv.includes("--strict");
+
+const DEMARCHES_ATTENDUES = [
   { etape: "eligibilite", id: process.env.DEMARCHES_SIMPLIFIEES_ID_ELIGIBILITE },
   { etape: "diagnostic", id: process.env.DEMARCHES_SIMPLIFIEES_ID_DIAGNOSTIC },
   { etape: "devis", id: process.env.DEMARCHES_SIMPLIFIEES_ID_DEVIS },
   { etape: "factures", id: process.env.DEMARCHES_SIMPLIFIEES_ID_FACTURES },
-].filter((d): d is { etape: string; id: string } => Boolean(d.id));
+];
+
+// Démarches configurées (on ignore celles non renseignées, sauf en strict).
+const DEMARCHES = DEMARCHES_ATTENDUES.filter((d): d is { etape: string; id: string } => Boolean(d.id));
+const nonConfigurees = DEMARCHES_ATTENDUES.filter((d) => !d.id).map((d) => d.etape);
 
 if (DEMARCHES.length === 0) {
   console.error("Aucune démarche configurée (DEMARCHES_SIMPLIFIEES_ID_* absents)");
+  process.exit(1);
+}
+if (strict && nonConfigurees.length > 0) {
+  console.error(`ECHEC (--strict) : démarche(s) non configurée(s) : ${nonConfigurees.join(", ")}`);
   process.exit(1);
 }
 
@@ -112,7 +123,7 @@ async function main() {
       // L'exit code reflète uniquement la première instance (= instance configurée
       // hors mode --instance=both). Tout statut != OK/NOT_FOUND = config ou
       // permission cassée qui bloque la synchro.
-      if (i === 0 && result.status !== "OK" && result.status !== "NOT_FOUND") {
+      if (i === 0 && result.status !== "OK" && (strict || result.status !== "NOT_FOUND")) {
         exitCode = 1;
       }
     }

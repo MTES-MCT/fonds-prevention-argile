@@ -10,14 +10,17 @@ d'architecture.
 
 ## J'ai besoin de…
 
-| Besoin                                                                          | Fichier                                          |
-| ------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Me connecter à staging/prod, lire les logs, ouvrir `psql`                       | [`scalingo.md`](./scalingo.md)                   |
-| Restaurer un backup en local, changer de rôle agent                             | [`db-local.md`](./db-local.md)                   |
-| Savoir où en est un demandeur (support, QA)                                     | [`requetes-support.md`](./requetes-support.md)   |
-| Tester les webhooks Brevo                                                       | [`webhooks-brevo.md`](./webhooks-brevo.md)       |
-| Importer ou réimporter des structures, rôle par rôle (AMO, Aller-vers, experts) | [`import-structures.md`](./import-structures.md) |
-| Relancer l'import des arrêtés de catastrophe naturelle, lire son bilan          | [`import-catnat.md`](./import-catnat.md)         |
+| Besoin                                                                          | Fichier                                                              |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Me connecter à staging/prod, lire les logs, ouvrir `psql`                       | [`scalingo.md`](./scalingo.md)                                       |
+| Restaurer un backup en local, changer de rôle agent                             | [`db-local.md`](./db-local.md)                                       |
+| Savoir où en est un demandeur (support, QA)                                     | [`requetes-support.md`](./requetes-support.md)                       |
+| Tester les webhooks Brevo                                                       | [`webhooks-brevo.md`](./webhooks-brevo.md)                           |
+| Importer ou réimporter des structures, rôle par rôle (AMO, Aller-vers, experts) | [`import-structures.md`](./import-structures.md)                     |
+| Relancer l'import des arrêtés de catastrophe naturelle, lire son bilan          | [`import-catnat.md`](./import-catnat.md)                             |
+| Changer tous les secrets, chaque trimestre : la liste à cocher                  | [`rotation-secrets.md`](./rotation-secrets.md)                       |
+| Vérifier un secret après l'avoir changé : commandes et pièges                   | [`rotation-secrets-detail.md`](./rotation-secrets-detail.md)         |
+| Réagir à une fuite de secrets (hébergeur, fournisseur, départ d'une personne)   | [`incidents/secrets-compromis.md`](./incidents/secrets-compromis.md) |
 
 ## Deux règles pour tout ce dossier
 
