@@ -10,12 +10,19 @@ const FRANCE_BOUNDS = {
   maxLat: 51.5,
 };
 
+/** D'où vient l'aléa retenu : sa parcelle, le point faute de parcelle, ou le point faute de cadastre. */
+export type OrigineAlea = "parcelle" | "point_sans_parcelle" | "point_cadastre_indisponible";
+
 export interface ReleveAlea {
   /** Aléa retenu pour le logement : le plus fort de sa parcelle, à défaut celui du point. */
   alea: BdnbAleaArgile;
   /** Aléa sous le point seul, pour dire à l'usager quand sa parcelle l'a relevé. */
   aleaAuPoint: BdnbAleaArgile;
+  /** Seul « point_cadastre_indisponible » est provisoire : un nouvel essai peut relever l'aléa. */
+  origine: OrigineAlea;
 }
+
+export type AleaAffiche = Pick<ReleveAlea, "alea" | "aleaAuPoint">;
 
 const RANG: Record<NonNullable<BdnbAleaArgile>, number> = { faible: 1, moyen: 2, fort: 3 };
 
@@ -24,13 +31,14 @@ function lePlusFort(a: BdnbAleaArgile, b: BdnbAleaArgile): BdnbAleaArgile {
 }
 
 // Le cadastre n'est qu'un plus : sans lui (panne, délai, parcelle inconnue), l'aléa du point fait foi.
-async function aleaDeLaParcelle(lat: number, lon: number): Promise<BdnbAleaArgile> {
+async function aleaDeLaParcelle(lat: number, lon: number): Promise<{ alea: BdnbAleaArgile; origine: OrigineAlea }> {
   try {
     const parcelle = await fetchParcelleAuPoint(lon, lat);
-    return parcelle ? await rgaZonesRepository.findAleaByParcelle(parcelle.geometrie) : null;
+    if (!parcelle) return { alea: null, origine: "point_sans_parcelle" };
+    return { alea: await rgaZonesRepository.findAleaByParcelle(parcelle.geometrie), origine: "parcelle" };
   } catch (error) {
     console.warn("[rga-alea] Aléa à la parcelle indisponible, repli sur le point :", messageDe(error));
-    return null;
+    return { alea: null, origine: "point_cadastre_indisponible" };
   }
 }
 
@@ -44,13 +52,14 @@ function messageDe(error: unknown): string {
  */
 export async function releverAlea(lat: number, lon: number): Promise<ReleveAlea> {
   const aleaAuPoint = await rgaZonesRepository.findAleaByCoordinates(lon, lat);
+  const parcelle = await aleaDeLaParcelle(lat, lon);
   // Le maximum des deux : la parcelle ne peut que relever l'aléa du point, jamais l'abaisser.
-  return { alea: lePlusFort(aleaAuPoint, await aleaDeLaParcelle(lat, lon)), aleaAuPoint };
+  return { alea: lePlusFort(aleaAuPoint, parcelle.alea), aleaAuPoint, origine: parcelle.origine };
 }
 
 /** Comme `releverAlea`, mais rend un aléa nul hors de France métropolitaine ou si PostGIS échoue. */
-export async function getAleaByCoordinates(lat: number, lon: number): Promise<ReleveAlea> {
-  const horsZone: ReleveAlea = { alea: null, aleaAuPoint: null };
+export async function getAleaByCoordinates(lat: number, lon: number): Promise<AleaAffiche> {
+  const horsZone: AleaAffiche = { alea: null, aleaAuPoint: null };
 
   if (
     lon < FRANCE_BOUNDS.minLon ||
@@ -62,7 +71,8 @@ export async function getAleaByCoordinates(lat: number, lon: number): Promise<Re
   }
 
   try {
-    return await releverAlea(lat, lon);
+    const { alea, aleaAuPoint } = await releverAlea(lat, lon);
+    return { alea, aleaAuPoint };
   } catch (error) {
     console.error("[rga-alea] Erreur lors de la requete spatiale PostGIS:", messageDe(error));
     return horsZone;

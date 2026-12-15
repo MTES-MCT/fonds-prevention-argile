@@ -22,7 +22,7 @@ describe("releverAlea", () => {
   });
 
   it("parcelle à cheval sur deux zones → la plus contraignante, quel que soit le point", async () => {
-    await expect(releverAlea(LAT, LON)).resolves.toEqual({ alea: "fort", aleaAuPoint: "moyen" });
+    await expect(releverAlea(LAT, LON)).resolves.toEqual({ alea: "fort", aleaAuPoint: "moyen", origine: "parcelle" });
     expect(cadastre.fetchParcelleAuPoint).toHaveBeenCalledWith(LON, LAT);
     expect(zones.findAleaByParcelle).toHaveBeenCalledWith(PARCELLE.geometrie);
   });
@@ -30,21 +30,21 @@ describe("releverAlea", () => {
   it("parcelle entièrement dans une zone → cette zone", async () => {
     zones.findAleaByParcelle.mockResolvedValue("moyen");
 
-    await expect(releverAlea(LAT, LON)).resolves.toEqual({ alea: "moyen", aleaAuPoint: "moyen" });
+    await expect(releverAlea(LAT, LON)).resolves.toEqual({ alea: "moyen", aleaAuPoint: "moyen", origine: "parcelle" });
   });
 
   it("point hors zone, parcelle touchée par une zone → la zone de la parcelle", async () => {
     zones.findAleaByCoordinates.mockResolvedValue(null);
     zones.findAleaByParcelle.mockResolvedValue("faible");
 
-    await expect(releverAlea(LAT, LON)).resolves.toEqual({ alea: "faible", aleaAuPoint: null });
+    await expect(releverAlea(LAT, LON)).resolves.toEqual({ alea: "faible", aleaAuPoint: null, origine: "parcelle" });
   });
 
   it("parcelle hors de toute zone → aucun aléa", async () => {
     zones.findAleaByCoordinates.mockResolvedValue(null);
     zones.findAleaByParcelle.mockResolvedValue(null);
 
-    await expect(releverAlea(LAT, LON)).resolves.toEqual({ alea: null, aleaAuPoint: null });
+    await expect(releverAlea(LAT, LON)).resolves.toEqual({ alea: null, aleaAuPoint: null, origine: "parcelle" });
   });
 
   // La parcelle ne fait que relever : une réponse plus faible que le point ne l'emporte jamais.
@@ -52,17 +52,30 @@ describe("releverAlea", () => {
     zones.findAleaByCoordinates.mockResolvedValue("fort");
     zones.findAleaByParcelle.mockResolvedValue("faible");
 
-    await expect(releverAlea(LAT, LON)).resolves.toEqual({ alea: "fort", aleaAuPoint: "fort" });
+    await expect(releverAlea(LAT, LON)).resolves.toEqual({ alea: "fort", aleaAuPoint: "fort", origine: "parcelle" });
   });
 
+  // Seule une panne est provisoire : sans parcelle sous le point, la réponse est définitive.
   it.each([
-    ["le cadastre ne répond pas", () => cadastre.fetchParcelleAuPoint.mockRejectedValue(new Error("timeout"))],
-    ["aucune parcelle sous le point", () => cadastre.fetchParcelleAuPoint.mockResolvedValue(null)],
-    ["la requête sur la parcelle échoue", () => zones.findAleaByParcelle.mockRejectedValue(new Error("GEOS"))],
-  ])("retombe sur l'aléa du point quand %s", async (_cas, preparer) => {
+    [
+      "le cadastre ne répond pas",
+      () => cadastre.fetchParcelleAuPoint.mockRejectedValue(new Error("timeout")),
+      "point_cadastre_indisponible",
+    ],
+    [
+      "aucune parcelle sous le point",
+      () => cadastre.fetchParcelleAuPoint.mockResolvedValue(null),
+      "point_sans_parcelle",
+    ],
+    [
+      "la requête sur la parcelle échoue",
+      () => zones.findAleaByParcelle.mockRejectedValue(new Error("GEOS")),
+      "point_cadastre_indisponible",
+    ],
+  ])("retombe sur l'aléa du point quand %s", async (_cas, preparer, origine) => {
     preparer();
 
-    await expect(releverAlea(LAT, LON)).resolves.toEqual({ alea: "moyen", aleaAuPoint: "moyen" });
+    await expect(releverAlea(LAT, LON)).resolves.toEqual({ alea: "moyen", aleaAuPoint: "moyen", origine });
   });
 
   it("lève si PostGIS ne répond pas, sans interroger le cadastre", async () => {
