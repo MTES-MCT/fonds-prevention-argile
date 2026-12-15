@@ -1,4 +1,4 @@
-# ADR-0057 : Aperçus de partage construits par un helper commun, images servies par `/og`
+# ADR-0058 : Aperçus de partage construits par un helper commun, images servies par `/og`
 
 **Date** : 2026-12-15
 **Statut** : Accepté

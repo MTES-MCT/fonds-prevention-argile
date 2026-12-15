@@ -33,6 +33,20 @@ describe("getBuildingDataByRnbId", () => {
     expect(result.anneeConstruction).toBe(1980);
   });
 
+  it.each([
+    ["plus fort que celui du point cliqué", { alea: "fort", aleaAuPoint: "moyen" }, true],
+    ["le même que celui du point cliqué", { alea: "fort", aleaAuPoint: "fort" }, false],
+    ["hors zone comme le point", { alea: null, aleaAuPoint: null }, false],
+  ])("signale un aléa de parcelle %s", async (_cas, reponse, releve) => {
+    vi.mocked(bdnbAdapter.fetchBatimentConstructionByRnbId).mockResolvedValue([]);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve(reponse) }));
+
+    const result = await getBuildingDataByRnbId("rnb1", COORDONNEES);
+
+    expect(result.aleaArgiles).toBe(reponse.alea);
+    expect(result.aleaReleveParParcelle).toBe(releve);
+  });
+
   it("garde l'aléa BDNB si seul le calcul interne échoue", async () => {
     vi.mocked(bdnbAdapter.fetchBatimentConstructionByRnbId).mockResolvedValue([
       { batiment_groupe_id: "bg1", rnb_id: "rnb1" },

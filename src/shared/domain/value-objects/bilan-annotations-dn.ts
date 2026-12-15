@@ -28,6 +28,8 @@ export interface AnnotationsDnEntree {
   echecLienFpa?: boolean;
   /** Adresse de la maison sans point BAN sûr : lien en recherche texte, zone d'aléa non écrite. */
   adresseNonGeocodee?: boolean;
+  /** Zone d'aléa non écrite, cadastre ou PostGIS indisponible : le contrôle sera refait au passage suivant. */
+  zoneAleaEnAttente?: boolean;
   chorusReporte?: ChorusReporte[];
   echecChorus?: boolean;
 }
@@ -51,6 +53,9 @@ export interface BilanAnnotationsDn {
   echecs: number;
   echecsLienFpa: number;
   adressesNonGeocodees: number;
+  /** Absents des runs antérieurs à la zone d'aléa à la parcelle (ADR-0057). */
+  zonesAleaReleveesParParcelle?: number;
+  zonesAleaEnAttente?: number;
   verdicts: Record<VerdictControleDn, number>;
   /** Absent des runs antérieurs au suivi Chorus. */
   chorus?: BilanChorus;
@@ -80,6 +85,8 @@ export function bilanAnnotationsDnVide(): BilanAnnotationsDn {
     echecs: 0,
     echecsLienFpa: 0,
     adressesNonGeocodees: 0,
+    zonesAleaReleveesParParcelle: 0,
+    zonesAleaEnAttente: 0,
     verdicts: { coherent: 0, a_verifier: 0, non_verifiable: 0 },
     chorus: bilanChorusVide(),
   };
@@ -88,7 +95,8 @@ export function bilanAnnotationsDnVide(): BilanAnnotationsDn {
 export function ajouterAuBilanAnnotationsDn(
   bilan: BilanAnnotationsDn,
   entree: AnnotationsDnEntree,
-  verdict: VerdictControleDn | null
+  verdict: VerdictControleDn | null,
+  zoneAleaReleveeParParcelle = false
 ): BilanAnnotationsDn {
   const ecritures = { ...bilan.ecritures };
   for (const annotation of entree.annotationsEcrites) ecritures[annotation] += 1;
@@ -101,6 +109,8 @@ export function ajouterAuBilanAnnotationsDn(
     echecs: bilan.echecs + (entree.issue === "echec" ? 1 : 0),
     echecsLienFpa: bilan.echecsLienFpa + (entree.echecLienFpa ? 1 : 0),
     adressesNonGeocodees: bilan.adressesNonGeocodees + (entree.adresseNonGeocodee ? 1 : 0),
+    zonesAleaReleveesParParcelle: (bilan.zonesAleaReleveesParParcelle ?? 0) + (zoneAleaReleveeParParcelle ? 1 : 0),
+    zonesAleaEnAttente: (bilan.zonesAleaEnAttente ?? 0) + (entree.zoneAleaEnAttente ? 1 : 0),
     verdicts,
     chorus: bilan.chorus,
   };

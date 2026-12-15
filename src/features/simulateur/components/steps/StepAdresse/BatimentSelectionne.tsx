@@ -31,6 +31,11 @@ export function BatimentSelectionne({ batiment, adresseRecherchee }: BatimentSel
           {alea.label}
         </span>
       )}
+      {alea && batiment.aleaReleveParParcelle && (
+        <p className="fr-hint-text w-full fr-mb-0">
+          Votre terrain est à cheval sur plusieurs zones : nous retenons la plus exposée.
+        </p>
+      )}
     </div>
   );
 }

@@ -1,33 +1,37 @@
 import { sql } from "drizzle-orm";
 import { db } from "../client";
 import type { BdnbAleaArgile } from "@/shared/adapters/bdnb";
+import type { GeometrieParcelle } from "@/shared/adapters/cadastre";
+
+// Plusieurs zones peuvent répondre : la plus contraignante d'abord (fort > moyen > faible).
+const PLUS_FORT_D_ABORD = sql`ORDER BY CASE alea WHEN 'fort' THEN 1 WHEN 'moyen' THEN 2 WHEN 'faible' THEN 3 END LIMIT 1`;
 
 /**
- * Repository pour les zones d'alea RGA (PostGIS)
- *
- * Utilise db.execute() avec du SQL brut car Drizzle ne supporte pas
- * les fonctions spatiales PostGIS (ST_Intersects, ST_MakePoint).
+ * Repository pour les zones d'aléa RGA (PostGIS).
+ * SQL brut via db.execute() : Drizzle ne connaît pas les fonctions spatiales.
  */
 class RgaZonesRepository {
-  /**
-   * Trouve le niveau d'alea RGA pour des coordonnees donnees (WGS84)
-   *
-   * Si le point tombe dans plusieurs zones (chevauchement), retourne
-   * l'alea le plus eleve (principe de precaution : fort > moyen > faible).
-   */
+  /** Aléa de la zone qui contient le point (WGS84), null hors de toute zone. */
   async findAleaByCoordinates(lon: number, lat: number): Promise<BdnbAleaArgile> {
     const result = await db.execute<{ alea: string }>(sql`
       SELECT alea FROM rga_zones
       WHERE ST_Intersects(geom, ST_SetSRID(ST_MakePoint(${lon}, ${lat}), 4326))
-      ORDER BY CASE alea WHEN 'fort' THEN 1 WHEN 'moyen' THEN 2 WHEN 'faible' THEN 3 END
-      LIMIT 1
+      ${PLUS_FORT_D_ABORD}
     `);
 
-    if (result.length === 0) {
-      return null;
-    }
+    return (result[0]?.alea as BdnbAleaArgile) ?? null;
+  }
 
-    return result[0].alea as BdnbAleaArgile;
+  /** Aléa le plus fort parmi les zones qui recouvrent la parcelle, null si aucune ne la touche. */
+  async findAleaByParcelle(geometrie: GeometrieParcelle): Promise<BdnbAleaArgile> {
+    // ST_DWithin à 0 et non ST_Intersects : entre deux polygones, GEOS lève sur les zones invalides de la table.
+    const result = await db.execute<{ alea: string }>(sql`
+      SELECT alea FROM rga_zones
+      WHERE ST_DWithin(geom, ST_SetSRID(ST_GeomFromGeoJSON(${JSON.stringify(geometrie)}), 4326), 0)
+      ${PLUS_FORT_D_ABORD}
+    `);
+
+    return (result[0]?.alea as BdnbAleaArgile) ?? null;
   }
 }
 

@@ -1,7 +1,7 @@
 # Aperçus de partage (Open Graph)
 
 Ce que voit quelqu'un qui reçoit un lien du site sur WhatsApp, LinkedIn, X, Facebook, Slack ou par email : un titre, un
-texte, une image. Décision et alternatives : [ADR-0057](../adr/0057-apercus-de-partage-par-helper-commun.md).
+texte, une image. Décision et alternatives : [ADR-0058](../adr/0058-apercus-de-partage-par-helper-commun.md).
 
 ## Règle
 

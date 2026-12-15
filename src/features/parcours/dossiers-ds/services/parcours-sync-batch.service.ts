@@ -118,7 +118,8 @@ export async function runSyncBatch(triggeredBy: SyncRunTrigger): Promise<SyncRun
         bilanAnnotationsDn = ajouterAuBilanAnnotationsDn(
           bilanAnnotationsDn,
           result.annotationsDn,
-          result.verdictControle
+          result.verdictControle,
+          result.zoneAleaReleveeParParcelle
         );
       }
 
@@ -210,6 +211,7 @@ interface SyncOneResult {
   /** Null quand le CRON n'a ni contrôlé l'avis ni touché au lien FPA de ce parcours. */
   annotationsDn: AnnotationsDnEntree | null;
   verdictControle: VerdictControleDn | null;
+  zoneAleaReleveeParParcelle: boolean;
   chorusStatuts: StatutsChorus | null;
 }
 
@@ -224,6 +226,7 @@ async function syncOneParcours(parcoursId: string, userId: string): Promise<Sync
   const dossierErrors: string[] = [];
   let annotationsDn: AnnotationsDnEntree | null = null;
   let verdictControle: VerdictControleDn | null = null;
+  let zoneAleaReleveeParParcelle = false;
   const liensEcrits: AnnotationDn[] = [];
   let echecLienFpa = false;
   const chorusReportes: ChorusReporte[] = [];
@@ -306,6 +309,7 @@ async function syncOneParcours(parcoursId: string, userId: string): Promise<Sync
         if (controle) {
           annotationsDn = controle.entree;
           verdictControle = controle.verdict;
+          zoneAleaReleveeParParcelle = controle.zoneAleaReleveeParParcelle;
         }
       } catch (error) {
         dossierErrors.push(`avis-impot: ${error instanceof Error ? error.message : String(error)}`);
@@ -319,6 +323,7 @@ async function syncOneParcours(parcoursId: string, userId: string): Promise<Sync
       issue: annotationsDn?.issue ?? null,
       annotationsEcrites: [...(annotationsDn?.annotationsEcrites ?? []), ...liensEcrits],
       ...(annotationsDn?.adresseNonGeocodee && { adresseNonGeocodee: true }),
+      ...(annotationsDn?.zoneAleaEnAttente && { zoneAleaEnAttente: true }),
       ...(echecLienFpa && { echecLienFpa }),
       ...(chorusReportes.length > 0 && { chorusReporte: chorusReportes }),
       ...(echecChorus && { echecChorus }),
@@ -366,6 +371,7 @@ async function syncOneParcours(parcoursId: string, userId: string): Promise<Sync
     errors: dossierErrors,
     annotationsDn,
     verdictControle,
+    zoneAleaReleveeParParcelle,
     chorusStatuts,
   };
 }

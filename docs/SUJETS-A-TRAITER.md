@@ -281,6 +281,48 @@ la PR qui a posé l'inventaire ; chacune se corrige seule une fois la définitio
 
 ---
 
+## Zone d'exposition à la parcelle (ADR-0057)
+
+### Recalculer les dossiers refusés pour zone non forte
+
+- **Constat** : la règle ne s'applique qu'aux simulations faites après son déploiement. Un demandeur
+  archivé pour « zone non forte » dont la parcelle touche une zone forte reste archivé, et sa
+  simulation garde l'ancienne zone.
+- **Préalable** : compter ces dossiers en production (simulations non éligibles enregistrées depuis
+  ADR-0034, coordonnées exactes), puis une décision métier : les reprendre d'office, ou seulement
+  quand le demandeur ou son conseiller corrige la simulation.
+- **À faire** : un script `fix:` en dry-run qui rejoue `releverAlea` sur leurs coordonnées et liste
+  ceux qui changent de zone.
+
+### Réparer les 833 polygones invalides de `rga_zones`
+
+- **Constat** : la requête à la parcelle les contourne par `ST_DWithin` (gotcha de `CLAUDE.md`),
+  mais toute autre requête polygone contre polygone lèvera dessus.
+- **Préalable** : aucun. `ST_MakeValid` sur la table prend plus de dix minutes en local : à faire à
+  l'import suivant (nouvelle carte Géorisques), en ajoutant l'étape à
+  `scripts/import/rga-zones/README.md`, pas par une migration au déploiement.
+
+### Ce que l'écran ne montre pas encore
+
+- **Le contour de la parcelle n'est pas dessiné** : l'écran d'adresse dit en une ligne que le terrain
+  est à cheval sur plusieurs zones, sans le montrer. La route ne rend pas le contour ; l'afficher
+  demande de le renvoyer au navigateur et d'ajouter une couche à la carte.
+- **Le simulateur de vulnérabilité** (`AleaBadgeDisplay`) applique la règle sans afficher la mention.
+- **Une propriété de plusieurs parcelles** n'est lue que sur celle du point cliqué. À reprendre si
+  des demandeurs le signalent ; l'unité foncière n'est pas une donnée ouverte simple à interroger.
+
+### Mesurer les replis sur le point
+
+- **Constat** : quand l'API Carto ne répond pas en 3 s, le simulateur rend l'aléa du point sans que
+  l'usager le sache, et le même logement peut recevoir deux zones à deux moments. Chaque repli écrit
+  `[rga-alea] Aléa à la parcelle indisponible` dans les logs serveur ; côté contrôle DN, le bilan des
+  synchros compte les zones d'aléa en attente.
+- **Préalable** : quelques semaines de logs et de bilans en production pour connaître la fréquence.
+- **À faire** : si elle n'est pas négligeable, repli sur le WFS de la Géoplateforme
+  (`CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle`, même donnée, testé le 10 décembre 2026).
+
+---
+
 ## Simulateur de vulnérabilité RGA
 
 ### Vérifier que la table `vulnerabilite_simulations` est vide en production avant tout changement de grille
