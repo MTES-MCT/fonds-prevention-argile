@@ -117,4 +117,10 @@ export const REGISTRE_ROUTES: Record<string, DeclarationRoute> = {
     debit: { aucun: "Refusée dès la première instruction sans le secret, comparé en temps constant." },
     justification: "Test d'accessibilité du webhook, sous le même secret.",
   },
+  "og/[...image] › GET": {
+    protection: "publique",
+    debit: "lecture",
+    justification:
+      "Image d'aperçu des liens partagés : table fermée de rubriques et de territoires, un chemin inconnu répond 404 sans rien rendre.",
+  },
 };
