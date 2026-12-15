@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { KIT_COLLECTIVITES_URL } from "@/features/kit-communication/domain/kit-routes";
+import { APERCUS_PARTAGE_URL, estApercusPartageActif } from "@/shared/seo/apercus-disponibilite";
 import { RgaFooter } from "../RgaFooter/RgaFooter";
 
 const Footer = () => {
@@ -82,6 +83,13 @@ const Footer = () => {
                 Statistiques
               </Link>
             </li>
+            {estApercusPartageActif() ? (
+              <li className="fr-footer__bottom-item">
+                <Link className="fr-footer__bottom-link" href={APERCUS_PARTAGE_URL}>
+                  Aperçus de partage (recette)
+                </Link>
+              </li>
+            ) : null}
           </ul>
           <div className="fr-footer__bottom-copy">
             <p>
