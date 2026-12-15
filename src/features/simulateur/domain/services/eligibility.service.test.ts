@@ -85,18 +85,18 @@ describe("EligibilityService", () => {
       expect(checks.departementEligible).toBe(false);
     });
 
-    it("retourne non éligible avec raison ZONE_NON_FORTE", () => {
+    it("retourne non éligible avec raison ZONE_NON_ELIGIBLE", () => {
       const answers: PartialRGASimulationData = {
         logement: {
           type: "maison",
           code_departement: "47",
-          zone_dexposition: "moyen",
+          zone_dexposition: "faible",
         },
       };
       const { result } = EligibilityService.evaluate(answers);
 
       expect(result?.eligible).toBe(false);
-      expect(result?.reason).toBe(EligibilityReason.ZONE_NON_FORTE);
+      expect(result?.reason).toBe(EligibilityReason.ZONE_NON_ELIGIBLE);
     });
 
     it("retourne non éligible avec raison CONSTRUCTION_RECENTE", () => {

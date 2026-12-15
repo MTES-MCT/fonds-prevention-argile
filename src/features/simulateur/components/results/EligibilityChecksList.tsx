@@ -8,7 +8,7 @@ import type { EligibilityChecks } from "../../domain/entities/eligibility-result
 const CHECK_LABELS: Record<keyof EligibilityChecks, string> = {
   maison: "Maison individuelle  ?",
   departementEligible: "Département éligible (03-04-24-32-36-47-54-59-63-81-82) ?",
-  zoneForte: "Zone d'exposition forte ?",
+  zoneForte: "Zone d'exposition forte ou moyenne ?",
   anneeConstruction: "Condition année de construction respectée ?",
   niveaux: "Pas plus de 3 niveaux ?",
   etatMaisonEligible: 'Maison pas "très endommagée" ?',

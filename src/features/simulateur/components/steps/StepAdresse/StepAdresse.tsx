@@ -367,7 +367,7 @@ export function StepAdresse({ initialValue, numeroEtape, totalEtapes, canGoBack,
   }, [chargerBatimentSansCarte, soumettreBatiment]);
 
   // aleaIndetermine bloque : l'aléa RGA n'est pas saisissable par l'utilisateur et null y a un
-  // sens métier propre ("hors zone", cf. checkZoneForte) qu'un échec de récupération ne doit pas masquer.
+  // sens métier propre ("hors zone", cf. checkZoneEligible) qu'un échec de récupération ne doit pas masquer.
   const aleaIndetermine = Boolean(buildingData?.aleaIndetermine);
   const isValid = selectedAddress !== null && buildingData !== null && !aleaIndetermine;
 

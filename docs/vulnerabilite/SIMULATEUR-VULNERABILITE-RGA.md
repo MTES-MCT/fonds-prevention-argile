@@ -227,7 +227,7 @@ ne déplie d'office que les points critiques : le reste s'ouvre à la demande.
 - **Comment réduire cette vulnérabilité ?** (`CalloutExpertRga`) : un seul callout, toujours affiché,
   qui rappelle que le simulateur n'est pas un diagnostic puis liste les professionnels à consulter.
   Son bouton vers `/simulateur` et sa phrase sur le financement du diagnostic sont conditionnels —
-  département éligible, aléa fort, maison non mitoyenne (`remplitCriteresEligibiliteFonds`, qui
+  département éligible, aléa fort ou moyen, maison non mitoyenne (`remplitCriteresEligibiliteFonds`, qui
   appelle les règles du simulateur d'éligibilité). Même règle dans le PDF. Placé après les fiches, le
   bouton est moins haut qu'avant : l'évènement Matomo `VULNERABILITE_CTA_ELIGIBILITE` dira si le clic
   baisse.

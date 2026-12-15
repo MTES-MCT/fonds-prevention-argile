@@ -30,8 +30,12 @@ describe("remplitCriteresEligibiliteFonds", () => {
     expect(remplitCriteresEligibiliteFonds(answers(null, "fort", "pas_mitoyen"))).toBe(false);
   });
 
-  it("faux dès que l'aléa n'est pas fort", () => {
-    for (const alea of ["moyen", "faible", "nul"] as const) {
+  it("vrai en aléa moyen comme en aléa fort", () => {
+    expect(remplitCriteresEligibiliteFonds(answers("36", "moyen", "pas_mitoyen"))).toBe(true);
+  });
+
+  it("faux dès que l'aléa n'est ni fort ni moyen", () => {
+    for (const alea of ["faible", "nul"] as const) {
       expect(remplitCriteresEligibiliteFonds(answers("36", alea, "pas_mitoyen")), alea).toBe(false);
     }
   });

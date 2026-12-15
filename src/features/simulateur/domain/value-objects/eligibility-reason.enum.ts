@@ -6,7 +6,8 @@ export const EligibilityReason = {
   APPARTEMENT: "appartement",
 
   // Étape 2 - Adresse
-  ZONE_NON_FORTE: "zone_non_forte",
+  // Valeur historique conservée : elle est stockée et mappée vers une raison de qualification.
+  ZONE_NON_ELIGIBLE: "zone_non_forte",
   DEPARTEMENT_NON_ELIGIBLE: "departement_non_eligible",
   CONSTRUCTION_RECENTE: "construction_recente",
   TROP_DE_NIVEAUX: "trop_de_niveaux",
@@ -40,7 +41,7 @@ export type EligibilityReason = (typeof EligibilityReason)[keyof typeof Eligibil
  */
 export const ELIGIBILITY_REASON_MESSAGES: Record<EligibilityReason, string> = {
   [EligibilityReason.APPARTEMENT]: "Le Fonds Prévention Argile concerne uniquement les maisons individuelles.",
-  [EligibilityReason.ZONE_NON_FORTE]: "Votre logement n'est pas situé dans une zone d'aléa argile fort.",
+  [EligibilityReason.ZONE_NON_ELIGIBLE]: "Votre logement n'est pas situé dans une zone d'aléa argile fort ou moyen.",
   [EligibilityReason.DEPARTEMENT_NON_ELIGIBLE]: "Votre département ne fait pas partie des 11 départements pilotes.",
   [EligibilityReason.CONSTRUCTION_RECENTE]: "Votre maison doit avoir été construite il y a au moins 15 ans.",
   [EligibilityReason.TROP_DE_NIVEAUX]: "Votre maison ne doit pas avoir plus de 3 niveaux.",

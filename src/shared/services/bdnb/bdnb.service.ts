@@ -48,7 +48,7 @@ export interface BuildingData {
   /**
    * true si même le calcul d'aléa interne (indépendant de BDNB) a échoué. Dans ce cas
    * `aleaArgiles` vaut null par défaut mais NE DOIT PAS être interprété comme "hors zone"
-   * (cf. checkZoneForte) : l'aléa est réellement inconnu, pas négatif.
+   * (cf. checkZoneEligible) : l'aléa est réellement inconnu, pas négatif.
    */
   aleaIndetermine?: boolean;
 }

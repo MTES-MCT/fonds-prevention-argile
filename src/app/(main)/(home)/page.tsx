@@ -24,6 +24,13 @@ export default function Home() {
 
   return (
     <>
+      <Notice
+        className="fr-notice--info"
+        title={content.notice.title}
+        description={content.notice.description}
+        more={content.notice.more}
+        more_link={content.notice.more_link}
+      />
 
       {/* Message de déconnexion */}
       <div>

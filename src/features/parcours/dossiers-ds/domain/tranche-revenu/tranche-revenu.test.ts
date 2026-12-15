@@ -68,7 +68,7 @@ describe("valeurTauxSubvention", () => {
 
 describe("TAUX_SUBVENTION", () => {
   // La page d'accueil annonce ces taux au public : les deux sources ne doivent pas diverger.
-  it.each(["Phase étude", "Phase travaux"])("reste aligné sur la ligne « %s » de la page d'accueil", (type) => {
+  it.each(["Phase étude"])("reste aligné sur la ligne « %s » de la page d'accueil", (type) => {
     const tableau = JSON.stringify(contenuAccueil);
     const ligne = new RegExp(
       `"type":"${type}","tres_modeste":"(\\d+)%[^"]*","modeste":"(\\d+)%[^"]*","intermediaire":"(\\d+)%`

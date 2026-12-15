@@ -10,7 +10,7 @@ import type { RaisonIneligibilite } from "@/features/backoffice/espace-agent/pro
  */
 const MAPPING: Record<EligibilityReason, RaisonIneligibilite> = {
   [EligibilityReason.APPARTEMENT]: "appartement",
-  [EligibilityReason.ZONE_NON_FORTE]: "pas_zone_alea_fort",
+  [EligibilityReason.ZONE_NON_ELIGIBLE]: "pas_zone_alea_fort",
   [EligibilityReason.DEPARTEMENT_NON_ELIGIBLE]: "hors_zone_perimetre",
   [EligibilityReason.CONSTRUCTION_RECENTE]: "maison_moins_15_ans",
   [EligibilityReason.TROP_DE_NIVEAUX]: "nombre_etages_sup_2",

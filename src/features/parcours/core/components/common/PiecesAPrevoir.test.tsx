@@ -39,14 +39,14 @@ describe("PiecesAPrevoir", () => {
   it("ne met d'astérisque que sur les pièces obligatoires sans condition", () => {
     const conditionnelle: PieceJustificative = {
       id: "p3",
-      label: "Attestation indivision",
+      label: "Attestation maison de plus de 15 ans",
       required: true,
       categorie: "DEMANDEUR",
-      condition: { libelle: "Obligatoire uniquement si indivision" },
+      condition: { libelle: "Uniquement sans document officiel indiquant l'année de construction" },
     };
     render(<PiecesAPrevoir pieces={[...pieces, conditionnelle]} />);
 
     expect(screen.getByText("Pièce d'identité *")).toBeInTheDocument();
-    expect(screen.getByText("Attestation indivision")).toBeInTheDocument();
+    expect(screen.getByText("Attestation maison de plus de 15 ans")).toBeInTheDocument();
   });
 });

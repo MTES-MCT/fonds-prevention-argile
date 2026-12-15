@@ -78,7 +78,7 @@ describe("ResultVulnerabilite — renvoi vers le simulateur d'éligibilité", ()
 
   it.each([
     ["département non éligible", { ...ELIGIBLE, adresse: { ...ADRESSE, codeDepartement: "75", aleaRga: "fort" } }],
-    ["aléa moyen", { ...ELIGIBLE, adresse: { ...ADRESSE, codeDepartement: "36", aleaRga: "moyen" } }],
+    ["aléa faible", { ...ELIGIBLE, adresse: { ...ADRESSE, codeDepartement: "36", aleaRga: "faible" } }],
     ["maison mitoyenne", { ...ELIGIBLE, divers: { mitoyennete: "mitoyen_voisin_travaux_prevention" } }],
   ] as [string, PartialVulnerabiliteReponses][])("est masqué : %s", (_cas, answers) => {
     rendre(answers);

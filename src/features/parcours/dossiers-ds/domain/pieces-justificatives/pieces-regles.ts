@@ -46,11 +46,6 @@ const REGLES: PieceRegle[] = [
   { keywords: ["devis pour la phase etude"], categorie: "AMO_EXPERT" },
   { keywords: ["facture"], categorie: "AMO_EXPERT" },
   { keywords: ["catastrophe naturelle", "indemnisation"], categorie: "ASSURANCE" },
-  {
-    keywords: ["indivision"],
-    categorie: "DEMANDEUR",
-    condition: { libelle: "Obligatoire uniquement si indivision" },
-  },
   // DN écrit « Attestion » : on vise le fragment qui distingue la pièce, pas sa formule d'ouverture.
   {
     keywords: ["15 ans"],

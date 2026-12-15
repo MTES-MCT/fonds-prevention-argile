@@ -18,7 +18,7 @@ export interface EligibilityChecks {
   /** 2. Département éligible ? */
   departementEligible: RuleStatus;
 
-  /** 3. Zone d'exposition forte ? */
+  /** 3. Zone d'exposition forte ou moyenne ? (clé historique, persistée dans le cache local) */
   zoneForte: RuleStatus;
 
   /** 4. Condition année de construction ? */

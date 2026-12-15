@@ -1,4 +1,10 @@
 {
+  "notice": {
+    "title": "Nouveauté",
+    "description": "Aléa moyen désormais éligible, phase travaux mieux financée, avances et acomptes pour tous.",
+    "more": "En savoir plus",
+    "more_link": "/evolutions-du-dispositif"
+  },
   "logement_concerne_section": {
     "image": {
       "alt": "Fonds prévention argile - Un service de l'État",
@@ -102,7 +108,7 @@
           "text": "Vous êtes <strong>propriétaire occupant</strong> d'une <strong>maison individuelle</strong> située dans l'un des <strong>11 départements pilotes</strong> (carte ci-dessus)."
         },
         { "text": "Votre maison individuelle est votre <strong>résidence principale</strong>" },
-        { "text": "Vous habitez dans une zone d'<strong>exposition forte au RGA</strong>" },
+        { "text": "Vous habitez dans une zone d'<strong>exposition forte ou moyenne au RGA</strong>" },
         { "text": "Votre maison est achevée <strong>depuis au moins 15 ans</strong>" },
         { "text": "Vous êtes couvert par un contrat d'<strong>assurance habitation</strong>" },
         { "text": "Votre maison n'est <strong>pas mitoyenne</strong>" },
@@ -348,15 +354,15 @@
         },
         {
           "type": "Phase travaux",
-          "tres_modeste": "90% du montant TTC",
-          "modeste": "85% du montant TTC",
-          "intermediaire": "70% du montant TTC"
+          "tres_modeste": "95% du montant TTC",
+          "modeste": "95% du montant TTC",
+          "intermediaire": "85% du montant TTC"
         },
         {
           "type": "Tous travaux",
-          "tres_modeste": "80% du montant TTC",
-          "modeste": "70% du montant TTC",
-          "intermediaire": "50% du montant TTC"
+          "tres_modeste": "95% du montant TTC",
+          "modeste": "95% du montant TTC",
+          "intermediaire": "85% du montant TTC"
         }
       ]
     },
@@ -388,13 +394,13 @@
         {
           "phase": "Phase travaux",
           "prestation": "Prestations d'assistance du MOA dans la recherche d'entreprises de travaux, organisation, suivi et contrôle des travaux, constat de conformité et rapport de fin de travaux, réalisées par un maître d’œuvre",
-          "plafond": "1 800 € HT",
+          "plafond": "3 000 € HT",
           "always": "obligatoire"
         },
         {
           "phase": "Phase travaux",
           "prestation": "Assistance administrative à maîtrise d'ouvrage (AMO administratif)",
-          "plafond": "200 € HT",
+          "plafond": "500 € HT",
           "depends_on_amo": true
         },
         {

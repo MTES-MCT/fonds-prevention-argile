@@ -30,7 +30,7 @@ export const QUALIFICATION_DECISIONS = [
 /** Raisons d'inéligibilité (utilisées uniquement si decision = "non_eligible") */
 export const RAISONS_INELIGIBILITE = [
   { value: "appartement", label: "Appartement" },
-  { value: "pas_zone_alea_fort", label: "Pas en zone d'aléa fort" },
+  { value: "pas_zone_alea_fort", label: "Pas en zone d'aléa fort ou moyen" },
   { value: "hors_zone_perimetre", label: "Hors zone périmètre dispositif fonds RGA" },
   { value: "maison_moins_15_ans", label: "Maison achevée depuis moins de 15 ans" },
   { value: "nombre_etages_sup_2", label: "Nombre d'étages supérieur à 2 (sous-sol compris)" },

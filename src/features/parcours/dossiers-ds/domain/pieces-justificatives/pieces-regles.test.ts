@@ -41,11 +41,6 @@ const LIBELLES_DN: [string, PieceCategorie, string | undefined][] = [
     "DEMANDEUR",
     "Uniquement sans document officiel indiquant l'année de construction",
   ],
-  [
-    "Attestation sur l'honneur du représentant unique de l'indivision",
-    "DEMANDEUR",
-    "Obligatoire uniquement si indivision",
-  ],
   ["Attestation d'assurance habitation", "ASSURANCE", undefined],
   ["Attestation sur l’honneur de votre assureur de non sinistralité catastrophe naturelle", "ASSURANCE", undefined],
   [
