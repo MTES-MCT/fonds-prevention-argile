@@ -358,7 +358,7 @@ L'import catnat se vérifie de même (« Run workflow » sur **CRON import catna
 Un évènement refusé reçoit quand même une réponse 200 (volontairement) : Brevo ne le renvoie pas, il est
 perdu. Les deux changements doivent donc se suivre à quelques secondes.
 
-Dans Brevo, **Transactionnel > Paramètres > Webhooks**, ouvrir le webhook qui vise
+Dans Brevo, **Paramètres > Contacts > Webhooks**, ouvrir le webhook qui vise
 `https://staging.fonds-prevention-argile.beta.gouv.fr/api/webhooks/brevo`, préparer le nouveau jeton
 d'authentification, et l'enregistrer dès que le déploiement du § 3 est en ligne. Copier la valeur sans
 l'afficher, puis vider le presse-papier :
