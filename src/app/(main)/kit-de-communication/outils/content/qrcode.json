@@ -1,0 +1,14 @@
+{
+  "lead": "Un QR code qui renvoie vers le simulateur d'éligibilité, à placer sur vos supports imprimés : affiche, flyer, bulletin…",
+  "blocs": [
+    {
+      "type": "image",
+      "src": "/images/kit-de-communication/qr-code-site.png",
+      "alt": "QR code vers le site du Fonds de prévention argile",
+      "largeur": 320,
+      "hauteur": 320,
+      "legende": "Il mène à https://fonds-prevention-argile.beta.gouv.fr",
+      "telecharger": "Télécharger le QR code (PNG)"
+    }
+  ]
+}

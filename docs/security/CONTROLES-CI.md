@@ -61,6 +61,9 @@ avec leur empreinte : leur contenu compressé passe pour du base64 et faisait é
 remplacé change d'empreinte et repasse donc par le scan tant que `.talismanrc` n'est pas mis à jour
 (`talisman --checksum "<fichier>"`).
 
+Même traitement pour `banniere.json`, le contenu de la page « Bannière mail » du kit : les liens de partage
+Canva des bannières, déjà publics, portent un jeton que Talisman prend pour du base64.
+
 ---
 
 ## 2. Garde-fous dans la suite de tests

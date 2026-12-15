@@ -1,0 +1,39 @@
+{
+  "lead": "Des vidéos pour expliquer simplement le retrait-gonflement des argiles, à partager ou à diffuser en réunion publique.",
+  "blocs": [
+    {
+      "type": "titre",
+      "texte": "Le RGA, c'est quoi ?"
+    },
+    {
+      "type": "texte",
+      "texte": "Animation de 3 minutes produite par la DREAL Normandie."
+    },
+    {
+      "type": "liens",
+      "liens": [
+        {
+          "label": "Voir la vidéo sur le site de la DREAL Normandie",
+          "href": "https://www.normandie.developpement-durable.gouv.fr/les-mouvements-de-terrain-a5964.html"
+        }
+      ]
+    },
+    {
+      "type": "titre",
+      "texte": "Comment éviter les fissures ?"
+    },
+    {
+      "type": "texte",
+      "texte": "Vidéo de 14 minutes produite par Le monde de Jamy (France Télévisions). Dans l'Allier, Soliha la diffuse en réunion publique pour introduire le sujet de façon accessible."
+    },
+    {
+      "type": "liens",
+      "liens": [
+        {
+          "label": "Voir la vidéo sur YouTube",
+          "href": "https://www.youtube.com/watch?v=s5Ixzqrn4W4"
+        }
+      ]
+    }
+  ]
+}

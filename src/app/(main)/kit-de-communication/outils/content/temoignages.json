@@ -1,0 +1,42 @@
+{
+  "lead": "Des témoignages de demandeurs accompagnés par le Fonds de prévention argile, à l'appui de votre discours.",
+  "blocs": [
+    {
+      "type": "titre",
+      "texte": "Une habitante du Puy-de-Dôme, maison des années 1980, en zone périurbaine"
+    },
+    {
+      "type": "citation",
+      "texte": "« J'en connais qui font l'autruche, sauf que je ne vois pas bien comment les choses pourraient s'améliorer. »"
+    },
+    {
+      "type": "citation",
+      "texte": "« Des proches ont vu leur maison reprise avec des micro-pieux. Ça fait peur. Je n'ai pas envie que ma maison finisse comme ça. »"
+    },
+    {
+      "type": "citation",
+      "texte": "« Je me doutais que ma maison était située dans une zone à risque suite à des discussions avec des voisins. Ça a été confirmé lors de la simulation sur le site du Fonds de prévention argile. »"
+    },
+    {
+      "type": "sous-titre",
+      "texte": "Sur l'accompagnement par l'expert"
+    },
+    {
+      "type": "citation",
+      "texte": "« Lors de sa visite, l'expert est venu me rassurer et répondre à mes questions. Il a pris le temps de m'expliquer les choses : les erreurs à ne pas faire, la bonne manière de faire le ravalement du crépi… Il m'a dit que les fissures qui étaient apparues n'étaient pas trop graves pour le moment, mais qu'il fallait agir pour que ça ne s'aggrave pas. Alors maintenant je veux engager les travaux sans tarder.\n\nEn fait c'est très rassurant d'être accompagnée. Car je me demandais concrètement comment faire. Mon assurance me demandait de prendre contact avec un maçon mais bon… On n'a pas de repères. C'est un sujet très technique, je n'avais pas envie de faire le mauvais choix. »"
+    },
+    {
+      "type": "astuce",
+      "texte": "Avant de reprendre un témoignage avec un prénom ou une photo, recueillez l'accord écrit de la personne."
+    }
+  ],
+  "suite": {
+    "title": "Pour aller plus loin",
+    "liens": [
+      {
+        "texte": "Un post prêt à publier à partir d'un témoignage :",
+        "outil": "panneaupocket"
+      }
+    ]
+  }
+}

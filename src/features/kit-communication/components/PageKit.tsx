@@ -351,18 +351,21 @@ function AffichePdf({
   );
 }
 
-function Affiche({
+export function Affiche({
   etat,
   affichePdf,
   territoire = null,
   structures = [],
   secheresses,
+  niveauTitre: Titre = "h3",
 }: {
   etat: EtatKit;
   affichePdf?: AfficheKit | null;
   territoire?: TerritoireKit | null;
   structures?: StructureLocale[];
   secheresses?: string | null;
+  /** Seule sous le titre de la page, l'affiche prend un h2 pour ne pas sauter de niveau. */
+  niveauTitre?: "h2" | "h3";
 }) {
   const { affiche } = content.commencer;
   const hors = content.hors.affiche;
@@ -375,7 +378,7 @@ function Affiche({
 
     return (
       <>
-        <h3 className="fr-h3">{personnalisee ? titres[etat] : affiche.title_generique}</h3>
+        <Titre className="fr-h3">{personnalisee ? titres[etat] : affiche.title_generique}</Titre>
         <AffichePdf
           affiche={affichePdf}
           bandeau={bandeauAffiche(signataire, affiche.bandeau)}
@@ -387,7 +390,7 @@ function Affiche({
 
   return (
     <>
-      <h3 className="fr-h3">{titres[etat]}</h3>
+      <Titre className="fr-h3">{titres[etat]}</Titre>
       <div
         role="img"
         aria-label={affiche.apercu_label}

@@ -1,0 +1,112 @@
+{
+  "lead": "Une réunion publique est l'un des meilleurs moyens de faire connaître le Fonds de prévention argile et de répondre aux questions des habitants.",
+  "blocs": [
+    {
+      "type": "texte",
+      "texte": "En pratique, trois ingrédients font la réussite d'une réunion :"
+    },
+    {
+      "type": "liste",
+      "elements": ["faire venir les habitants,", "leur donner envie d'agir,", "assurer un suivi après la réunion."]
+    },
+    {
+      "type": "texte",
+      "texte": "L'ADIL du Puy-de-Dôme a déjà organisé plusieurs réunions, avec 25 à 50 participants à chaque fois. Sa méthode est détaillée dans le retour d'expérience :"
+    },
+    {
+      "type": "liens",
+      "liens": [
+        {
+          "label": "Puy-de-Dôme : des réunions publiques qui rassemblent de 25 à 50 habitants",
+          "href": "/kit-de-communication/retour-experience/puy-de-dome"
+        }
+      ]
+    },
+    {
+      "type": "titre",
+      "texte": "Un flyer pour annoncer la réunion"
+    },
+    {
+      "type": "astuce",
+      "texte": "Demandez aux habitants de s'inscrire. Même si l'inscription n'est pas obligatoire, cela vous permettra d'estimer le nombre de participants et de pouvoir leur envoyer le support après la réunion."
+    },
+    {
+      "type": "image",
+      "src": "/images/kit-de-communication/flyer-reunion-publique.jpg",
+      "alt": "Flyer d'inscription à une réunion publique sur le risque argile, réalisé par l'ADIL 63",
+      "largeur": 900,
+      "hauteur": 1279,
+      "legende": "Exemple : le flyer d'inscription réalisé par l'ADIL 63."
+    },
+    {
+      "type": "titre",
+      "texte": "Des messages pour faire venir du monde"
+    }
+  ],
+  "messages": [
+    {
+      "id": "medias",
+      "title": "Mail pour inviter les médias locaux",
+      "note": "N'attendez pas qu'un média vous contacte : une réunion publique est un très bon prétexte pour (re)prendre contact avec les journalistes locaux.",
+      "paragraphes": [
+        "Objet : [nom de la commune] : réunion publique sur le risque argile et les aides de l'État, le [date]",
+        "Bonjour,",
+        "La commune de [nom de la commune] organise une réunion publique ouverte à tous sur le phénomène RGA (retrait-gonflement des argiles) et les aides de l'État pour protéger les maisons. Cela se passe le [jour et date] à [heure], [lieu].",
+        "Le phénomène prend de l'ampleur : 12,1 millions de maisons sont concernées en France (BRGM, 2026). Le [département] fait partie des onze départements où l'État expérimente un fonds qui peut financer, sous conditions, un diagnostic et des travaux avant l'apparition des fissures.",
+        "Pourriez-vous relayer cette annonce auprès de vos lecteurs ? Et si cela vous intéresse, un journaliste serait le bienvenu sur place : [Nom], conseiller de [nom de la structure locale], et [Nom, expert RGA] pourront être interviewés [avant / après] la réunion. Je peux aussi vous les présenter avant par téléphone.",
+        "Vous trouverez en pièce jointe le visuel de l'événement, et un kit de communication est à votre disposition : https://fonds-prevention-argile.beta.gouv.fr/kit-de-communication?mtm_medium=presse",
+        "Bien cordialement,\n[Nom, fonction, commune]\n[Téléphone direct]"
+      ]
+    },
+    {
+      "id": "communes",
+      "title": "Mail pour que les communes relaient la réunion",
+      "note": "Plus la commune s'approprie l'événement, plus la participation est importante : joignez-y le flyer et les messages ci-dessous.",
+      "paragraphes": [
+        "Bonjour,",
+        "Je suis [Prénom Nom], de [nom de la structure locale].",
+        "Le [date] à [heure] a lieu une réunion publique à [lieu]. Cet événement a pour but d'informer les habitantes et habitants au sujet du risque argile et des aides de l'État pour protéger les maisons avant que des fissures n'apparaissent. Avec les sécheresses à répétition, ce risque prend de plus en plus d'ampleur.",
+        "Nous comptons sur vous pour faire connaître cet événement auprès de vos administrés, via leurs canaux de communication préférés.",
+        "Vous trouverez en pièce jointe le flyer de la réunion, qui peut être imprimé et affiché librement, et ci-dessous un texte qui peut être repris tel quel pour un panneau lumineux, PanneauPocket ou Facebook par exemple.",
+        "Merci d'avance pour votre contribution.\n[Signature]"
+      ]
+    },
+    {
+      "id": "annonce",
+      "title": "Annonce pour PanneauPocket ou les réseaux sociaux",
+      "paragraphes": [
+        "📢 Réunion publique - [date]",
+        "Sécheresse et sols argileux : anticipez les fissures avant qu'elles n'apparaissent !",
+        "Des aides de l'État [dans votre département] permettent d'agir en prévention.",
+        "📍 [lieu]\n📅 [date et horaire]\n👉 Infos et inscriptions : [site ou numéro de tél]"
+      ]
+    },
+    {
+      "id": "annonce-courte",
+      "title": "Annonce courte pour un panneau lumineux",
+      "paragraphes": [
+        "Réunion publique",
+        "Prévenir le risque argile et les fissures",
+        "Le [date] à [heure] à [lieu]",
+        "Inscription : [site ou numéro de tél]"
+      ]
+    }
+  ],
+  "suite": {
+    "title": "Pour aller plus loin",
+    "liens": [
+      {
+        "texte": "Des messages à publier pendant la campagne :",
+        "outil": "panneaupocket"
+      },
+      {
+        "texte": "Une affiche à imprimer pour l'accueil de la mairie :",
+        "outil": "affiche"
+      },
+      {
+        "texte": "Des vidéos à diffuser pendant la réunion :",
+        "outil": "videos"
+      }
+    ]
+  }
+}

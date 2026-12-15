@@ -29,6 +29,9 @@ fileignoreconfig:
     checksum: c88079b53c343fc809a85e7e855539e85dab55f87a59b13f5c1e45de660a70bb
   - filename: public/images/kit-de-communication/affiches/affiche-generique-impression.jpg
     checksum: 11e1c37e0d16a65f8190acdde295af77a235fb5ed47cfe9c88d5ab84ef7573c6
+  # Liens de partage Canva des bannières mail, publics : leur jeton de partage passe pour du base64.
+  - filename: src/app/(main)/kit-de-communication/outils/content/banniere.json
+    checksum: 661b49d5462585670251a58174ce016bb0631811f8de317ae2d5d31e370c46ba
 
 # Seuil de détection élevé pour éviter les faux positifs
 threshold: high
