@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { AdminBreadcrumb } from "../../shared/components/AdminBreadcrumb";
 import { DashboardStatCard } from "@/app/(backoffice)/administration/tableau-de-bord/shared/DashboardStatCard";
 import DetailEtapesFunnel from "@/app/(backoffice)/administration/acquisition/components/simulateur/DetailEtapesFunnel";
-import TopSimulationsCard from "@/app/(backoffice)/administration/acquisition/components/simulateur/TopSimulationsCard";
 import { RepartitionReponseCard } from "./RepartitionReponseCard";
 import { EvolutionSimulationsCard } from "./EvolutionSimulationsCard";
+import { SimulationsParDepartementCard } from "./SimulationsParDepartementCard";
 import {
   getVulnerabiliteStatsAction,
   getVulnerabiliteTopDepartementsAction,
@@ -238,15 +238,7 @@ export default function VulnerabilitePanel() {
               <DetailEtapesFunnel funnel={funnel} loading={funnelLoading} />
             </div>
             <div className="fr-col-12 fr-col-lg-6">
-              <TopSimulationsCard
-                title="Simulations par département"
-                columnLabel="Départements"
-                tooltip="Données Matomo (résultat de la simulation de vulnérabilité, toutes visites y compris anonymes)"
-                rows={(topDepartements ?? [])
-                  .map((d) => ({ label: `${d.codeDepartement} ${d.nomDepartement}`, simulations: d.simulations }))
-                  .slice(0, 20)}
-                loading={topDeptsLoading}
-              />
+              <SimulationsParDepartementCard departements={topDepartements} loading={topDeptsLoading} />
             </div>
           </div>
 

@@ -72,6 +72,23 @@ describe("matomo.service - getMatomoStatistiques", () => {
     expect(stats.visitesParJour).toEqual([{ date: "2026-01-01", visites: 200 }]);
   });
 
+  it("signale le pas qui contient aujourd'hui, Matomo renvoyant la semaine entamée en entier", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 9, 15, 0));
+    vi.mocked(matomoApiAdapter.fetchMatomoVisits).mockResolvedValue({
+      "2026-11-30,2026-12-06": 30,
+      "2026-12-07,2026-12-13": 12,
+    });
+
+    const stats = await getMatomoStatistiques("90j");
+    vi.useRealTimers();
+
+    expect(stats.visitesParJour).toEqual([
+      { date: "2026-11-30", visites: 30 },
+      { date: "2026-12-07", visites: 12, enCours: true },
+    ]);
+  });
+
   it("convertit les valeurs renvoyées en string par Matomo (réponse multi-sous-période) au lieu de les remplacer par 0", async () => {
     // Régression : `typeof visites === "number"` échoue silencieusement sur une string Matomo,
     // remplaçant la valeur par 0 au lieu de la convertir.
