@@ -1,7 +1,20 @@
 "use client";
 
 import { useId } from "react";
+import Link from "next/link";
 import type { DemandesIneligiblesStats } from "@/features/backoffice/administration/tableau-de-bord/domain/types/tableau-de-bord.types";
+
+// Cette carte ne compte que les comptes créés : l'onglet « Simulations » couvre toutes les simulations.
+function RenvoiSimulations() {
+  return (
+    <p className="fr-text--xs fr-mb-0 fr-mt-1v" style={{ color: "var(--text-mention-grey)" }}>
+      Demandeurs avec un compte seulement.{" "}
+      <Link href="/administration/simulations" className="fr-link fr-text--xs">
+        Voir les motifs de toutes les simulations
+      </Link>
+    </p>
+  );
+}
 
 interface MotifsIneligibiliteCardProps {
   stats: DemandesIneligiblesStats | null;
@@ -48,8 +61,9 @@ export default function MotifsIneligibiliteCard({ stats, loading }: MotifsInelig
           </span>
         </h2>
         <p className="fr-mt-2w fr-text--sm" style={{ color: "var(--text-mention-grey)" }}>
-          Aucune donnee disponible.
+          Aucune donnée disponible.
         </p>
+        <RenvoiSimulations />
       </div>
     );
   }
@@ -78,6 +92,7 @@ export default function MotifsIneligibiliteCard({ stats, loading }: MotifsInelig
         <p className="fr-text--sm fr-mb-0 fr-mt-1v" style={{ color: "var(--text-mention-grey)" }}>
           Motifs les plus fréquents — un dossier peut apparaître dans plusieurs motifs
         </p>
+        <RenvoiSimulations />
       </div>
 
       {/* Tableau DSFR */}
