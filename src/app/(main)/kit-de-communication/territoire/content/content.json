@@ -65,16 +65,25 @@
       {
         "id": "bulletin",
         "onglet": "Bulletin municipal",
-        "title": "Votre maison est-elle vulnérable au retrait-gonflement des argiles ?",
+        "title": "Article prêt à insérer dans votre bulletin",
         "paragraphes": [
-          "Après la sécheresse, puis les pluies, les sols argileux se rétractent puis regonflent. Ces mouvements, liés aux variations d'humidité, peuvent fragiliser les fondations et provoquer des fissures. C'est le retrait-gonflement des argiles (RGA), qui concerne 12,1 millions de maisons en France. Avec le changement climatique, ce phénomène est amplifié.",
-          "Mais tout le monde ne risque pas la même chose : la vulnérabilité d'une maison dépend de trois facteurs :\n– le sol sur lequel elle est construite,\n– la structure de la maison (fondations, type de construction),\n– son environnement proche (arbres, évacuation des eaux, canalisations).",
+          "# Votre maison est-elle vulnérable au retrait-gonflement des argiles ?",
+          "Après la sécheresse, puis les pluies, les sols argileux se rétractent puis regonflent. Ces mouvements, liés aux variations d'humidité, peuvent fragiliser les fondations et provoquer des fissures. C'est le **retrait-gonflement des argiles (RGA)**, qui concerne 12,1 millions de maisons en France. Avec le changement climatique, ce phénomène est amplifié.",
+          "Mais tout le monde ne risque pas la même chose : la vulnérabilité d'une maison dépend de **trois facteurs** :\n– le sol sur lequel elle est construite,\n– la structure de la maison (fondations, type de construction),\n– son environnement proche (arbres, évacuation des eaux, canalisations).",
           "Sur certains de ces points, on peut agir avant l'apparition des premières fissures.",
           "Une page officielle, « Comprendre le RGA », explique ces facteurs en une infographie. Vous y trouverez aussi un simulateur gratuit, sans inscription, d'environ 3 minutes : en répondant à quelques questions sur votre maison et ses abords, vous obtenez un bilan (points critiques, points de vigilance, bonnes pratiques déjà en place) et des pistes d'action. Il ne remplace pas un diagnostic réalisé par un professionnel, mais c'est une première étape concrète.",
-          "👉 Comprendre le RGA et tester votre maison : https://fonds-prevention-argile.beta.gouv.fr/comprendre-le-rga?mtm_medium=bulletin",
-          "Des aides financières dans notre département !",
-          "Pour aider les propriétaires à agir avant que les dégâts ne deviennent importants, l'État expérimente un dispositif d'aide dans notre département. Selon votre situation, il peut financer de 50 à 90 % du coût d'un diagnostic et des travaux de prévention, avec un accompagnement par des professionnels.",
-          "Comment en bénéficier ?\n👉 Testez votre éligibilité en 3 minutes sur le site officiel du Fonds de prévention argile : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=bulletin\n👉 Renseignez-vous auprès de votre conseiller local de [nom de la structure locale] qui répondra à vos questions.\n📞 [numéro]\n✉️ [e-mail]"
+          "👉 **Comprendre le RGA et tester votre maison** : https://fonds-prevention-argile.beta.gouv.fr/comprendre-le-rga?mtm_medium=bulletin",
+          "## Des aides financières dans notre département !",
+          "Pour aider les propriétaires à agir avant que les dégâts ne deviennent importants, l'État expérimente un dispositif d'aide dans notre département. Selon votre situation, il peut financer **de 50 à 90 %** du coût d'un diagnostic et des travaux de prévention, avec un accompagnement par des professionnels.",
+          "## Comment en bénéficier ?",
+          "👉 Testez votre éligibilité en 3 minutes sur le site officiel du Fonds de prévention argile : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=bulletin",
+          {
+            "image": "/images/kit-de-communication/qr-code-site.png",
+            "alt": "QR code vers le site du Fonds de prévention argile",
+            "largeur": 150,
+            "hauteur": 150
+          },
+          "👉 Renseignez-vous auprès de votre conseiller local de [nom de la structure locale] qui répondra à vos questions.\n📞 [numéro]\n✉️ [e-mail]"
         ]
       }
     ],
@@ -317,8 +326,8 @@
           {
             "id": "banniere",
             "icon": "fr-icon-mail-send-line",
-            "title": "Bannière mail et signature",
-            "text": "Deux façons de mettre en avant le fonds dans vos e-mails"
+            "title": "Bannière mail",
+            "text": "Une bannière à placer sous votre signature d'e-mail"
           },
           {
             "id": "visuels",
