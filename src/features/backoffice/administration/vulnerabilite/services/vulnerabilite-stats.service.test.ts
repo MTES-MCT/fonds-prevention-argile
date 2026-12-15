@@ -1,16 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   getVulnerabiliteStatsBdd,
-  getVulnerabiliteTopDepartements,
   getVulnerabiliteFunnel,
   getVulnerabiliteComptesStats,
   compterSimulationsParPas,
 } from "./vulnerabilite-stats.service";
 import { parcoursRepo, vulnerabiliteSimulationsRepo } from "@/shared/database/repositories";
-import {
-  fetchMatomoCountByDimension,
-  fetchMatomoFunnel,
-} from "@/features/backoffice/administration/acquisition/adapters/matomo-api.adapter";
+import { fetchMatomoFunnel } from "@/features/backoffice/administration/acquisition/adapters/matomo-api.adapter";
 import { getClientEnv } from "@/shared/config/env.config";
 import type { VulnerabiliteSimulation } from "@/shared/database/schema/vulnerabilite-simulations";
 import type { MatomoFunnelFlowTableResponse } from "@/features/backoffice/administration/acquisition/domain/types/matomo-funnels.types";
@@ -21,7 +17,6 @@ vi.mock("@/shared/database/repositories", () => ({
 }));
 
 vi.mock("@/features/backoffice/administration/acquisition/adapters/matomo-api.adapter", () => ({
-  fetchMatomoCountByDimension: vi.fn(),
   fetchMatomoFunnel: vi.fn(),
 }));
 
@@ -78,7 +73,7 @@ describe("getVulnerabiliteStatsBdd", () => {
       expect((await evolution("12m")).granularite).toBe("month");
     });
 
-    it("trace autant de pas complets que la période en compte, jours sans simulation compris", async () => {
+    it("trace les pas de la période jusqu'au pas en cours, jours sans simulation compris", async () => {
       vi.mocked(vulnerabiliteSimulationsRepo.findSince).mockResolvedValue([]);
 
       const bornes = async (periode: Parameters<typeof getVulnerabiliteStatsBdd>[0]) => {
@@ -86,14 +81,15 @@ describe("getVulnerabiliteStatsBdd", () => {
         return [points.length, points[0].date, points.at(-1)?.date];
       };
 
-      expect(await bornes("7j")).toEqual([7, "2026-11-03", "2026-11-09"]);
-      expect(await bornes("30j")).toEqual([30, "2026-10-11", "2026-11-09"]);
-      expect(await bornes("90j")).toEqual([13, "2026-08-10", "2026-11-02"]);
-      expect(await bornes("12m")).toEqual([12, "2025-11-01", "2026-10-01"]);
+      expect(await bornes("7j")).toEqual([8, "2026-11-03", "2026-11-10"]);
+      expect(await bornes("30j")).toEqual([31, "2026-10-11", "2026-11-10"]);
+      expect(await bornes("90j")).toEqual([14, "2026-08-10", "2026-11-09"]);
+      expect(await bornes("12m")).toEqual([13, "2025-11-01", "2026-11-01"]);
+      expect((await evolution("12m")).points.at(-1)?.enCours).toBe(true);
       expect((await evolution("7j")).points.every((p) => p.simulations === 0)).toBe(true);
     });
 
-    it("compte le premier pas en entier et laisse de côté le pas en cours", async () => {
+    it("compte le premier pas en entier et le pas en cours, signalé", async () => {
       vi.mocked(vulnerabiliteSimulationsRepo.findSince).mockResolvedValue([
         makeRow({ createdAt: new Date("2025-11-02T10:00:00Z") }),
         makeRow({ createdAt: new Date("2025-11-20T10:00:00Z") }),
@@ -104,7 +100,7 @@ describe("getVulnerabiliteStatsBdd", () => {
 
       expect(vulnerabiliteSimulationsRepo.findSince).toHaveBeenCalledWith(new Date("2025-11-01T00:00:00Z"));
       expect(stats.evolution.points[0]).toEqual({ date: "2025-11-01", simulations: 2 });
-      expect(stats.evolution.points.map((p) => p.date)).not.toContain("2026-11-01");
+      expect(stats.evolution.points.at(-1)).toEqual({ date: "2026-11-01", simulations: 1, enCours: true });
       // Les cartes gardent la période exacte : la simulation du 2 novembre 2025 n'en fait pas partie.
       expect(stats.totalSimulations).toBe(2);
     });
@@ -118,7 +114,14 @@ describe("getVulnerabiliteStatsBdd", () => {
       const { points } = await evolution("tout");
 
       expect(points[0]).toEqual({ date: "2026-06-01", simulations: 1 });
-      expect(points.map((p) => p.date)).toEqual(["2026-06-01", "2026-07-01", "2026-08-01", "2026-09-01", "2026-10-01"]);
+      expect(points.map((p) => p.date)).toEqual([
+        "2026-06-01",
+        "2026-07-01",
+        "2026-08-01",
+        "2026-09-01",
+        "2026-10-01",
+        "2026-11-01",
+      ]);
     });
 
     it("ne trace aucun point « Depuis le début » sans simulation", async () => {
@@ -204,6 +207,26 @@ describe("getVulnerabiliteStatsBdd", () => {
 
     expect(stats.pointsMoyens).toEqual({ critique: 1, vigilance: 0.7, a_verifier: 0.3, bonne_pratique: 0.3 });
   });
+
+  it("compte les simulations de la période par département et les éligibles au fonds", async () => {
+    vi.mocked(vulnerabiliteSimulationsRepo.findSince).mockResolvedValue([
+      makeRow({ mitoyennete: "pas_mitoyen" }),
+      makeRow({ mitoyennete: "mitoyen_voisin_sans_travaux" }),
+      makeRow({ codeDepartement: "75", mitoyennete: "pas_mitoyen" }),
+      makeRow({ createdAt: new Date(0), mitoyennete: "pas_mitoyen" }),
+    ]);
+
+    const { departements } = await getVulnerabiliteStatsBdd("30j");
+
+    expect(departements).toEqual({
+      parDepartement: [
+        { codeDepartement: "36", nomDepartement: "Indre", simulations: 2 },
+        { codeDepartement: "75", nomDepartement: "Paris", simulations: 1 },
+      ],
+      eligiblesFonds: 1,
+      sansDepartement: 0,
+    });
+  });
 });
 
 describe("compterSimulationsParPas", () => {
@@ -219,12 +242,13 @@ describe("compterSimulationsParPas", () => {
     ]);
   });
 
-  it("laisse de côté le pas en cours, incomplet", () => {
+  it("garde le pas en cours, signalé, sans compter ce qui suit la fin", () => {
     const { points } = compterSimulationsParPas(dates, new Date("2026-03-02"), new Date("2026-03-04T12:00:00Z"), "day");
 
     expect(points).toEqual([
       { date: "2026-03-02", simulations: 1 },
       { date: "2026-03-03", simulations: 0 },
+      { date: "2026-03-04", simulations: 0, enCours: true },
     ]);
   });
 
@@ -244,80 +268,6 @@ describe("compterSimulationsParPas", () => {
       { date: "2026-02-01", simulations: 0 },
       { date: "2026-03-01", simulations: 3 },
     ]);
-  });
-});
-
-describe("getVulnerabiliteTopDepartements", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("renvoie une liste vide sans appeler Matomo si la dimension département n'est pas configurée", async () => {
-    vi.mocked(getClientEnv).mockReturnValue({} as ReturnType<typeof getClientEnv>);
-
-    const result = await getVulnerabiliteTopDepartements("30j");
-
-    expect(result).toEqual([]);
-    expect(fetchMatomoCountByDimension).not.toHaveBeenCalled();
-  });
-
-  it("filtre sur l'event vulnerabilite_result (isolation Matomo des deux simulateurs)", async () => {
-    vi.mocked(getClientEnv).mockReturnValue({
-      NEXT_PUBLIC_MATOMO_DIMENSION_DEPARTEMENT_ID: "5",
-    } as ReturnType<typeof getClientEnv>);
-    vi.mocked(fetchMatomoCountByDimension).mockResolvedValue(new Map([["36", 12]]));
-
-    const result = await getVulnerabiliteTopDepartements("30j");
-
-    expect(fetchMatomoCountByDimension).toHaveBeenCalledWith(
-      5,
-      "eventAction==vulnerabilite_result",
-      expect.objectContaining({ period: "day" })
-    );
-    expect(result).toEqual([{ codeDepartement: "36", nomDepartement: "Indre", simulations: 12 }]);
-  });
-
-  it("somme les sous-périodes au lieu de demander un `range`, que Matomo ne pré-archive pas", async () => {
-    vi.mocked(getClientEnv).mockReturnValue({
-      NEXT_PUBLIC_MATOMO_DIMENSION_DEPARTEMENT_ID: "5",
-    } as ReturnType<typeof getClientEnv>);
-    vi.mocked(fetchMatomoCountByDimension).mockResolvedValue(new Map([["36", 2]]));
-
-    const result = await getVulnerabiliteTopDepartements("12m");
-
-    const appels = vi.mocked(fetchMatomoCountByDimension).mock.calls;
-    expect(appels.length).toBeGreaterThan(1);
-    expect(appels.every(([, , options]) => options?.period !== "range")).toBe(true);
-    expect(result).toEqual([{ codeDepartement: "36", nomDepartement: "Indre", simulations: 2 * appels.length }]);
-  });
-
-  it("borne « depuis le début » au lancement du service, pas à 1970", async () => {
-    vi.mocked(getClientEnv).mockReturnValue({
-      NEXT_PUBLIC_MATOMO_DIMENSION_DEPARTEMENT_ID: "5",
-    } as ReturnType<typeof getClientEnv>);
-    vi.mocked(fetchMatomoCountByDimension).mockResolvedValue(new Map());
-
-    await getVulnerabiliteTopDepartements("tout");
-
-    const dates = vi.mocked(fetchMatomoCountByDimension).mock.calls.map(([, , options]) => options?.date ?? "");
-    expect(dates.length).toBeGreaterThan(0);
-    expect(dates.every((date) => date >= "2025-10-16")).toBe(true);
-  });
-
-  it("renvoie une liste vide (jamais une erreur) quand Matomo est injoignable", async () => {
-    vi.mocked(getClientEnv).mockReturnValue({
-      NEXT_PUBLIC_MATOMO_DIMENSION_DEPARTEMENT_ID: "5",
-    } as ReturnType<typeof getClientEnv>);
-    vi.mocked(fetchMatomoCountByDimension).mockRejectedValue(new Error("timeout"));
-    vi.spyOn(console, "error").mockImplementation(() => {});
-
-    const result = await getVulnerabiliteTopDepartements("30j");
-
-    expect(result).toEqual([]);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 });
 

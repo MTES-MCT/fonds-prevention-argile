@@ -1,64 +1,69 @@
 {
-  "lead": "Nous vous proposons ici une série de posts qui peuvent être publiés sur les réseaux sociaux.",
+  "lead": "Nous vous proposons ici une série de posts qui peuvent être publiés sur les réseaux sociaux. Chaque post commence par son titre.",
   "messages": [
     {
-      "id": "lancement",
-      "title": "Message de lancement",
-      "contact": true,
+      "id": "comprendre-rga",
+      "title": "Page « Comprendre le RGA » et simulateur",
       "paragraphes": [
-        "🏠 Votre maison est-elle exposée aux fissures liées aux sécheresses ?\nL'État finance jusqu'à 90 % d'un diagnostic et jusqu'à 80 % de travaux préventifs pour les propriétaires occupants situés en zone à risque. Et [nom de la structure locale] répond à toutes vos questions !\n👉 Testez votre éligibilité en 2 minutes en cliquant ici : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=rs"
+        "Comprendre le RGA en un coup d'œil",
+        "Retrait-gonflement des argiles : pourquoi ça fissure, quels sont les facteurs qui rendent une maison vulnérable ? Pour tout comprendre en un visuel : https://fonds-prevention-argile.beta.gouv.fr/comprendre-le-rga?mtm_medium=rs\nPuis testez votre maison avec le simulateur de vulnérabilité : https://fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga?mtm_medium=rs"
       ]
     },
     {
-      "id": "pedagogie",
-      "title": "Pédagogie pour expliquer le RGA",
+      "id": "automne",
+      "title": "Automne : l'humidité revient",
       "paragraphes": [
-        "🔍 Saviez-vous que votre maison peut être fragilisée par le sol, sans aucun signe visible ?\nLe retrait-gonflement des argiles (RGA) agit silencieusement sous les fondations. En période sèche, le sol se rétracte ; en période humide, il gonfle. Ces mouvements répétés peuvent, avec le temps, provoquer des dégâts coûteux et irréversibles.\nUn nouveau dispositif de l'État permet de protéger vos maisons avant qu'il ne soit trop tard, vérifiez en 2 min si vous êtes éligible en cliquant ici : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=rs"
+        "Les premières fissures se surveillent",
+        "Après l'été, le retour de l'humidité peut révéler de premiers signes sur votre maison : fine fissure, porte qui frotte, fenêtre qui coince. Notez-les avec une photo et la date. Et si votre maison est encore sans fissure, c'est le bon moment pour agir en prévention. Faites le test : https://fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga?mtm_medium=rs"
       ]
     },
     {
-      "id": "eligibilite",
-      "title": "Davantage de maisons éligibles au fonds de prévention argile",
+      "id": "enjeu-financier",
+      "title": "L'enjeu financier",
       "paragraphes": [
-        "📢 Trois nouveautés :\n– la carte d'exposition au retrait-gonflement des argiles a été mise à jour : de nouvelles zones sont couvertes par le fonds de prévention\n– les maisons de 3 niveaux (les combles et les sous-sol comptent pour un niveau chacun) sont désormais éligibles\n– vous avez quelques fissures sur votre maison ? N'attendez plus pour protéger votre maison avant qu'il ne soit trop tard.",
-        "Votre maison est peut-être désormais concernée, même si elle ne présente aucun désordre visible. C'est justement le bon moment pour agir, avant que des dégâts n'apparaissent.",
-        "Vérifiez votre éligibilité en cliquant ici : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=rs"
+        "Prévenir coûte moins cher que réparer",
+        "Quand les fissures sont installées, les réparations sont lourdes et la valeur de la maison peut en souffrir. Dans le cadre du Fonds de prévention argile, le diagnostic et les travaux de prévention peuvent être financés en grande partie, selon les ressources du foyer. Vérifiez votre éligibilité en 2 minutes : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=rs\nUn conseiller local gratuit vous explique ce qu'il resterait à votre charge."
       ]
     },
     {
-      "id": "aides",
-      "title": "Aides financières",
+      "id": "changement-climatique",
+      "title": "Changement climatique",
       "paragraphes": [
-        "💶 Le fonds de prévention argile, c'est jusqu'à 90 % des frais pris en charge par l'État.",
-        "Le fonds de prévention argile, c'est une aide financière significative de l'État.\nDiagnostic de vulnérabilité, travaux préventifs : une grande partie des coûts est prise en charge, selon vos revenus. Plus vos ressources sont modestes, plus l'aide est importante (elle peut couvrir jusqu'à 90 % des frais). Par exemple, les travaux pris en charge peuvent représenter jusqu'à 14 000 € HT.\n[nom de la structure locale] vous accompagne et vous explique à quoi vous avez droit :\n📞 [numéro] — [e-mail]\n👉 Pour tester votre éligibilité : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=rs"
+        "Plus de sécheresses, plus de risques pour nos maisons",
+        "Avec le changement climatique, les alternances de sécheresse et de fortes pluies sont plus marquées. Les sols argileux gonflent et se rétractent davantage, et les maisons en subissent les effets. Agir tôt permet de limiter les dégâts. Découvrez si votre maison est vulnérable : https://fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga?mtm_medium=rs"
       ]
     },
     {
-      "id": "ete-secheresse",
-      "title": "Été - sécheresse",
+      "id": "temoignage",
+      "title": "Témoignage",
+      "note": "Prévoyez l'accord écrit de la personne pour la citation et le prénom.",
       "paragraphes": [
-        "☀️ Chaque été, les sols argileux se rétractent sous l'effet de la chaleur.",
-        "Ce phénomène, invisible en surface, peut fragiliser progressivement les fondations de votre maison. Le fonds de prévention argile permet d'agir avant que les premiers dégâts n'apparaissent.",
-        "Vérifiez votre éligibilité avant la fin de l'été : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=rs"
+        "« J'ai été rassurée » : une habitante témoigne",
+        "« [Citation de la propriétaire suite au diagnostic] » — [Prénom], habitante de [commune]. Elle a bénéficié d'un diagnostic dans le cadre du Fonds de prévention argile. Contactez le conseiller local gratuit pour en savoir plus : https://fonds-prevention-argile.beta.gouv.fr/trouver-mon-conseiller-local?mtm_medium=rs"
       ]
     },
     {
-      "id": "ete-fermeture",
-      "title": "Été - avant la fermeture de la structure de conseil local",
-      "contact": true,
+      "id": "hiver",
+      "title": "Hiver : sols gorgés d'eau",
       "paragraphes": [
-        "🌞 L'équipe de [nom de la structure locale] sera en vacances du [date] au [date] !",
-        "Nous avons encore quelques disponibilités pour vous guider avant nos congés, alors n'hésitez pas.\nSi vous souhaitez savoir si votre maison est éligible au fonds de prévention argile, vous pouvez tester votre situation en ligne à tout moment.\nBel été à tous !\n👉 https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=rs"
+        "Pluie d'hiver : et si on regardait autour de la maison ?",
+        "Après les pluies, les sols argileux se gorgent d'eau et gonflent. Un geste simple : vérifiez que vos gouttières et eaux de pluie sont évacuées à distance des murs. Une maison sans fissure peut être protégée avant que les dégâts apparaissent. Testez gratuitement en 2 minutes si votre maison est vulnérable : https://fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga?mtm_medium=rs"
       ]
     },
     {
-      "id": "diagnostic",
-      "title": "Zoom sur le diagnostic de vulnérabilité",
+      "id": "printemps",
+      "title": "Printemps : le sol qui se rééquilibre",
       "paragraphes": [
-        "🔎 Le diagnostic de vulnérabilité argile, c'est quoi concrètement ?",
-        "Un professionnel qualifié se déplace à votre domicile. Il analyse votre maison et son environnement (terrain, réseaux enterrés, abords) pour identifier les facteurs de risque liés au sol argileux, même en l'absence de tout symptôme visible. À la fin, il vous remet un rapport avec les travaux préventifs recommandés si nécessaire. Le coût est pris en charge jusqu'à 90 % par l'État.",
-        "Pour en savoir plus et vérifier votre éligibilité : https://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=rs",
-        "[nom de la structure locale] répond à vos questions :\n📞 [numéro] ✉️ [e-mail]"
+        "Le sol bouge aussi au printemps",
+        "Quand les sols argileux sèchent après un hiver humide, ils se rétractent. Les variations d'humidité sont ce qui fragilise les fondations. Regardez les abords de votre maison : eaux qui stagnent, canalisations qui fuient, arbres proches. Test de vulnérabilité gratuit : https://fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga?mtm_medium=rs"
+      ]
+    },
+    {
+      "id": "ete",
+      "title": "Été : sécheresse et arbres",
+      "paragraphes": [
+        "Sécheresse : attention au pied des murs",
+        "En période sèche, l'argile se rétracte. Un arbre proche de la maison peut accentuer le phénomène en pompant l'eau du sol. Avant l'apparition de fissures, un diagnostic permet de savoir ce qu'il faut surveiller ou traiter. Testez votre maison en 2 minutes : https://fonds-prevention-argile.beta.gouv.fr/vulnerabilite-rga?mtm_medium=rs"
       ]
     }
   ]

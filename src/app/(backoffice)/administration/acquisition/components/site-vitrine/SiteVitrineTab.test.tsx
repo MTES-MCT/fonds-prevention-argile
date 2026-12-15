@@ -71,4 +71,21 @@ describe("SiteVitrineTab", () => {
 
     expect(valeurDe("Visiteurs uniques")).toBe("...");
   });
+
+  it("prévient que le dernier point est partiel", () => {
+    render(
+      <SiteVitrineTab
+        stats={stats({
+          granulariteVisites: "week",
+          visitesParJour: [
+            { date: "2026-11-30", visites: 40 },
+            { date: "2026-12-07", visites: 12, enCours: true },
+          ],
+        })}
+        loading={false}
+      />
+    );
+
+    expect(screen.getByText(/Le dernier point, la semaine en cours, est partiel/)).toBeInTheDocument();
+  });
 });

@@ -155,7 +155,8 @@ plus dans le délai de 10 s :
 | Par commune, éligibles, 11 mois      | 34,5 s (sous-périodes, `flat`) | 0,7 s                              |
 
 - **Les rapports par dimension suivent la décision des évènements** : `getTopDepartementsMatomo`,
-  `getTopCommunesMatomo` et `getVulnerabiliteTopDepartements` découpent la fenêtre
+  `getTopCommunesMatomo` et `getVulnerabiliteTopDepartements` (retiré en décembre 2026 : la répartition de
+  vulnérabilité se lit en base) découpent la fenêtre
   (`decouperPeriodeMatomo`) puis somment. Totaux par valeur identiques au `range` : 0 écart sur
   14 jours, par département (16 valeurs) et par commune (261), en jours comme en semaines.
 - **`flat=1` est abandonné sur ces rapports.** Il faisait charger à Matomo une sous-table d'URL par

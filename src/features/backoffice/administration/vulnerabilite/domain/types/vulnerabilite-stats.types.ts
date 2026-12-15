@@ -24,6 +24,8 @@ export interface PointEvolutionSimulations {
   /** Premier jour du pas (jour, lundi ou 1er du mois), au format AAAA-MM-JJ. */
   date: string;
   simulations: number;
+  /** Pas pas encore terminé : sa valeur monte encore. */
+  enCours?: boolean;
 }
 
 export interface EvolutionSimulations {
@@ -36,6 +38,7 @@ export interface VulnerabiliteStatsBdd {
   evolution: EvolutionSimulations;
   reponses: CritereReponsesStats[];
   pointsMoyens: VulnerabilitePointsMoyens;
+  departements: VulnerabiliteDepartementsStats;
 }
 
 export interface VulnerabiliteTopDepartement {
@@ -43,6 +46,14 @@ export interface VulnerabiliteTopDepartement {
   codeDepartement: string;
   nomDepartement: string;
   simulations: number;
+}
+
+export interface VulnerabiliteDepartementsStats {
+  parDepartement: VulnerabiliteTopDepartement[];
+  /** Zone forte, maison non mitoyenne, dans un des départements pilotes : les critères que ce simulateur connaît. */
+  eligiblesFonds: number;
+  /** Code absent ou inconnu : hors du tableau et des parts. */
+  sansDepartement: number;
 }
 
 /** Cohorte des comptes créés sur la période. */

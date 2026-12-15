@@ -586,6 +586,35 @@ depuis novembre 2026.
 
 **Préalable** : le choix de la licence par l'équipe et le ministère.
 
+### Rotation des secrets : ce que la routine ne règle pas
+
+Relevés par la revue de `docs/ops/rotation-secrets.md` (décembre 2026, après l'incident Scalingo), laissés
+hors de la routine parce qu'ils touchent au code ou demandent un arbitrage :
+
+- **Deux résolutions de la base** : l'app lit `SCALINGO_POSTGRESQL_URL` d'abord (`shared/database/client.ts`),
+  les scripts ops `DATABASE_URL` d'abord (`scripts/ops/lib/env.ts`). Une `DATABASE_URL` divergente ferait
+  écrire les scripts dans une autre base, ou avec un mot de passe révoqué. **Préalable** : choisir l'ordre
+  commun ; aligner `drizzle.config.ts` au passage.
+- **Compte PostgreSQL applicatif distinct** : seul le support Scalingo change le mot de passe de l'utilisateur
+  protégé, ce qui rend chaque rotation dépendante d'un ticket. Un compte applicatif à nous, avec des droits
+  séparés pour les migrations, rendrait la rotation autonome. **Préalable** : vérifier ce que l'offre
+  PostgreSQL de Scalingo permet (création d'utilisateurs, droits sur le schéma `drizzle`).
+- **Erreurs des fournisseurs journalisées telles quelles** : certains `console.error` reprennent l'objet
+  d'erreur d'un client HTTP (Brevo, DN, Matomo), qui peut contenir l'en-tête d'authentification ou l'URL
+  signée. **Préalable** : inventorier les `console.error(…, error)` des adapters et décider d'un
+  expurgeur commun.
+- **Régénérer les jetons d'invitation et de validation AMO** : renvoyer une invitation réutilise le
+  `claim_token` encore valide, et aucun script n'invalide en masse les `amo_validation_tokens`. Utile
+  seulement si une lecture de la base est établie lors d'un incident. **Préalable** : un script
+  `scripts/ops/fix/` en dry-run par défaut, qui régénère et renvoie, sur un périmètre donné.
+- **Journaux du routeur Scalingo** : désactivés, ils empêchent toute recherche d'adresse IP côté HTTP ;
+  activés, ils enregistreraient les codes OIDC et les jetons des chemins `/claim-dossier/` et
+  `/validation/`. **Préalable** : arbitrage sécurité (durée de conservation, exposition des jetons), et
+  sortir ces jetons des URL si on les active.
+- **Corps de réponse affiché par les workflows CRON** (`echo "$body"`) : conservé, il ne contient que
+  `success`, `accepted` et un message, et sert au diagnostic. À revoir si l'endpoint renvoie un jour une
+  donnée sensible.
+
 ## Exploitation
 
 ### Mémoire du serveur : trouver ce qui grossit, puis décider du préchargement

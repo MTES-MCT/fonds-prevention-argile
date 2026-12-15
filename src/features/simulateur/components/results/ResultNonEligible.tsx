@@ -50,12 +50,6 @@ export function ResultNonEligible({ checks, onRestart, onBack, avis }: ResultNon
                       d&apos;agir : le simulateur de vulnérabilité identifie les points faibles de votre logement et
                       vous donne des pistes pour réduire les risques liés au retrait-gonflement des argiles.
                     </p>
-                    <Link
-                      href={cibleVulnerabilite}
-                      className="fr-btn fr-mt-2w"
-                      onClick={() => trackEvent(MATOMO_EVENTS.VULNERABILITE_CTA_NON_ELIGIBLE)}>
-                      Tester ma vulnérabilité (5 min)
-                    </Link>
                   </>
                 ) : (
                   <>
@@ -64,10 +58,22 @@ export function ResultNonEligible({ checks, onRestart, onBack, avis }: ResultNon
                   </>
                 )}
                 {/* Le résultat est déjà enregistré sur le dossier : on évite juste le cul-de-sac. */}
-                {isAuthenticated && (
-                  <Link href={ROUTES.particulier.monCompte} className="fr-btn fr-btn--secondary fr-mt-2w">
-                    Retour à mon espace
-                  </Link>
+                {(cibleVulnerabilite || isAuthenticated) && (
+                  <div className="fr-mt-2w flex flex-col md:flex-row gap-4">
+                    {cibleVulnerabilite && (
+                      <Link
+                        href={cibleVulnerabilite}
+                        className="fr-btn"
+                        onClick={() => trackEvent(MATOMO_EVENTS.VULNERABILITE_CTA_NON_ELIGIBLE)}>
+                        Tester ma vulnérabilité (5 min)
+                      </Link>
+                    )}
+                    {isAuthenticated && (
+                      <Link href={ROUTES.particulier.monCompte} className="fr-btn fr-btn--secondary">
+                        Retour à mon espace
+                      </Link>
+                    )}
+                  </div>
                 )}
               </div>
 

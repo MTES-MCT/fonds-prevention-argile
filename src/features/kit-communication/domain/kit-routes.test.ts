@@ -28,15 +28,15 @@ describe("routes du kit", () => {
   });
 
   it("renvoie un outil à sa fiche Notion tant que sa page n'est pas livrée", () => {
-    expect(OUTILS_LIVRES).not.toContain("affiche");
-    expect(urlOutilKit("affiche")).toBe(
-      "https://fonds-prevention-argile.notion.site/Affiche-3e968d7196918053872ae0d518e234ba"
+    expect(OUTILS_LIVRES).not.toContain("flyers");
+    expect(urlOutilKit("flyers")).toBe(
+      "https://fonds-prevention-argile.notion.site/Flyers-35e68d7196918058ad44ceef5bdaff55"
     );
     expect(urlOutilKit("inconnu")).toBe(KIT_ACCES_URL);
   });
 
   it("reconnaît une adresse qui sort du site : une fiche Notion, ou /kit qui y redirige", () => {
-    expect(quitteLeSite(urlOutilKit("affiche"))).toBe(true);
+    expect(quitteLeSite(urlOutilKit("flyers"))).toBe(true);
     expect(quitteLeSite(KIT_ACCES_URL)).toBe(true);
     expect(quitteLeSite(urlOutilKit("panneaupocket"))).toBe(false);
     expect(quitteLeSite("/kit-de-communication")).toBe(false);

@@ -11,8 +11,15 @@ on:
     - cron: "15 6 * * *"   # tôt le matin     (~07:15 hiver / 08:15 été FR)
     - cron: "15 13 * * *"  # après déjeuner    (~14:15 hiver / 15:15 été FR)
     - cron: "15 16 * * *"  # fin de journée    (~17:15 hiver / 18:15 été FR)
-  # Permet de déclencher manuellement depuis l'UI GitHub (Actions → Run workflow).
+  # Déclenchement manuel depuis l'UI GitHub (Actions → Run workflow), un environnement à la fois par défaut :
+  # répéter une rotation de secrets sur staging ne doit pas lancer un traitement réel en production.
   workflow_dispatch:
+    inputs:
+      environnement:
+        description: "Environnement visé"
+        type: choice
+        options: [staging, production, les-deux]
+        default: staging
 
 # On annule pas les runs en cours : si un run en cours quand un suivant démarre,
 # le verrou applicatif côté API renverra { skipped: true }.
@@ -30,7 +37,8 @@ jobs:
       # fail-fast=false : un échec sur staging ne doit pas empêcher prod (et inversement).
       fail-fast: false
       matrix:
-        environment: [staging, production]
+        # Planifié : les deux environnements. Manuel : celui choisi au déclenchement.
+        environment: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.environnement != 'les-deux' && format('["{0}"]', inputs.environnement) || '["staging","production"]') }}
     # Le secret CRON_SECRET et la variable APP_URL sont scopés par GitHub Environment.
     environment: ${{ matrix.environment }}
     runs-on: ubuntu-latest

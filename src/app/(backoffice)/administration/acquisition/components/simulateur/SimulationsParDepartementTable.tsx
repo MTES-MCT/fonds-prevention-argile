@@ -15,6 +15,7 @@ import {
   type TotalEntonnoir,
 } from "@/features/backoffice/administration/acquisition/domain/simulations-departement";
 import { DEPARTEMENTS_ELIGIBLES_RGA } from "@/shared/constants/rga.constants";
+import { RepartitionPilotesBarre } from "./RepartitionPilotesBarre";
 
 const PERIMETRES: { value: PerimetreDepartements; label: string }[] = [
   { value: "tous", label: "Tous les départements" },
@@ -140,61 +141,11 @@ export default function SimulationsParDepartementTable({
       </div>
 
       {repartition && (
-        <div className="fr-px-2w fr-pt-2w">
-          <p className="fr-text--lg fr-mb-1w" style={{ fontWeight: 700 }}>
-            {repartition.partHorsPilotes} % des visites avec un résultat viennent de départements hors des{" "}
-            {DEPARTEMENTS_ELIGIBLES_RGA.length} pilotes
-          </p>
-          <div
-            aria-hidden="true"
-            data-testid="barre-repartition-pilotes"
-            style={{
-              display: "flex",
-              height: "0.75rem",
-              overflow: "hidden",
-              borderRadius: "0.375rem",
-              backgroundColor: "var(--background-contrast-grey)",
-            }}>
-            <div
-              style={{
-                width: `${repartition.partPilotes}%`,
-                backgroundColor: "var(--background-action-high-blue-france)",
-              }}
-            />
-          </div>
-          <p className="fr-text--sm fr-mt-1w fr-mb-0 flex flex-wrap gap-x-4">
-            <span>
-              <span
-                aria-hidden="true"
-                style={{
-                  display: "inline-block",
-                  width: "0.75rem",
-                  height: "0.75rem",
-                  marginRight: "0.375rem",
-                  backgroundColor: "var(--background-action-high-blue-france)",
-                }}
-              />
-              {DEPARTEMENTS_ELIGIBLES_RGA.length} départements pilotes : {repartition.partPilotes} % (
-              {nombre(repartition.pilotes)})
-            </span>
-            <span>
-              <span
-                aria-hidden="true"
-                style={{
-                  display: "inline-block",
-                  width: "0.75rem",
-                  height: "0.75rem",
-                  marginRight: "0.375rem",
-                  backgroundColor: "var(--background-contrast-grey)",
-                }}
-              />
-              Autres départements : {repartition.partHorsPilotes} % ({nombre(repartition.horsPilotes)})
-            </span>
-          </p>
-          <p className="fr-text--xs fr-mb-0" style={{ color: "var(--text-mention-grey)" }}>
-            Estimation sur le cumul des lignes ci-dessous, à environ deux points près.
-          </p>
-        </div>
+        <RepartitionPilotesBarre
+          repartition={repartition}
+          sujet="visites avec un résultat"
+          note="Estimation sur le cumul des lignes ci-dessous, à environ deux points près."
+        />
       )}
 
       {lignes.length === 0 && erreur ? (

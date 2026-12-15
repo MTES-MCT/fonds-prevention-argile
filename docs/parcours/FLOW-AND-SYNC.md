@@ -1455,7 +1455,7 @@ GitHub Actions cron est en **UTC sans support timezone**, donc les heures locale
 
 **Côté Scalingo (chaque app)** : ajouter la variable d'env `CRON_SECRET` (validée par Zod dans `env.config.ts`, ≥ 32 caractères). Pas besoin d'`APP_URL` côté Scalingo — c'est le destinataire du curl, configuré côté GitHub uniquement.
 
-**Déclenchement manuel** : Actions → CRON sync parcours → "Run workflow". Lance les deux environments par défaut. Pour ne lancer qu'un seul, utiliser le bouton « Lancer une synchro maintenant » dans `/administration/synchronisations` côté app correspondante.
+**Déclenchement manuel** : Actions → CRON sync parcours → "Run workflow", en choisissant l'environnement (`staging` par défaut, `production` ou `les-deux`) : tester un secret sur staging ne lance plus de synchro en production. Le bouton « Lancer une synchro maintenant » de `/administration/synchronisations` reste disponible dans chaque app.
 
 **Concurrence** : `concurrency.cancel-in-progress: false` → si un run est déjà en cours, le suivant attend. De toute façon le verrou applicatif (§6.8) renvoie `{ skipped: true }` côté serveur si nécessaire.
 

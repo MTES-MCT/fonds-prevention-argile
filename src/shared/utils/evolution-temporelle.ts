@@ -23,6 +23,8 @@ export interface EvolutionDemandeurs {
   labels: string[];
   series: SerieEvolution[];
   granularite: GranulariteEvolution;
+  /** Le dernier pas n'est pas terminé : sa valeur monte encore. */
+  dernierPasEnCours: boolean;
 }
 
 /** Début UTC du pas contenant la date : le jour même, le lundi de la semaine ou le 1er du mois. */
@@ -50,11 +52,17 @@ const FORMATS: Record<GranulariteEvolution, Intl.DateTimeFormatOptions> = {
 /** Agrège chaque série sur tous les pas de la fenêtre ; axe vide quand aucune date n'y tombe. */
 export function aggregerEvolution(
   series: SerieDates[],
-  { granularite, debut, fin }: FenetreEvolution
+  { granularite, debut, fin }: FenetreEvolution,
+  maintenant: Date = new Date()
 ): EvolutionDemandeurs {
   const retenues = series.map(({ nom, dates }) => ({ nom, dates: dates.filter((d) => d >= debut && d < fin) }));
   if (retenues.every((s) => s.dates.length === 0)) {
-    return { labels: [], series: series.map(({ nom }) => ({ nom, counts: [] })), granularite };
+    return {
+      labels: [],
+      series: series.map(({ nom }) => ({ nom, counts: [] })),
+      granularite,
+      dernierPasEnCours: false,
+    };
   }
 
   const cles: string[] = [];
@@ -62,9 +70,14 @@ export function aggregerEvolution(
     cles.push(pas.toISOString().slice(0, 10));
   }
   const index = new Map(cles.map((cle, i) => [cle, i]));
+  const dernierPasEnCours = cles.length > 0 && fin > maintenant;
 
   return {
-    labels: cles.map((cle) => new Date(cle).toLocaleDateString("fr-FR", FORMATS[granularite])),
+    labels: cles.map((cle, i) => {
+      const libelle = new Date(cle).toLocaleDateString("fr-FR", FORMATS[granularite]);
+      // dsfr-chart ne sait pas styler un tronçon : le pas partiel se signale dans son libellé.
+      return dernierPasEnCours && i === cles.length - 1 ? `${libelle} (en cours)` : libelle;
+    }),
     series: retenues.map(({ nom, dates }) => {
       const counts = cles.map(() => 0);
       for (const date of dates) {
@@ -74,5 +87,6 @@ export function aggregerEvolution(
       return { nom, counts };
     }),
     granularite,
+    dernierPasEnCours,
   };
 }

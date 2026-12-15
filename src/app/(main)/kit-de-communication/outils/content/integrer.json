@@ -1,0 +1,35 @@
+{
+  "lead": "Le simulateur d'éligibilité peut s'afficher directement sur le site de votre collectivité. Voici le guide pour l'intégrer, et les textes à placer avant et après.",
+  "blocs": [
+    {
+      "type": "texte",
+      "texte": "Le tutoriel pour intégrer le simulateur (en iframe) sur un site web :"
+    },
+    {
+      "type": "liens",
+      "liens": [
+        {
+          "label": "Intégrer le simulateur sur votre site",
+          "href": "/documentation/integration-iframe"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "avant",
+      "title": "Texte avant le simulateur",
+      "paragraphes": [
+        "Vous habitez [nom de la commune] et vous vous demandez si votre maison est concernée par le retrait-gonflement des argiles ? Répondez à quelques questions pour savoir en 3 minutes si vous êtes éligible au fonds de prévention argile et à quel niveau l'État peut financer votre diagnostic de vulnérabilité et vos travaux de prévention."
+      ]
+    },
+    {
+      "id": "apres",
+      "title": "Texte après le simulateur",
+      "paragraphes": [
+        "Le simulateur vous a confirmé votre éligibilité ? Vous pouvez poursuivre le dépôt de dossier depuis le site du fonds de prévention argile :\nhttps://fonds-prevention-argile.beta.gouv.fr/?mtm_medium=iframe\nRubrique « Connexion particulier » : https://fonds-prevention-argile.beta.gouv.fr/connexion",
+        "Vous avez des doutes sur votre situation ou besoin d'aide pour constituer votre dossier ? [nom de la structure locale] accompagne gratuitement les habitants dans leurs démarches.\n📞 [numéro]\n✉️ [e-mail]"
+      ]
+    }
+  ]
+}

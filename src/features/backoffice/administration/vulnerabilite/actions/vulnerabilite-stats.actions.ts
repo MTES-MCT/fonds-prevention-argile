@@ -4,16 +4,11 @@ import { checkBackofficePermission } from "@/features/auth/permissions/services/
 import { BackofficePermission } from "@/features/auth/permissions/domain/value-objects/rbac-permissions";
 import {
   getVulnerabiliteStatsBdd,
-  getVulnerabiliteTopDepartements,
   getVulnerabiliteFunnel,
   getVulnerabiliteComptesStats,
 } from "../services/vulnerabilite-stats.service";
 import type { ActionResult } from "@/shared/types";
-import type {
-  VulnerabiliteComptesStats,
-  VulnerabiliteStatsBdd,
-  VulnerabiliteTopDepartement,
-} from "../domain/types/vulnerabilite-stats.types";
+import type { VulnerabiliteComptesStats, VulnerabiliteStatsBdd } from "../domain/types/vulnerabilite-stats.types";
 import type { FunnelStatistiques } from "@/features/backoffice/administration/acquisition/domain/types/matomo-funnels.types";
 import type { PeriodeId } from "@/features/backoffice/administration/tableau-de-bord/domain/types/tableau-de-bord.types";
 
@@ -34,27 +29,6 @@ export async function getVulnerabiliteStatsAction(periodeId: PeriodeId): Promise
   } catch (error) {
     console.error("Erreur lors de la recuperation des statistiques de vulnerabilite:", error);
     return { success: false, error: "Une erreur est survenue lors de la recuperation des statistiques." };
-  }
-}
-
-/**
- * Récupère la répartition des simulations de vulnérabilité par département (Matomo).
- */
-export async function getVulnerabiliteTopDepartementsAction(
-  periodeId: PeriodeId
-): Promise<ActionResult<VulnerabiliteTopDepartement[]>> {
-  const permissionCheck = await checkBackofficePermission(BackofficePermission.STATS_READ);
-
-  if (!permissionCheck.hasAccess) {
-    return { success: false, error: "Permission insuffisante" };
-  }
-
-  try {
-    const stats = await getVulnerabiliteTopDepartements(periodeId);
-    return { success: true, data: stats };
-  } catch (error) {
-    console.error("Erreur lors de la recuperation du top departements vulnerabilite:", error);
-    return { success: false, error: "Une erreur est survenue." };
   }
 }
 

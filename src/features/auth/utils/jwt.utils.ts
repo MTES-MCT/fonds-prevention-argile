@@ -4,17 +4,7 @@
 
 import crypto from "crypto";
 import { JWTPayload } from "../domain/entities";
-
-// Même règle que JWT_SECRET dans env.config.ts, lue à part : getServerEnv exige tout le schéma serveur.
-const LONGUEUR_MIN_JWT_SECRET = 32;
-
-function lireJwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (!secret || secret.length < LONGUEUR_MIN_JWT_SECRET) {
-    throw new Error(`JWT_SECRET absent ou trop court (${LONGUEUR_MIN_JWT_SECRET} caractères minimum)`);
-  }
-  return secret;
-}
+import { lireJwtSecret } from "./jwt-secret.utils";
 
 /**
  * Crée un token JWT (serveur uniquement)

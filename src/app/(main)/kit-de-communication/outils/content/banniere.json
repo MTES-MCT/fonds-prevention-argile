@@ -1,0 +1,69 @@
+{
+  "lead": "La bannière peut se positionner juste après votre signature de mail. Elle sert à communiquer une information sans effort.",
+  "blocs": [
+    {
+      "type": "texte",
+      "texte": "Vous pouvez télécharger ici la bannière mail de votre département. Elle s'ouvre sur Canva, où vous pouvez aussi la personnaliser."
+    },
+    {
+      "type": "liens",
+      "liens": [
+        {
+          "label": "Allier (03)",
+          "departement": "03",
+          "href": "https://canva.link/i7tgn8ujg5uxkfc"
+        },
+        {
+          "label": "Alpes-de-Haute-Provence (04)",
+          "departement": "04",
+          "href": "https://canva.link/gc5m9y977yrv8s8"
+        },
+        {
+          "label": "Dordogne (24)",
+          "departement": "24",
+          "href": "https://canva.link/8op0wlltjc3fg02"
+        },
+        {
+          "label": "Gers (32)",
+          "departement": "32",
+          "href": "https://canva.link/uvugjgdsakko536"
+        },
+        {
+          "label": "Indre (36)",
+          "departement": "36",
+          "href": "https://www.canva.com/design/DAHLmhHS9pw/1h46q7QDdIEVUFMOoLvZow/edit"
+        },
+        {
+          "label": "Lot-et-Garonne (47)",
+          "departement": "47",
+          "href": "https://www.canva.com/design/DAHLDzV2BvM/3us_lEg3O1Y1WbqseO4J0w/edit"
+        },
+        {
+          "label": "Meurthe-et-Moselle (54)",
+          "departement": "54",
+          "href": "https://www.canva.com/design/DAHLn4uFrgc/7Q9ZbEMx4MC6cNYg9ixVeQ/edit"
+        },
+        {
+          "label": "Nord (59)",
+          "departement": "59",
+          "href": "https://canva.link/jo68ww7dbf9vv5o"
+        },
+        {
+          "label": "Puy-de-Dôme (63)",
+          "departement": "63",
+          "href": "https://www.canva.com/design/DAHL-VH0agk/big2NMlAQmIXaxWMuTUDqA/edit"
+        },
+        {
+          "label": "Tarn (81)",
+          "departement": "81",
+          "href": "https://canva.link/s3w6cr5hguzedh2"
+        },
+        {
+          "label": "Tarn-et-Garonne (82)",
+          "departement": "82",
+          "href": "https://canva.link/zc7fi3m6r14tsxj"
+        }
+      ]
+    }
+  ]
+}

@@ -4,12 +4,11 @@ import { useEffect, useState } from "react";
 import { AdminBreadcrumb } from "../../shared/components/AdminBreadcrumb";
 import { DashboardStatCard } from "@/app/(backoffice)/administration/tableau-de-bord/shared/DashboardStatCard";
 import DetailEtapesFunnel from "@/app/(backoffice)/administration/acquisition/components/simulateur/DetailEtapesFunnel";
-import TopSimulationsCard from "@/app/(backoffice)/administration/acquisition/components/simulateur/TopSimulationsCard";
 import { RepartitionReponseCard } from "./RepartitionReponseCard";
 import { EvolutionSimulationsCard } from "./EvolutionSimulationsCard";
+import { SimulationsParDepartementCard } from "./SimulationsParDepartementCard";
 import {
   getVulnerabiliteStatsAction,
-  getVulnerabiliteTopDepartementsAction,
   getVulnerabiliteFunnelAction,
   getVulnerabiliteComptesStatsAction,
 } from "@/features/backoffice/administration/vulnerabilite/actions/vulnerabilite-stats.actions";
@@ -23,7 +22,7 @@ import type {
   EvolutionSimulations,
   VulnerabiliteComptesStats,
   VulnerabilitePointsMoyens,
-  VulnerabiliteTopDepartement,
+  VulnerabiliteDepartementsStats,
 } from "@/features/backoffice/administration/vulnerabilite/domain/types/vulnerabilite-stats.types";
 import type { FunnelStatistiques } from "@/features/backoffice/administration/acquisition/domain/types/matomo-funnels.types";
 import {
@@ -58,8 +57,7 @@ export default function VulnerabilitePanel() {
   const [statsLoading, setStatsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [topDepartements, setTopDepartements] = useState<VulnerabiliteTopDepartement[] | null>(null);
-  const [topDeptsLoading, setTopDeptsLoading] = useState(true);
+  const [departements, setDepartements] = useState<VulnerabiliteDepartementsStats | null>(null);
 
   const [comptes, setComptes] = useState<VulnerabiliteComptesStats | null>(null);
   const [comptesLoading, setComptesLoading] = useState(true);
@@ -80,28 +78,11 @@ export default function VulnerabilitePanel() {
         setEvolution(result.data.evolution);
         setReponses(result.data.reponses);
         setPointsMoyens(result.data.pointsMoyens);
+        setDepartements(result.data.departements);
       } else {
         setError(result.error);
       }
       setStatsLoading(false);
-    }
-
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [periodeId]);
-
-  useEffect(() => {
-    let cancelled = false;
-    setTopDeptsLoading(true);
-
-    async function load() {
-      const result = await getVulnerabiliteTopDepartementsAction(periodeId);
-      if (!cancelled) {
-        if (result.success) setTopDepartements(result.data);
-        setTopDeptsLoading(false);
-      }
     }
 
     load();
@@ -238,15 +219,7 @@ export default function VulnerabilitePanel() {
               <DetailEtapesFunnel funnel={funnel} loading={funnelLoading} />
             </div>
             <div className="fr-col-12 fr-col-lg-6">
-              <TopSimulationsCard
-                title="Simulations par département"
-                columnLabel="Départements"
-                tooltip="Données Matomo (résultat de la simulation de vulnérabilité, toutes visites y compris anonymes)"
-                rows={(topDepartements ?? [])
-                  .map((d) => ({ label: `${d.codeDepartement} ${d.nomDepartement}`, simulations: d.simulations }))
-                  .slice(0, 20)}
-                loading={topDeptsLoading}
-              />
+              <SimulationsParDepartementCard departements={departements} loading={statsLoading} />
             </div>
           </div>
 
