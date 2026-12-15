@@ -14,24 +14,12 @@ import {
   getReponseLabel,
   reponsesDepuisColonnes,
 } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-critere-fields";
-import {
-  fetchMatomoCountByDimension,
-  fetchMatomoFunnel,
-} from "@/features/backoffice/administration/acquisition/adapters/matomo-api.adapter";
+import { fetchMatomoFunnel } from "@/features/backoffice/administration/acquisition/adapters/matomo-api.adapter";
 import { transformMatomoFunnelData } from "@/features/backoffice/administration/acquisition/services/matomo-funnel.service";
 import type { FunnelStatistiques } from "@/features/backoffice/administration/acquisition/domain/types/matomo-funnels.types";
-import { toOfficialCodeDepartement, getDepartementName } from "@/shared/constants/departements.constants";
 import { getClientEnv } from "@/shared/config/env.config";
-import {
-  decouperPeriodeMatomo,
-  plageDerniersJours,
-} from "@/features/backoffice/administration/acquisition/domain/decoupage-periode";
-import { cumulerCompteurs } from "@/features/backoffice/administration/acquisition/domain/cumul-compteurs";
-import { estCodeDepartementConnu } from "@/features/backoffice/administration/acquisition/domain/simulations-departement";
-import {
-  PERIODES,
-  SERVICE_START_DATE,
-} from "@/features/backoffice/administration/tableau-de-bord/domain/types/tableau-de-bord.types";
+import { plageDerniersJours } from "@/features/backoffice/administration/acquisition/domain/decoupage-periode";
+import { PERIODES } from "@/features/backoffice/administration/tableau-de-bord/domain/types/tableau-de-bord.types";
 import type { PeriodeId } from "@/features/backoffice/administration/tableau-de-bord/domain/types/tableau-de-bord.types";
 import { getGranulariteForPeriode } from "@/features/backoffice/administration/acquisition/services/matomo.service";
 import type { GranulariteVisites } from "@/features/backoffice/administration/acquisition/domain/types/matomo.types";
@@ -43,8 +31,8 @@ import type {
   VulnerabilitePointsMoyens,
   VulnerabiliteComptesStats,
   VulnerabiliteStatsBdd,
-  VulnerabiliteTopDepartement,
 } from "../domain/types/vulnerabilite-stats.types";
+import { compterParDepartement } from "../domain/repartition-departements";
 
 function getDateRange(periodeId: PeriodeId): { debut: Date; fin: Date } {
   const fin = new Date();
@@ -170,6 +158,7 @@ export async function getVulnerabiliteStatsBdd(periodeId: PeriodeId): Promise<Vu
     evolution: debutSerie ? compterSimulationsParPas(dates, debutSerie, fin, granularite) : { granularite, points: [] },
     reponses: computeReponsesStats(rowsPeriode),
     pointsMoyens: computePointsMoyens(rowsPeriode),
+    departements: compterParDepartement(rowsPeriode),
   };
 }
 
@@ -181,54 +170,6 @@ export async function getVulnerabiliteComptesStats(periodeId: PeriodeId): Promis
   const { debut } = getDateRange(periodeId);
   const { total, avecSimulation } = await parcoursRepo.countCreesAvecSimulationVulnerabilite(debut);
   return { totalComptes: total, comptesAvecSimulation: avecSimulation };
-}
-
-/**
- * Répartition des simulations par département, depuis Matomo (comme pour le simulateur
- * d'éligibilité) : réutilise la dimension département existante, isolée par le filtre
- * `eventAction==vulnerabilite_result` — aucun mélange avec l'autre simulateur.
- */
-export async function getVulnerabiliteTopDepartements(periodeId: PeriodeId): Promise<VulnerabiliteTopDepartement[]> {
-  const { debut, fin } = getDateRange(periodeId);
-
-  const dimensionIdStr = getClientEnv().NEXT_PUBLIC_MATOMO_DIMENSION_DEPARTEMENT_ID;
-  const dimensionId = dimensionIdStr ? Number(dimensionIdStr) : null;
-
-  if (!dimensionId) {
-    console.warn("[getVulnerabiliteTopDepartements] NEXT_PUBLIC_MATOMO_DIMENSION_DEPARTEMENT_ID non configuré");
-    return [];
-  }
-
-  try {
-    // « Depuis le début » part de 1970 : sans cette borne, on demanderait des centaines de mois vides.
-    const debutMatomo = debut < SERVICE_START_DATE ? SERVICE_START_DATE : debut;
-    const sousPeriodes = decouperPeriodeMatomo(debutMatomo, fin, getGranulariteForPeriode(periodeId));
-    const parAppel = await Promise.all(
-      sousPeriodes.map(({ period, date }) =>
-        fetchMatomoCountByDimension(dimensionId, "eventAction==vulnerabilite_result", { period, date })
-      )
-    );
-    const counts = cumulerCompteurs(parAppel);
-
-    // « 3 » et « 03 » sont le même département ; une valeur inconnue fausserait la part hors pilotes.
-    const parCode = new Map<string, number>();
-    for (const [valeur, simulations] of counts) {
-      if (!estCodeDepartementConnu(valeur)) continue;
-      const code = toOfficialCodeDepartement(valeur);
-      parCode.set(code, (parCode.get(code) ?? 0) + simulations);
-    }
-
-    return [...parCode]
-      .map(([code, simulations]) => ({
-        codeDepartement: code,
-        nomDepartement: getDepartementName(code) ?? code,
-        simulations,
-      }))
-      .sort((a, b) => b.simulations - a.simulations || a.codeDepartement.localeCompare(b.codeDepartement));
-  } catch (error) {
-    console.error("[getVulnerabiliteTopDepartements] echec Matomo:", error instanceof Error ? error.message : error);
-    return [];
-  }
 }
 
 /** Cf. Gotcha CLAUDE.md : l'API Matomo Funnels timeout sur les périodes longues, limité à 7 jours. */

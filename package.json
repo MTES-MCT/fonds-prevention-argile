@@ -1,6 +1,6 @@
 {
   "name": "fonds-prevention-argile",
-  "version": "1.120.1",
+  "version": "1.121.0",
   "private": true,
   "packageManager": "pnpm@11.24.0",
   "engines": {

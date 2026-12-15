@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { VulnerabiliteTopDepartement } from "@/features/backoffice/administration/vulnerabilite/domain/types/vulnerabilite-stats.types";
+import type { VulnerabiliteDepartementsStats } from "@/features/backoffice/administration/vulnerabilite/domain/types/vulnerabilite-stats.types";
 import { repartirParDepartement } from "@/features/backoffice/administration/vulnerabilite/domain/repartition-departements";
 import { RepartitionPilotesBarre } from "@/app/(backoffice)/administration/acquisition/components/simulateur/RepartitionPilotesBarre";
 
@@ -16,7 +16,7 @@ const aDroite = { textAlign: "right" } as const;
 const nombre = (valeur: number) => valeur.toLocaleString("fr-FR");
 
 interface SimulationsParDepartementCardProps {
-  departements: VulnerabiliteTopDepartement[] | null;
+  departements: VulnerabiliteDepartementsStats | null;
   loading: boolean;
 }
 
@@ -35,7 +35,9 @@ export function SimulationsParDepartementCard({ departements, loading }: Simulat
     );
   }
 
-  const { lignes, total, pilotes } = repartirParDepartement(departements ?? []);
+  const { lignes, total, pilotes, eligiblesFonds, sansDepartement } = repartirParDepartement(
+    departements ?? { parDepartement: [], eligiblesFonds: 0, sansDepartement: 0 }
+  );
   const lignesAffichees = toutAfficher ? lignes : lignes.slice(0, LIGNES_REPLIEES);
 
   return (
@@ -47,9 +49,8 @@ export function SimulationsParDepartementCard({ departements, loading }: Simulat
             Information
           </button>
           <span className="fr-tooltip fr-placement" id={tooltipId} role="tooltip">
-            Données Matomo : visites ayant affiché un résultat de vulnérabilité, anonymes comprises. Une visite qui
-            touche plusieurs départements ou plusieurs pages compte plusieurs fois : le total peut différer des
-            simulations réalisées. Taux : part de ce total.
+            Simulations menées jusqu'au résultat sur la période, une par résultat enregistré (comme « Simulations
+            réalisées »). Taux : part du total des départements.
           </span>
         </h2>
         {total > 0 && (
@@ -59,6 +60,7 @@ export function SimulationsParDepartementCard({ departements, loading }: Simulat
               {nombre(total)} simulation{total > 1 ? "s" : ""}
             </strong>{" "}
             dans {lignes.length} département{lignes.length > 1 ? "s" : ""}
+            {sansDepartement > 0 && `, et ${nombre(sansDepartement)} sans département connu`}
           </p>
         )}
       </div>
@@ -73,7 +75,11 @@ export function SimulationsParDepartementCard({ departements, loading }: Simulat
             <RepartitionPilotesBarre
               repartition={pilotes}
               sujet="simulations"
-              note="Estimation sur le cumul de tous les départements : une visite peut y compter plusieurs fois."
+              premiereSerie={{
+                libelle: "Pouvant mener à un dossier (zone forte, maison non mitoyenne, département pilote)",
+                ...eligiblesFonds,
+              }}
+              note="Seuls l'aléa, la mitoyenneté et le département sont connus de ce simulateur : les autres critères d'éligibilité (propriété, revenus, assurance…) restent à vérifier."
             />
           )}
           <div className="fr-table fr-mb-0 fr-px-4v fr-mb-2w">

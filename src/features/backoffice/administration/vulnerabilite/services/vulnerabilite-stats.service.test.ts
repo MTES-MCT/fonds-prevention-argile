@@ -1,16 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   getVulnerabiliteStatsBdd,
-  getVulnerabiliteTopDepartements,
   getVulnerabiliteFunnel,
   getVulnerabiliteComptesStats,
   compterSimulationsParPas,
 } from "./vulnerabilite-stats.service";
 import { parcoursRepo, vulnerabiliteSimulationsRepo } from "@/shared/database/repositories";
-import {
-  fetchMatomoCountByDimension,
-  fetchMatomoFunnel,
-} from "@/features/backoffice/administration/acquisition/adapters/matomo-api.adapter";
+import { fetchMatomoFunnel } from "@/features/backoffice/administration/acquisition/adapters/matomo-api.adapter";
 import { getClientEnv } from "@/shared/config/env.config";
 import type { VulnerabiliteSimulation } from "@/shared/database/schema/vulnerabilite-simulations";
 import type { MatomoFunnelFlowTableResponse } from "@/features/backoffice/administration/acquisition/domain/types/matomo-funnels.types";
@@ -21,7 +17,6 @@ vi.mock("@/shared/database/repositories", () => ({
 }));
 
 vi.mock("@/features/backoffice/administration/acquisition/adapters/matomo-api.adapter", () => ({
-  fetchMatomoCountByDimension: vi.fn(),
   fetchMatomoFunnel: vi.fn(),
 }));
 
@@ -212,6 +207,26 @@ describe("getVulnerabiliteStatsBdd", () => {
 
     expect(stats.pointsMoyens).toEqual({ critique: 1, vigilance: 0.7, a_verifier: 0.3, bonne_pratique: 0.3 });
   });
+
+  it("compte les simulations de la période par département et les éligibles au fonds", async () => {
+    vi.mocked(vulnerabiliteSimulationsRepo.findSince).mockResolvedValue([
+      makeRow({ mitoyennete: "pas_mitoyen" }),
+      makeRow({ mitoyennete: "mitoyen_voisin_sans_travaux" }),
+      makeRow({ codeDepartement: "75", mitoyennete: "pas_mitoyen" }),
+      makeRow({ createdAt: new Date(0), mitoyennete: "pas_mitoyen" }),
+    ]);
+
+    const { departements } = await getVulnerabiliteStatsBdd("30j");
+
+    expect(departements).toEqual({
+      parDepartement: [
+        { codeDepartement: "36", nomDepartement: "Indre", simulations: 2 },
+        { codeDepartement: "75", nomDepartement: "Paris", simulations: 1 },
+      ],
+      eligiblesFonds: 1,
+      sansDepartement: 0,
+    });
+  });
 });
 
 describe("compterSimulationsParPas", () => {
@@ -253,99 +268,6 @@ describe("compterSimulationsParPas", () => {
       { date: "2026-02-01", simulations: 0 },
       { date: "2026-03-01", simulations: 3 },
     ]);
-  });
-});
-
-describe("getVulnerabiliteTopDepartements", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("renvoie une liste vide sans appeler Matomo si la dimension département n'est pas configurée", async () => {
-    vi.mocked(getClientEnv).mockReturnValue({} as ReturnType<typeof getClientEnv>);
-
-    const result = await getVulnerabiliteTopDepartements("30j");
-
-    expect(result).toEqual([]);
-    expect(fetchMatomoCountByDimension).not.toHaveBeenCalled();
-  });
-
-  it("filtre sur l'event vulnerabilite_result (isolation Matomo des deux simulateurs)", async () => {
-    vi.mocked(getClientEnv).mockReturnValue({
-      NEXT_PUBLIC_MATOMO_DIMENSION_DEPARTEMENT_ID: "5",
-    } as ReturnType<typeof getClientEnv>);
-    vi.mocked(fetchMatomoCountByDimension).mockResolvedValue(new Map([["36", 12]]));
-
-    const result = await getVulnerabiliteTopDepartements("30j");
-
-    expect(fetchMatomoCountByDimension).toHaveBeenCalledWith(
-      5,
-      "eventAction==vulnerabilite_result",
-      expect.objectContaining({ period: "day" })
-    );
-    expect(result).toEqual([{ codeDepartement: "36", nomDepartement: "Indre", simulations: 12 }]);
-  });
-
-  it("fusionne les variantes d'un même code et écarte les valeurs qui ne sont pas un département", async () => {
-    vi.mocked(getClientEnv).mockReturnValue({
-      NEXT_PUBLIC_MATOMO_DIMENSION_DEPARTEMENT_ID: "5",
-    } as ReturnType<typeof getClientEnv>);
-    vi.mocked(fetchMatomoCountByDimension).mockResolvedValue(
-      new Map([
-        ["3", 4],
-        ["Value not defined", 50],
-        ["03", 6],
-      ])
-    );
-
-    const result = await getVulnerabiliteTopDepartements("30j");
-
-    expect(result).toHaveLength(1);
-    expect(result[0]).toMatchObject({ codeDepartement: "03", nomDepartement: "Allier" });
-    expect(result[0].simulations % 10).toBe(0);
-  });
-
-  it("somme les sous-périodes au lieu de demander un `range`, que Matomo ne pré-archive pas", async () => {
-    vi.mocked(getClientEnv).mockReturnValue({
-      NEXT_PUBLIC_MATOMO_DIMENSION_DEPARTEMENT_ID: "5",
-    } as ReturnType<typeof getClientEnv>);
-    vi.mocked(fetchMatomoCountByDimension).mockResolvedValue(new Map([["36", 2]]));
-
-    const result = await getVulnerabiliteTopDepartements("12m");
-
-    const appels = vi.mocked(fetchMatomoCountByDimension).mock.calls;
-    expect(appels.length).toBeGreaterThan(1);
-    expect(appels.every(([, , options]) => options?.period !== "range")).toBe(true);
-    expect(result).toEqual([{ codeDepartement: "36", nomDepartement: "Indre", simulations: 2 * appels.length }]);
-  });
-
-  it("borne « depuis le début » au lancement du service, pas à 1970", async () => {
-    vi.mocked(getClientEnv).mockReturnValue({
-      NEXT_PUBLIC_MATOMO_DIMENSION_DEPARTEMENT_ID: "5",
-    } as ReturnType<typeof getClientEnv>);
-    vi.mocked(fetchMatomoCountByDimension).mockResolvedValue(new Map());
-
-    await getVulnerabiliteTopDepartements("tout");
-
-    const dates = vi.mocked(fetchMatomoCountByDimension).mock.calls.map(([, , options]) => options?.date ?? "");
-    expect(dates.length).toBeGreaterThan(0);
-    expect(dates.every((date) => date >= "2025-10-16")).toBe(true);
-  });
-
-  it("renvoie une liste vide (jamais une erreur) quand Matomo est injoignable", async () => {
-    vi.mocked(getClientEnv).mockReturnValue({
-      NEXT_PUBLIC_MATOMO_DIMENSION_DEPARTEMENT_ID: "5",
-    } as ReturnType<typeof getClientEnv>);
-    vi.mocked(fetchMatomoCountByDimension).mockRejectedValue(new Error("timeout"));
-    vi.spyOn(console, "error").mockImplementation(() => {});
-
-    const result = await getVulnerabiliteTopDepartements("30j");
-
-    expect(result).toEqual([]);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 });
 
