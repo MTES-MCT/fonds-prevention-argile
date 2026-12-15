@@ -163,6 +163,18 @@ alimentant les diagnostics du super-administrateur.
 [STATISTIQUES.md § Écarts connus](stats/STATISTIQUES.md#9-écarts-connus). Chacun attend un arbitrage
 produit : le code est simple une fois la définition choisie.
 
+### Simulations d'éligibilité : pas d'historique avant la table, pas de purge
+
+- **Constat** : l'onglet Simulations lit `simulations_eligibilite`, qui démarre à son déploiement (ADR-0059).
+  Les motifs d'inéligibilité des mois précédents ne s'y trouveront jamais.
+- **Piste non mesurée** : estimer le passé par les étapes Matomo (`simulateur_step_*`), une sortie à l'étape
+  adresse valant « logement, département ou zone », une sortie à l'étape revenus « revenus ». Approximation :
+  Matomo compte des visites et ne distingue pas les trois motifs de l'étape adresse.
+- **Préalable** : quelques semaines de table, pour comparer la répartition par étape de sortie à celle de
+  Matomo sur la même période et savoir si l'estimation vaut d'être affichée.
+- **À décider aussi** : une durée de conservation. La table grossit d'environ 14 000 lignes par mois, sans
+  purge ; rien d'urgent, les agrégats se calculent en SQL sur deux index.
+
 ### Lenteurs Matomo : ce qui reste après les rapports par dimension
 
 - **Constat** (mesuré le 2026-11-16, amendements d'ADR-0033) : `VisitsSummary.get` en `period=range`, qui
