@@ -16,6 +16,8 @@ describe("ajouterAuBilanAnnotationsDn", () => {
       echecs: 0,
       echecsLienFpa: 0,
       adressesNonGeocodees: 0,
+      zonesAleaReleveesParParcelle: 0,
+      zonesAleaEnAttente: 0,
       verdicts: { coherent: 0, a_verifier: 1, non_verifiable: 0 },
       chorus: {
         lus: 0,
@@ -27,6 +29,29 @@ describe("ajouterAuBilanAnnotationsDn", () => {
         echecs: 0,
       },
     });
+  });
+
+  it("compte les zones relevées par la parcelle et celles en attente", () => {
+    let bilan = bilanAnnotationsDnVide();
+    bilan = ajouterAuBilanAnnotationsDn(bilan, { issue: "ecrite", annotationsEcrites: ["zoneAlea"] }, "coherent", true);
+    bilan = ajouterAuBilanAnnotationsDn(
+      bilan,
+      { issue: "ecrite", annotationsEcrites: ["avisImpot"], zoneAleaEnAttente: true },
+      "coherent"
+    );
+
+    expect(bilan).toMatchObject({ controles: 2, zonesAleaReleveesParParcelle: 1, zonesAleaEnAttente: 1 });
+  });
+
+  it("accepte un bilan enregistré avant la zone à la parcelle", () => {
+    const { zonesAleaReleveesParParcelle: _r, zonesAleaEnAttente: _a, ...ancien } = bilanAnnotationsDnVide();
+    const bilan = ajouterAuBilanAnnotationsDn(
+      ancien,
+      { issue: "ecrite", annotationsEcrites: [], zoneAleaEnAttente: true },
+      "coherent"
+    );
+
+    expect(bilan).toMatchObject({ zonesAleaReleveesParParcelle: 0, zonesAleaEnAttente: 1 });
   });
 
   it("compte, pour chaque valeur Chorus, les dossiers reportés, inchangés ou absents de DN", () => {
