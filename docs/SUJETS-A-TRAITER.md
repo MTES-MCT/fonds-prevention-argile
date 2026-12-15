@@ -613,3 +613,17 @@ de retard au plus et vise le matin, l'après-déjeuner et la fin de journée.
 **Préalable** : mesurer le retard sur un mois de runs, puis choisir entre décaler les créneaux,
 changer de déclencheur (Scalingo Scheduler, écarté au §6.5 pour un retard alors jugé sans effet) ou
 corriger seulement la doc.
+
+### Aperçus de partage : pages dupliquées, visuel inutilisé, adresse de base de staging
+
+Relevé à l'audit Open Graph du 15 décembre 2026 ([`OPENGRAPH.md`](seo/OPENGRAPH.md)).
+
+- Les pages `/signes-a-surveiller/fissures-verticales-angles-batiment` et `/signes-a-surveiller/microfissures-horizontales-verticales`
+  portent le même titre et le même contenu : deux adresses pour une page, donc un aperçu et un référencement dupliqués.
+  **Préalable** : décision éditoriale (fusion avec redirection, ou contenu propre à la seconde).
+- Le sitemap ne liste ni les huit pages `/signes-a-surveiller/…`, ni `/stats`, `/trouver-mon-conseiller-local` et
+  `/carte-exposition-2026`, toutes indexables.
+- `public/images/home/meta-cover.png` est une capture de l'ancien site, sans aucun usage dans le code : à supprimer.
+- `NEXT_PUBLIC_BASE_URL` n'est documentée nulle part ni confirmée sur staging ; sans elle, les aperçus de staging
+  pointent vers l'image et le canonique de la production. **Préalable** : vérifier la valeur dans l'environnement de
+  build de staging.
