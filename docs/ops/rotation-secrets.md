@@ -377,7 +377,8 @@ printf '' | pbcopy
 printf 'Authorization: Bearer %s\n' "$NEW_BREVO_WEBHOOK_SECRET" | curl -s -o /dev/null -w '%{http_code}\n' -H @- https://staging.fonds-prevention-argile.beta.gouv.fr/api/webhooks/brevo
 ```
 
-→ `200`. Puis que **Brevo** l'utilise : envoyer une invitation AMO vers une adresse de test contrôlée, et
+→ `200`, ou `401` si l'app n'a pas encore le nouveau secret. Garder un GET : un POST répond `200` même
+refusé. Puis que **Brevo** l'utilise : envoyer une invitation AMO vers une adresse de test contrôlée, et
 vérifier que `email_delivered_at` est renseigné :
 
 ```bash
