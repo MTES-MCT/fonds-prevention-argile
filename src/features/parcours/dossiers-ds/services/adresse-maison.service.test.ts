@@ -32,7 +32,7 @@ describe("localiserMaison", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     ban.searchAddress.mockResolvedValue([feature()]);
-    rga.releverAlea.mockResolvedValue({ alea: "fort", aleaAuPoint: "moyen" });
+    rga.releverAlea.mockResolvedValue({ alea: "fort", aleaAuPoint: "moyen", origine: "parcelle" });
     vi.spyOn(console, "warn").mockImplementation(() => {});
   });
 
@@ -41,24 +41,53 @@ describe("localiserMaison", () => {
       point: { lat: 43.648545, lon: 0.592896 },
       zoneAlea: "Fort",
       lienCarte: POINT,
+      zoneReleveeParParcelle: true,
+      zoneEnAttente: false,
     });
     expect(ban.searchAddress).toHaveBeenCalledWith("5 avenue de l'Yser", { limit: 1, citycode: "32013" });
     expect(rga.releverAlea).toHaveBeenCalledWith(43.648545, 0.592896);
   });
 
   it("écrit « Hors zone » quand aucune zone ne touche la parcelle", async () => {
-    rga.releverAlea.mockResolvedValue({ alea: null, aleaAuPoint: null });
+    rga.releverAlea.mockResolvedValue({ alea: null, aleaAuPoint: null, origine: "parcelle" });
 
-    await expect(localiserMaison(ADRESSE)).resolves.toMatchObject({ zoneAlea: "Hors zone" });
+    await expect(localiserMaison(ADRESSE)).resolves.toMatchObject({
+      zoneAlea: "Hors zone",
+      zoneReleveeParParcelle: false,
+    });
   });
 
-  it("ne donne aucune zone si la recherche PostGIS échoue, jamais « Hors zone »", async () => {
+  it("met la zone en attente si la recherche PostGIS échoue, jamais « Hors zone »", async () => {
     rga.releverAlea.mockRejectedValue(new Error("connexion perdue"));
 
     await expect(localiserMaison(ADRESSE)).resolves.toEqual({
       point: { lat: 43.648545, lon: 0.592896 },
       zoneAlea: null,
       lienCarte: POINT,
+      zoneReleveeParParcelle: false,
+      zoneEnAttente: true,
+    });
+  });
+
+  it("met en attente une zone lue au point faute de cadastre : la parcelle pourrait la relever", async () => {
+    rga.releverAlea.mockResolvedValue({ alea: "moyen", aleaAuPoint: "moyen", origine: "point_cadastre_indisponible" });
+
+    await expect(localiserMaison(ADRESSE)).resolves.toMatchObject({ zoneAlea: null, zoneEnAttente: true });
+  });
+
+  it("garde une zone forte lue au point faute de cadastre : la parcelle ne peut pas la relever", async () => {
+    rga.releverAlea.mockResolvedValue({ alea: "fort", aleaAuPoint: "fort", origine: "point_cadastre_indisponible" });
+
+    await expect(localiserMaison(ADRESSE)).resolves.toMatchObject({ zoneAlea: "Fort", zoneEnAttente: false });
+  });
+
+  it("écrit la zone du point quand aucune parcelle ne le contient : la réponse est définitive", async () => {
+    rga.releverAlea.mockResolvedValue({ alea: "moyen", aleaAuPoint: "moyen", origine: "point_sans_parcelle" });
+
+    await expect(localiserMaison(ADRESSE)).resolves.toMatchObject({
+      zoneAlea: "Moyen",
+      zoneReleveeParParcelle: false,
+      zoneEnAttente: false,
     });
   });
 
@@ -70,7 +99,13 @@ describe("localiserMaison", () => {
   ])("retombe sur une recherche en texte, sans zone, pour %s", async (_cas, preparer) => {
     preparer();
 
-    await expect(localiserMaison(ADRESSE)).resolves.toEqual({ point: null, zoneAlea: null, lienCarte: TEXTE });
+    await expect(localiserMaison(ADRESSE)).resolves.toEqual({
+      point: null,
+      zoneAlea: null,
+      lienCarte: TEXTE,
+      zoneReleveeParParcelle: false,
+      zoneEnAttente: false,
+    });
     expect(rga.releverAlea).not.toHaveBeenCalled();
   });
 
@@ -79,6 +114,8 @@ describe("localiserMaison", () => {
       point: null,
       zoneAlea: null,
       lienCarte: null,
+      zoneReleveeParParcelle: false,
+      zoneEnAttente: false,
     });
     expect(ban.searchAddress).not.toHaveBeenCalled();
   });
