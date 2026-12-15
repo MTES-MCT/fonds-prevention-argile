@@ -172,16 +172,12 @@ function EnTete({ territoire, etat, testEnLigne, structures = [], pageHabitants 
       </ul>
       <ChangerTerritoire textes={entete} selecteur={contenuAccueil.selecteur} />
       {hors && (
-        <div className="fr-grid-row fr-mt-2w">
-          <div className="fr-col-12 fr-col-lg-7">
-            <div className="fr-alert fr-alert--info">
-              <h2 className="fr-alert__title fr-h6">{entete.alerte_hors.title}</h2>
-              <p>
-                {entete.alerte_hors.avant_departement} ({departements}) {entete.alerte_hors.apres_departement}{" "}
-                {testEnLigne ? entete.alerte_hors.informer_et_orienter : entete.alerte_hors.informer}
-              </p>
-            </div>
-          </div>
+        <div className="fr-alert fr-alert--info fr-mt-2w">
+          <h2 className="fr-alert__title fr-h6">{entete.alerte_hors.title}</h2>
+          <p>
+            {entete.alerte_hors.avant_departement} ({departements}) {entete.alerte_hors.apres_departement}{" "}
+            {testEnLigne ? entete.alerte_hors.informer_et_orienter : entete.alerte_hors.informer}
+          </p>
         </div>
       )}
       {!hors && (structures.length > 0 || pageHabitants) && (
