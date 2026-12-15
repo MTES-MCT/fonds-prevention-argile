@@ -313,10 +313,11 @@ la PR qui a posé l'inventaire ; chacune se corrige seule une fois la définitio
 
 ### Mesurer les replis sur le point
 
-- **Constat** : quand l'API Carto ne répond pas en 3 s, l'aléa du point est rendu sans que l'usager
-  le sache, et le même logement peut recevoir deux zones à deux moments. Chaque repli écrit
-  `[rga-alea] Aléa à la parcelle indisponible` dans les logs serveur.
-- **Préalable** : quelques semaines de logs en production pour connaître la fréquence.
+- **Constat** : quand l'API Carto ne répond pas en 3 s, le simulateur rend l'aléa du point sans que
+  l'usager le sache, et le même logement peut recevoir deux zones à deux moments. Chaque repli écrit
+  `[rga-alea] Aléa à la parcelle indisponible` dans les logs serveur ; côté contrôle DN, le bilan des
+  synchros compte les zones d'aléa en attente.
+- **Préalable** : quelques semaines de logs et de bilans en production pour connaître la fréquence.
 - **À faire** : si elle n'est pas négligeable, repli sur le WFS de la Géoplateforme
   (`CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle`, même donnée, testé le 10 décembre 2026).
 

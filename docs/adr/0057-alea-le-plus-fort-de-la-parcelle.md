@@ -74,8 +74,11 @@ moyenne est en zone forte.
   parcelles relevées dépassent 3 300 m²). Assumé.
 - **Une seule parcelle** : celle sous le point. Une propriété faite de plusieurs parcelles n'est pas
   réunie.
-- **Indisponibilité de l'API Carto** : repli silencieux sur le point après 3 s au plus ; le même
-  logement peut alors recevoir deux aléas à deux moments. Tracé par un `console.warn`, sans coordonnées.
+- **Indisponibilité de l'API Carto** : le simulateur se replie en silence sur le point après 3 s au
+  plus ; le même logement peut alors recevoir deux aléas à deux moments. Tracé par un `console.warn`,
+  sans coordonnées. Le contrôle DN, lui, n'écrit pas une zone lue au point faute de cadastre (sauf
+  forte) et refait le contrôle au passage suivant : une zone écrite dans DN ne se corrige que si les
+  champs du dossier bougent. Le bilan des synchros compte ces zones en attente.
 - **Polygones invalides** : 833 des 121 399 polygones de `rga_zones` s'auto-intersectent depuis la
   simplification de l'import, et GEOS lève dessus dès qu'on les croise avec un polygone. La requête
   passe donc par `ST_DWithin(geom, parcelle, 0)`, calculé par PostGIS sans GEOS (résultat identique au
@@ -86,7 +89,9 @@ moyenne est en zone forte.
 ### Migration
 
 Aucune migration de données. Les simulations déjà enregistrées gardent leur zone : le recalcul des
-dossiers refusés pour zone non forte est reporté (`docs/SUJETS-A-TRAITER.md`).
+dossiers refusés pour zone non forte est reporté (`docs/SUJETS-A-TRAITER.md`). Les annotations
+« Vérification de la zone d'aléa » déjà écrites dans DN se mettent à jour par
+`pnpm ds:controler-avis-impot --tous` (simulation, puis `--apply`) après le déploiement.
 
 ## Liens
 
