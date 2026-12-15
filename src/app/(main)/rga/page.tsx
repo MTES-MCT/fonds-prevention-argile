@@ -7,18 +7,15 @@ import Link from "next/link";
 import { CtaSmall } from "./components";
 import SavoirSiConcerneSection from "@/app/(main)/(home)/components/SavoirSiConcerneSection";
 import { richTextParser } from "@/shared/utils";
+import { construireMetadata, imagePartage } from "@/shared/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Retrait-Gonflement des Argiles (RGA) | Fonds Prévention Argile",
+export const metadata: Metadata = construireMetadata({
+  titre: "Retrait-Gonflement des Argiles (RGA)",
   description:
     "Découvrez les risques de retrait-gonflement des argiles dans les 11 départements éligibles au Fonds Prévention Argile. Vérifiez si votre maison peut bénéficier des aides de l'État.",
-  openGraph: {
-    title: "Retrait-Gonflement des Argiles (RGA) | Fonds Prévention Argile",
-    description:
-      "Découvrez les risques de retrait-gonflement des argiles dans les 11 départements éligibles au Fonds Prévention Argile.",
-    type: "website",
-  },
-};
+  chemin: "/rga",
+  image: imagePartage("rga", "Retrait-gonflement des argiles : les départements éligibles au Fonds Prévention Argile"),
+});
 
 /**
  * Page d'index RGA - Point d'entrée du cocon sémantique

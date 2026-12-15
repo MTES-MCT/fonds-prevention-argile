@@ -28,33 +28,15 @@ import "@gouvfr/dsfr/dist/utility/icons/icons-finance/icons-finance.min.css";
 import "../styles/globals.css";
 import "../styles/loading.css";
 import { DsfrProvider } from "@/shared/components";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/shared/seo/site";
 
+// Socle des pages sans métadonnées propres ; les pages publiques passent par `construireMetadata`.
 export const metadata: Metadata = {
-  title: "Fonds prévention argile",
-  description: "Plateforme pour le fonds de prévention contre le phénomène du retrait-gonflement des argiles",
-  metadataBase: new URL("https://fonds-prevention-argile.beta.gouv.fr"),
-  openGraph: {
-    title: "Fonds prévention argile",
-    description: "Plateforme pour le fonds de prévention contre le phénomène du retrait-gonflement des argiles",
-    url: "https://fonds-prevention-argile.beta.gouv.fr",
-    siteName: "Fonds prévention argile",
-    images: [
-      {
-        url: "/images/home/logement-concerne.png",
-        width: 1200,
-        height: 630,
-        alt: "Vérifier mon éligibilité",
-      },
-    ],
-    locale: "fr_FR",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Fonds prévention argile",
-    description: "Plateforme pour le fonds de prévention contre le phénomène du retrait-gonflement des argiles",
-    images: ["/images/home/logement-concerne.png"],
-  },
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  metadataBase: new URL(SITE_URL),
+  openGraph: { siteName: SITE_NAME, locale: "fr_FR", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({

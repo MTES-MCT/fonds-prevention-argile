@@ -25,6 +25,7 @@ import richTextParser from "@/shared/utils/richTextParser.utils";
 import { formatDepartementAvecArticle } from "@/shared/utils";
 import { getTotalCatnatForDepartementAction } from "@/features/seo/catnat/actions";
 import { CatnatSummary } from "../../components/catnat";
+import { construireMetadata, imagePartage } from "@/shared/seo/metadata";
 
 // Nombre de communes à afficher dans la section "En savoir plus"
 const NB_COMMUNES_A_AFFICHER = 8;
@@ -59,15 +60,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const placeholders = createDepartementPlaceholders(departement);
   const content = hydrateTemplate(templateContent, placeholders);
 
-  return {
-    title: content.meta.title,
+  const chemin = `/rga/departement/${departement.slug}`;
+  return construireMetadata({
+    titre: content.meta.title,
     description: content.meta.description,
-    openGraph: {
-      title: content.meta.title,
-      description: content.meta.description,
-      type: "website",
-    },
-  };
+    chemin,
+    image: imagePartage(`rga/departement/${departement.slug}`, `Retrait-gonflement des argiles en ${departement.nom}`),
+  });
 }
 
 /**

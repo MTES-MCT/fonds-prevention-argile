@@ -1,6 +1,13 @@
 import content from "./content/content.json";
 import commonContent from "../content/common.json";
 import SignesASurveillerTemplate from "../components/SignesASurveillerTemplate";
+import { metadataSigne } from "../utils/metadata";
+
+export const metadata = metadataSigne({
+  titre: content.title,
+  texte: content.ce_qu_il_faut_surveiller,
+  chemin: "/signes-a-surveiller/microfissures-horizontales-verticales",
+});
 
 export default function MicrofissuresHorizontalesVerticales() {
   return (
