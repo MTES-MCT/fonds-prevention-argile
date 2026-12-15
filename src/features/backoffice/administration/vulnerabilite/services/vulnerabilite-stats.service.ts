@@ -22,17 +22,21 @@ import { plageDerniersJours } from "@/features/backoffice/administration/acquisi
 import { PERIODES } from "@/features/backoffice/administration/tableau-de-bord/domain/types/tableau-de-bord.types";
 import type { PeriodeId } from "@/features/backoffice/administration/tableau-de-bord/domain/types/tableau-de-bord.types";
 import { getGranulariteForPeriode } from "@/features/backoffice/administration/acquisition/services/matomo.service";
-import type { GranulariteVisites } from "@/features/backoffice/administration/acquisition/domain/types/matomo.types";
 import type {
   CritereReponsesStats,
-  EvolutionSimulations,
-  PointEvolutionSimulations,
   ReponseDistribution,
   VulnerabilitePointsMoyens,
   VulnerabiliteComptesStats,
   VulnerabiliteStatsBdd,
 } from "../domain/types/vulnerabilite-stats.types";
 import { compterParDepartement } from "../domain/repartition-departements";
+import {
+  compterSimulationsParPas,
+  debutDuPas,
+  premiereDate,
+} from "@/features/backoffice/administration/shared/domain/evolution-par-pas";
+
+export { compterSimulationsParPas };
 
 function getDateRange(periodeId: PeriodeId): { debut: Date; fin: Date } {
   const fin = new Date();
@@ -92,49 +96,6 @@ function computePointsMoyens(rows: VulnerabiliteSimulation[]): VulnerabilitePoin
   return Object.fromEntries(
     categories.map((c) => [c, rows.length > 0 ? Math.round((totaux[c] / rows.length) * 10) / 10 : null])
   ) as VulnerabilitePointsMoyens;
-}
-
-// En UTC, comme les dates stockées en base ; semaine du lundi au dimanche, comme Matomo.
-function debutDuPas(date: Date, granularite: GranulariteVisites): Date {
-  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
-  if (granularite === "month") d.setUTCDate(1);
-  if (granularite === "week") d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-  return d;
-}
-
-// Boucle plutôt que Math.min(...dates) : l'étalement dépasse la pile au-delà de 100 000 lignes environ.
-function premiereDate(dates: Date[]): Date | null {
-  let premiere: Date | null = null;
-  for (const date of dates) if (premiere === null || date < premiere) premiere = date;
-  return premiere;
-}
-
-function pasSuivant(date: Date, granularite: GranulariteVisites): Date {
-  const d = new Date(date);
-  if (granularite === "month") d.setUTCMonth(d.getUTCMonth() + 1);
-  else d.setUTCDate(d.getUTCDate() + (granularite === "week" ? 7 : 1));
-  return d;
-}
-
-/** Un point par pas, du pas qui contient `debut` à celui qui contient `fin`, à zéro sans simulation. */
-export function compterSimulationsParPas(
-  dates: Date[],
-  debut: Date,
-  fin: Date,
-  granularite: GranulariteVisites
-): EvolutionSimulations {
-  const points: PointEvolutionSimulations[] = [];
-  for (let pas = debutDuPas(debut, granularite); pas < fin; pas = pasSuivant(pas, granularite)) {
-    const point: PointEvolutionSimulations = { date: pas.toISOString().slice(0, 10), simulations: 0 };
-    if (pasSuivant(pas, granularite) > fin) point.enCours = true;
-    points.push(point);
-  }
-  const index = new Map(points.map((point) => [point.date, point]));
-  for (const date of dates) {
-    const point = index.get(debutDuPas(date, granularite).toISOString().slice(0, 10));
-    if (point && date < fin) point.simulations++;
-  }
-  return { granularite, points };
 }
 
 /**
