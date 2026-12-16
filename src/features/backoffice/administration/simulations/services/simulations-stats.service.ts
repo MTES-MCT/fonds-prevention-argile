@@ -20,14 +20,17 @@ import {
 } from "@/features/backoffice/administration/tableau-de-bord/domain/periode-window";
 import type { PeriodeId } from "@/features/backoffice/administration/tableau-de-bord/domain/types/tableau-de-bord.types";
 import type { CritereReponsesStats } from "@/features/backoffice/administration/vulnerabilite/domain/types/vulnerabilite-stats.types";
+import { EligibilityReason } from "@/features/simulateur/domain/value-objects/eligibility-reason.enum";
 import {
   LIBELLES_ETAPES_SORTIE,
   LIBELLES_RAISONS,
   QUESTIONS_SIMULATION,
   type QuestionSimulation,
 } from "../domain/libelles-simulations";
+import { RAISONS_ADRESSE, calculerCumulsAdresse, calculerDetailsMotifs } from "./simulations-details.service";
 import type {
   ChiffresSimulations,
+  DetailMotif,
   EtapeSortie,
   LigneDepartementSimulations,
   MotifSimulation,
@@ -69,7 +72,10 @@ export function calculerChiffres(courants: LigneVerdict[], precedents: LigneVerd
   };
 }
 
-export function calculerMotifs(lignes: LigneRepartition[]): MotifSimulation[] {
+export function calculerMotifs(
+  lignes: LigneRepartition[],
+  details: Record<string, DetailMotif[]> = {}
+): MotifSimulation[] {
   const motifs = lignes.filter((l): l is LigneRepartition & { valeur: string } => typeof l.valeur === "string");
   const total = motifs.reduce((somme, l) => somme + l.nombre, 0);
 
@@ -79,6 +85,7 @@ export function calculerMotifs(lignes: LigneRepartition[]): MotifSimulation[] {
       label: libelleRaison(l.valeur),
       nombre: l.nombre,
       pourcentage: pourcent(l.nombre, total),
+      details: details[l.valeur] ?? [],
     }))
     .sort((a, b) => b.nombre - a.nombre || a.label.localeCompare(b.label));
 }
@@ -88,10 +95,15 @@ export function calculerEtapesSortie(lignes: LigneRepartition[]): EtapeSortie[] 
   const parEtape = new Map(lignes.map((l) => [String(l.valeur), l.nombre]));
   const etapes = Object.entries(LIBELLES_ETAPES_SORTIE);
   const total = etapes.reduce((somme, [etape]) => somme + (parEtape.get(etape) ?? 0), 0);
+  // Chaque question ne voit que les simulations que les précédentes n'ont pas éliminées.
+  let arrivees = lignes.reduce((somme, l) => somme + l.nombre, 0);
 
   return etapes.map(([etape, label]) => {
     const nombre = parEtape.get(etape) ?? 0;
-    return { etape, label, nombre, pourcentage: pourcent(nombre, total) };
+    const tauxElimination = arrivees > 0 ? Math.round((nombre / arrivees) * 1000) / 10 : null;
+    const ligne = { etape, label, nombre, pourcentage: pourcent(nombre, total), arrivees, tauxElimination };
+    arrivees -= nombre;
+    return ligne;
   });
 }
 
@@ -209,7 +221,21 @@ export async function getSimulationsEligibiliteStats(
   };
   const filtres: FiltresSimulationsEligibilite = { debut: fenetre.debut, fin: fenetre.fin, ...perimetre };
 
-  const [verdicts, verdictsPrecedents, raisons, etapes, parDepartement, evolution, ...reponses] = await Promise.all([
+  const de = (raison: EligibilityReason) => ({ ...filtres, raison });
+
+  const [
+    verdicts,
+    verdictsPrecedents,
+    raisons,
+    etapes,
+    parDepartement,
+    evolution,
+    croisementAdresse,
+    annees,
+    niveaux,
+    personnes,
+    ...reponses
+  ] = await Promise.all([
     simulationsEligibiliteRepo.compterVerdicts(filtres),
     precedente
       ? simulationsEligibiliteRepo.compterVerdicts({ debut: precedente.debut, fin: precedente.fin, ...perimetre })
@@ -218,13 +244,18 @@ export async function getSimulationsEligibiliteStats(
     simulationsEligibiliteRepo.compterPar("etapeSortie", filtres),
     simulationsEligibiliteRepo.compterParDepartement(filtres),
     chargerEvolution(periodeId, filtres),
+    simulationsEligibiliteRepo.compterCroisementAdresse(RAISONS_ADRESSE, filtres),
+    simulationsEligibiliteRepo.compterAnneesConstruction(de(EligibilityReason.CONSTRUCTION_RECENTE)),
+    simulationsEligibiliteRepo.compterPar("niveaux", de(EligibilityReason.TROP_DE_NIVEAUX)),
+    simulationsEligibiliteRepo.compterPar("personnes", de(EligibilityReason.REVENUS_TROP_ELEVES)),
     ...QUESTIONS_SIMULATION.map((question) => simulationsEligibiliteRepo.compterPar(question.colonne, filtres)),
   ]);
 
   return {
     chiffres: calculerChiffres(verdicts, verdictsPrecedents),
-    motifs: calculerMotifs(raisons),
+    motifs: calculerMotifs(raisons, calculerDetailsMotifs({ croisementAdresse, annees, niveaux, personnes })),
     etapesSortie: calculerEtapesSortie(etapes),
+    cumulsAdresse: calculerCumulsAdresse(croisementAdresse),
     reponses: QUESTIONS_SIMULATION.map((question, i) => calculerReponses(question, reponses[i])),
     ...calculerDepartements(parDepartement),
     evolution,

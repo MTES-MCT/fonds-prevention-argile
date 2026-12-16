@@ -1,4 +1,4 @@
-import { and, count, eq, gte, lt, type SQL } from "drizzle-orm";
+import { and, count, eq, gte, inArray, lt, sql, type SQL } from "drizzle-orm";
 import { db } from "../client";
 import {
   simulationsEligibilite,
@@ -13,6 +13,8 @@ export interface FiltresSimulationsEligibilite {
   /** Code officiel (« 03 »). */
   codeDepartement?: string;
   partenaire?: string;
+  /** Restreint aux simulations éliminées par ce critère. */
+  raison?: string;
 }
 
 /** Colonnes dont on peut demander la répartition des valeurs. */
@@ -53,12 +55,26 @@ export interface LigneDepartement {
   nombre: number;
 }
 
+export interface LigneCroisementAdresse {
+  raison: string | null;
+  codeDepartement: string | null;
+  zoneExposition: string | null;
+  nombre: number;
+}
+
+export interface LigneAnneeConstruction {
+  anneeConstruction: number | null;
+  anneeSimulation: number;
+  nombre: number;
+}
+
 function conditions(filtres: FiltresSimulationsEligibilite): SQL | undefined {
   return and(
     gte(simulationsEligibilite.createdAt, filtres.debut),
     lt(simulationsEligibilite.createdAt, filtres.fin),
     filtres.codeDepartement ? eq(simulationsEligibilite.codeDepartement, filtres.codeDepartement) : undefined,
-    filtres.partenaire ? eq(simulationsEligibilite.partenaire, filtres.partenaire) : undefined
+    filtres.partenaire ? eq(simulationsEligibilite.partenaire, filtres.partenaire) : undefined,
+    filtres.raison ? eq(simulationsEligibilite.raison, filtres.raison) : undefined
   );
 }
 
@@ -101,6 +117,37 @@ export class SimulationsEligibiliteRepository {
       .from(simulationsEligibilite)
       .where(conditions(filtres))
       .groupBy(simulationsEligibilite.codeDepartement, simulationsEligibilite.eligible, simulationsEligibilite.raison);
+  }
+
+  /** Département et zone des simulations éliminées par l'une de ces raisons : les réponses connues dès l'adresse. */
+  async compterCroisementAdresse(
+    raisons: string[],
+    filtres: FiltresSimulationsEligibilite
+  ): Promise<LigneCroisementAdresse[]> {
+    return db
+      .select({
+        raison: simulationsEligibilite.raison,
+        codeDepartement: simulationsEligibilite.codeDepartement,
+        zoneExposition: simulationsEligibilite.zoneExposition,
+        nombre: count(),
+      })
+      .from(simulationsEligibilite)
+      .where(and(conditions(filtres), inArray(simulationsEligibilite.raison, raisons)))
+      .groupBy(
+        simulationsEligibilite.raison,
+        simulationsEligibilite.codeDepartement,
+        simulationsEligibilite.zoneExposition
+      );
+  }
+
+  /** Année de construction et année de la simulation : l'âge de la maison se juge le jour de la simulation. */
+  async compterAnneesConstruction(filtres: FiltresSimulationsEligibilite): Promise<LigneAnneeConstruction[]> {
+    const anneeSimulation = sql<number>`cast(extract(year from ${simulationsEligibilite.createdAt}) as integer)`;
+    return db
+      .select({ anneeConstruction: simulationsEligibilite.anneeConstruction, anneeSimulation, nombre: count() })
+      .from(simulationsEligibilite)
+      .where(conditions(filtres))
+      .groupBy(simulationsEligibilite.anneeConstruction, anneeSimulation);
   }
 
   /** Date et verdict seulement : la courbe se découpe en pas côté service. */

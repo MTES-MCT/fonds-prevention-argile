@@ -15,6 +15,8 @@ vi.mock("@/shared/database/repositories", () => ({
     compterVerdicts: vi.fn(),
     compterPar: vi.fn(),
     compterParDepartement: vi.fn(),
+    compterCroisementAdresse: vi.fn(),
+    compterAnneesConstruction: vi.fn(),
     datesEtVerdicts: vi.fn(),
     dateDeLaPremiere: vi.fn(),
   },
@@ -61,9 +63,28 @@ describe("calculerMotifs", () => {
     ]);
 
     expect(motifs).toEqual([
-      { raison: "zone_non_forte", label: "Hors zone d'aléa fort", nombre: 45, pourcentage: 75 },
-      { raison: "revenus_trop_eleves", label: "Revenus au-dessus des plafonds", nombre: 15, pourcentage: 25 },
+      { raison: "zone_non_forte", label: "Hors zone d'aléa fort", nombre: 45, pourcentage: 75, details: [] },
+      {
+        raison: "revenus_trop_eleves",
+        label: "Revenus au-dessus des plafonds",
+        nombre: 15,
+        pourcentage: 25,
+        details: [],
+      },
     ]);
+  });
+
+  it("rattache à chaque motif le détail de sa raison", () => {
+    const detail = { titre: "Personnes dans le foyer", lignes: [] };
+    const motifs = calculerMotifs(
+      [
+        { valeur: "revenus_trop_eleves", nombre: 15 },
+        { valeur: "non_assure", nombre: 5 },
+      ],
+      { revenus_trop_eleves: [detail] }
+    );
+
+    expect(motifs.map((m) => m.details)).toEqual([[detail], []]);
   });
 
   it("garde une raison inconnue plutôt que de la perdre", () => {
@@ -83,6 +104,26 @@ describe("calculerEtapesSortie", () => {
     expect(etapes.find((e) => e.etape === "adresse")).toMatchObject({ nombre: 30, pourcentage: 75 });
     expect(etapes.find((e) => e.etape === "revenus")).toMatchObject({ nombre: 10, pourcentage: 25 });
     expect(etapes.some((e) => e.etape === "resultat")).toBe(false);
+  });
+
+  it("rapporte les éliminées d'une question à celles qui y arrivent encore éligibles", () => {
+    const etapes = calculerEtapesSortie([
+      { valeur: "resultat", nombre: 150 },
+      { valeur: "type_logement", nombre: 100 },
+      { valeur: "adresse", nombre: 600 },
+      { valeur: "revenus", nombre: 150 },
+    ]);
+    const etape = (nom: string) => etapes.find((e) => e.etape === nom);
+
+    expect(etape("type_logement")).toMatchObject({ arrivees: 1000, tauxElimination: 10 });
+    // Les appartements, déjà éliminés, ne comptent pas parmi les arrivées à l'adresse.
+    expect(etape("adresse")).toMatchObject({ arrivees: 900, tauxElimination: 66.7 });
+    expect(etape("caracteristiques")).toMatchObject({ arrivees: 300, nombre: 0, tauxElimination: 0 });
+    expect(etape("revenus")).toMatchObject({ arrivees: 300, tauxElimination: 50, pourcentage: 18 });
+  });
+
+  it("sans aucune simulation, ne donne pas un taux de 0 %", () => {
+    expect(calculerEtapesSortie([]).every((e) => e.tauxElimination === null && e.arrivees === 0)).toBe(true);
   });
 });
 
@@ -170,6 +211,8 @@ describe("getSimulationsEligibiliteStats", () => {
     repo.compterVerdicts.mockResolvedValue([{ eligible: false, connecte: false, nombre: 2 }]);
     repo.compterPar.mockResolvedValue([]);
     repo.compterParDepartement.mockResolvedValue([]);
+    repo.compterCroisementAdresse.mockResolvedValue([]);
+    repo.compterAnneesConstruction.mockResolvedValue([]);
     repo.datesEtVerdicts.mockResolvedValue([]);
     repo.dateDeLaPremiere.mockResolvedValue(null);
   });
@@ -183,6 +226,47 @@ describe("getSimulationsEligibiliteStats", () => {
     for (const appel of repo.compterPar.mock.calls) {
       expect(appel[1]).toMatchObject({ codeDepartement: "03", partenaire: "maif" });
     }
+    expect(repo.compterCroisementAdresse.mock.calls[0][1]).toMatchObject({ codeDepartement: "03", partenaire: "maif" });
+    expect(repo.compterAnneesConstruction.mock.calls[0][0]).toMatchObject({
+      codeDepartement: "03",
+      partenaire: "maif",
+    });
+  });
+
+  it("ne restreint à une raison que les lectures de détail", async () => {
+    await getSimulationsEligibiliteStats("30j");
+
+    const parRaison = repo.compterPar.mock.calls.filter((appel) => appel[1].raison !== undefined);
+    expect(parRaison.map((appel) => [appel[0], appel[1].raison])).toEqual([
+      ["niveaux", "trop_de_niveaux"],
+      ["personnes", "revenus_trop_eleves"],
+    ]);
+    expect(repo.compterAnneesConstruction.mock.calls[0][0].raison).toBe("construction_recente");
+    expect(repo.compterCroisementAdresse.mock.calls[0][0]).toEqual([
+      "appartement",
+      "departement_non_eligible",
+      "zone_non_forte",
+    ]);
+    expect(repo.compterVerdicts.mock.calls[0][0].raison).toBeUndefined();
+  });
+
+  it("joint le détail aux motifs et calcule les cumuls à l'adresse", async () => {
+    repo.compterPar.mockImplementation(async (colonne, filtres) => {
+      if (colonne === "raison") return [{ valeur: "zone_non_forte", nombre: 2 }];
+      if (colonne === "personnes" && filtres.raison) return [{ valeur: 2, nombre: 1 }];
+      return [];
+    });
+    repo.compterCroisementAdresse.mockResolvedValue([
+      { raison: "zone_non_forte", codeDepartement: "36", zoneExposition: "moyen", nombre: 2 },
+    ]);
+
+    const stats = await getSimulationsEligibiliteStats("30j");
+
+    expect(stats.motifs[0].details[0]).toMatchObject({
+      titre: "Zone d'aléa de l'adresse",
+      lignes: [{ cle: "moyen", nombre: 2, pourcentage: 100 }],
+    });
+    expect(stats.cumulsAdresse).toMatchObject({ total: 2, unSeulCritere: 2, indetermines: 0 });
   });
 
   it("compare à la période précédente, sauf « depuis le début »", async () => {

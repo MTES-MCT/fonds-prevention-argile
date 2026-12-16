@@ -34,6 +34,23 @@ export const LIBELLES_ETAPES_SORTIE: Partial<Record<SimulateurStep, string>> = {
 
 const OUI_NON = { true: "Oui", false: "Non" };
 
+/** Zone d'aléa telle qu'elle est enregistrée, de la plus forte à l'absence d'argile. */
+export const LIBELLES_ZONES: Record<string, string> = {
+  fort: "Aléa fort",
+  moyen: "Aléa moyen",
+  faible: "Aléa faible",
+  aucune: "Hors zone argileuse",
+};
+
+export const LIBELLES_PERSONNES: Record<string, string> = {
+  "1": "1 personne",
+  "2": "2 personnes",
+  "3": "3 personnes",
+  "4": "4 personnes",
+  "5": "5 personnes",
+  "6": "6 personnes et plus",
+};
+
 export interface QuestionSimulation {
   colonne: ColonneRepartition;
   label: string;
@@ -56,7 +73,7 @@ export const QUESTIONS_SIMULATION: QuestionSimulation[] = [
   {
     colonne: "zoneExposition",
     label: "Zone d'aléa argile",
-    valeurs: { fort: "Aléa fort", moyen: "Aléa moyen", faible: "Aléa faible", aucune: "Hors zone argileuse" },
+    valeurs: LIBELLES_ZONES,
   },
   {
     colonne: "anneeConstruction",
@@ -103,13 +120,6 @@ export const QUESTIONS_SIMULATION: QuestionSimulation[] = [
   {
     colonne: "personnes",
     label: "Personnes dans le foyer",
-    valeurs: {
-      "1": "1 personne",
-      "2": "2 personnes",
-      "3": "3 personnes",
-      "4": "4 personnes",
-      "5": "5 personnes",
-      "6": "6 personnes et plus",
-    },
+    valeurs: LIBELLES_PERSONNES,
   },
 ];

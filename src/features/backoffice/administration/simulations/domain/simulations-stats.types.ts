@@ -12,20 +12,54 @@ export interface ChiffresSimulations {
   sansCompte: number;
 }
 
+export interface LigneDetail {
+  cle: string;
+  label: string;
+  nombre: number;
+  /** Part des lignes du détail, en %. */
+  pourcentage: number;
+  /** Complément affiché sous le libellé (« dont 12 en aléa fort »). */
+  precision?: string;
+}
+
+/** Ce que les réponses enregistrées disent de plus sur un motif. */
+export interface DetailMotif {
+  titre: string;
+  lignes: LigneDetail[];
+}
+
 export interface MotifSimulation {
   raison: string;
   label: string;
   nombre: number;
   /** Part des simulations non éligibles, en %. */
   pourcentage: number;
+  /** Vide pour un motif à réponse oui ou non. */
+  details: DetailMotif[];
 }
 
 export interface EtapeSortie {
   etape: string;
   label: string;
+  /** Simulations éliminées par cette question. */
   nombre: number;
   /** Part des simulations non éligibles, en %. */
   pourcentage: number;
+  /** Simulations qu'aucune question précédente n'avait éliminées. */
+  arrivees: number;
+  /** Éliminées ÷ arrivées, en % à une décimale ; `null` sans arrivée. */
+  tauxElimination: number | null;
+}
+
+/** Critères de l'adresse (appartement, département, zone) en échec ensemble, parmi les sorties à l'adresse. */
+export interface CumulsAdresse {
+  /** Simulations réparties : celles dont le département et la zone sont connus. */
+  total: number;
+  /** Exclues par un seul des trois critères. */
+  unSeulCritere: number;
+  lignes: LigneDetail[];
+  /** Département ou zone manquant : hors de la répartition. */
+  indetermines: number;
 }
 
 export interface LigneDepartementSimulations {
@@ -55,6 +89,7 @@ export interface SimulationsEligibiliteStats {
   motifs: MotifSimulation[];
   /** Étapes dont la réponse élimine les non éligibles, dans l'ordre des questions. */
   etapesSortie: EtapeSortie[];
+  cumulsAdresse: CumulsAdresse;
   reponses: CritereReponsesStats[];
   departements: LigneDepartementSimulations[];
   /** Code absent ou inconnu : hors du tableau. */
