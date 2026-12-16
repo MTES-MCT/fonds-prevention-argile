@@ -17,7 +17,8 @@ import { estCheminBackoffice } from "./backoffice-prefixes";
  * Navigation backoffice unifiée (ADR-0015).
  *
  * Deux rangées empilées dont la visibilité dépend du rôle (capacités), pas de l'URL :
- * - Rangée « Pilotage » (/administration) si `canAccessAdministration`.
+ * - Rangée « Pilotage » (/administration) si `canAccessAdministration` ; ses onglets réservés
+ *   au super-administrateur sont rangés dans un menu « Outils ».
  * - Rangée « Suivi des dossiers » (/espace-agent) si `canAccessEspaceAgent`.
  *
  * Garde de chemin : ne rend que dans le backoffice (le Header est partagé avec le
@@ -26,6 +27,7 @@ import { estCheminBackoffice } from "./backoffice-prefixes";
  */
 
 const ADMIN_ROOT = "/administration";
+const ID_MENU_OUTILS = "menu-outils-administration";
 
 function isAdminTabActive(pathname: string, tab: AdminNavTab): boolean {
   if (tab.href === ADMIN_ROOT) return pathname === ADMIN_ROOT;
@@ -45,19 +47,45 @@ function PilotageRow({ pathname, role }: { pathname: string; role: UserRole }) {
       tabs.find((tab) => isAdminTabActive(pathname, tab))?.id ??
       null);
 
+  const aPlat = tabs.filter((tab) => !tab.dansOutils);
+  const outils = tabs.filter((tab) => tab.dansOutils);
+  const lien = (tab: AdminNavTab) => (
+    <Link href={tab.href} className="fr-nav__link" aria-current={activeId === tab.id ? "page" : undefined}>
+      <span className={`${tab.icon} fr-icon--sm fr-mr-1v`} aria-hidden="true" />
+      {tab.label}
+    </Link>
+  );
+
   return (
     <div className="fr-header__menu">
       <div className="fr-container">
         <nav className="fr-nav" id="admin-navigation" role="navigation" aria-label="Menu administration">
           <ul className="fr-nav__list">
-            {tabs.map((tab) => (
+            {aPlat.map((tab) => (
               <li key={tab.id} className="fr-nav__item">
-                <Link href={tab.href} className="fr-nav__link" aria-current={activeId === tab.id ? "page" : undefined}>
-                  <span className={`${tab.icon} fr-icon--sm fr-mr-1v`} aria-hidden="true" />
-                  {tab.label}
-                </Link>
+                {lien(tab)}
               </li>
             ))}
+            {outils.length > 0 && (
+              <li className="fr-nav__item">
+                <button
+                  type="button"
+                  className="fr-nav__btn"
+                  aria-expanded="false"
+                  aria-controls={ID_MENU_OUTILS}
+                  aria-current={outils.some((tab) => tab.id === activeId) ? "true" : undefined}>
+                  <span className="fr-icon-tools-line fr-icon--sm fr-mr-1v" aria-hidden="true" />
+                  Outils
+                </button>
+                <div className="fr-collapse fr-menu" id={ID_MENU_OUTILS}>
+                  <ul className="fr-menu__list">
+                    {outils.map((tab) => (
+                      <li key={tab.id}>{lien(tab)}</li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            )}
           </ul>
         </nav>
       </div>

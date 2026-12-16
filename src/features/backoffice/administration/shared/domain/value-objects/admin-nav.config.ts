@@ -10,6 +10,8 @@ export interface AdminNavTab {
   minRoles?: UserRole[];
   /** Onglet d'une feature non déployée partout : masqué là où elle est inactive. Si absent, toujours disponible. */
   estDisponible?: () => boolean;
+  /** Rangé dans le menu déroulant « Outils » au lieu de la rangée : douze onglets à plat ne tenaient plus. */
+  dansOutils?: boolean;
 }
 
 /**
@@ -47,6 +49,7 @@ export const ADMIN_NAV_TABS: AdminNavTab[] = [
     href: "/administration/agents",
     icon: "fr-icon-team-fill",
     minRoles: [UserRole.SUPER_ADMINISTRATEUR],
+    dansOutils: true,
   },
   {
     id: "structures",
@@ -61,6 +64,7 @@ export const ADMIN_NAV_TABS: AdminNavTab[] = [
     href: "/administration/commentaires",
     icon: "fr-icon-chat-3-line",
     minRoles: [UserRole.SUPER_ADMINISTRATEUR],
+    dansOutils: true,
   },
   {
     id: "activite",
@@ -80,6 +84,7 @@ export const ADMIN_NAV_TABS: AdminNavTab[] = [
     href: "/administration/synchronisations",
     icon: "fr-icon-refresh-line",
     minRoles: [UserRole.SUPER_ADMINISTRATEUR],
+    dansOutils: true,
   },
   {
     id: "diagnostics",
@@ -87,6 +92,7 @@ export const ADMIN_NAV_TABS: AdminNavTab[] = [
     href: "/administration/diagnostics",
     icon: "fr-icon-stethoscope-line",
     minRoles: [UserRole.SUPER_ADMINISTRATEUR],
+    dansOutils: true,
   },
   {
     id: "audit-pages",
@@ -94,5 +100,6 @@ export const ADMIN_NAV_TABS: AdminNavTab[] = [
     href: "/administration/audit-pages",
     icon: "fr-icon-seo-line",
     minRoles: [UserRole.SUPER_ADMINISTRATEUR],
+    dansOutils: true,
   },
 ];

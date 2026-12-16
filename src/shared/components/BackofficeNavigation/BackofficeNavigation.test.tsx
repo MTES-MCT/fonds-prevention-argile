@@ -103,6 +103,57 @@ describe("BackofficeNavigation — matrice d'affichage par rôle (ADR-0015)", ()
     expect(container).toBeEmptyDOMElement();
   });
 
+  describe("menu « Outils » des onglets réservés", () => {
+    const OUTILS = ["Agents", "Notes", "Synchros", "Diagnostics DN", "Audit des pages"];
+
+    it("SUPER_ADMINISTRATEUR : les cinq onglets réservés sont dans le menu, les autres restent à plat", () => {
+      setup({ role: UserRole.SUPER_ADMINISTRATEUR, admin: true, agent: true });
+      render(<BackofficeNavigation />);
+
+      const bouton = screen.getByRole("button", { name: "Outils" });
+      const menu = document.getElementById(bouton.getAttribute("aria-controls") as string) as HTMLElement;
+      expect(
+        within(menu)
+          .getAllByRole("link")
+          .map((lien) => lien.textContent)
+      ).toEqual(OUTILS);
+
+      const pilotage = screen.getByRole("navigation", { name: "Menu administration" });
+      const aPlat = within(pilotage)
+        .getAllByRole("link")
+        .filter((lien) => !menu.contains(lien))
+        .map((lien) => lien.textContent);
+      expect(aPlat).toContain("Structures");
+      expect(aPlat).toContain("Satisfaction");
+      OUTILS.forEach((outil) => expect(aPlat).not.toContain(outil));
+    });
+
+    it.each([UserRole.ADMINISTRATEUR, UserRole.ANALYSTE, UserRole.AMO, UserRole.ALLERS_VERS])(
+      "%s : pas de menu, il serait vide",
+      (role) => {
+        setup({ role, admin: true, agent: false });
+        render(<BackofficeNavigation />);
+        expect(screen.queryByRole("button", { name: "Outils" })).not.toBeInTheDocument();
+        OUTILS.forEach((outil) => expect(screen.queryByText(outil)).not.toBeInTheDocument());
+      }
+    );
+
+    it("sur /administration/audit-pages : le lien est courant et le bouton du menu le signale", () => {
+      setup({ role: UserRole.SUPER_ADMINISTRATEUR, admin: true, agent: true, path: "/administration/audit-pages" });
+      render(<BackofficeNavigation />);
+
+      const actifs = screen.getAllByRole("link", { current: "page" });
+      expect(actifs.map((lien) => lien.textContent)).toEqual(["Audit des pages"]);
+      expect(screen.getByRole("button", { name: "Outils" })).toHaveAttribute("aria-current", "true");
+    });
+
+    it("hors du menu : le bouton n'est pas marqué courant", () => {
+      setup({ role: UserRole.SUPER_ADMINISTRATEUR, admin: true, agent: true, path: "/administration/acquisition" });
+      render(<BackofficeNavigation />);
+      expect(screen.getByRole("button", { name: "Outils" })).not.toHaveAttribute("aria-current");
+    });
+  });
+
   describe("exclusivité de l'onglet actif (union des deux rangées)", () => {
     it("sur /administration : seul « Tableau de bord » est actif, pas « Dossiers »", () => {
       setup({ role: UserRole.SUPER_ADMINISTRATEUR, admin: true, agent: true, path: "/administration" });

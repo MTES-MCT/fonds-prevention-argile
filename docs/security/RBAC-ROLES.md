@@ -251,6 +251,9 @@ page / Server Actions.
 | `ALLERS_VERS`            | Tableau de bord, Acquisition, Demandeurs, Activité                                                                       | Dossiers, Experts   |
 | `AMO_ET_ALLERS_VERS`     | Tableau de bord, Acquisition, Demandeurs, Activité                                                                       | Dossiers, Experts   |
 
+- Les onglets réservés au super-administrateur (Agents, Notes, Synchros, Diagnostics DN, Audit des pages) sont
+  rangés dans un menu déroulant « Outils », absent pour les autres rôles (ADR-0015 amendé). Simple rangement :
+  l'accès reste gardé par chaque page.
 - `canAccessAdministration` = `SUPER_ADMINISTRATEUR` / `ADMINISTRATEUR` / `ANALYSTE` /
   **`AMO` / `ALLERS_VERS` / `AMO_ET_ALLERS_VERS`** (ADR-0017). Le filtrage par onglet de
   la rangée 1 reste celui de `ADMIN_NAV_TABS.minRoles` : les AMO/AV n'y voient que les
