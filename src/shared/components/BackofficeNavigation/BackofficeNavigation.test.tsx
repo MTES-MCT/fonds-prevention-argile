@@ -104,9 +104,9 @@ describe("BackofficeNavigation — matrice d'affichage par rôle (ADR-0015)", ()
   });
 
   describe("menu « Outils » des onglets réservés", () => {
-    const OUTILS = ["Agents", "Notes", "Synchros", "Diagnostics DN", "Audit des pages"];
+    const OUTILS = ["Notes", "Synchros", "Diagnostics DN", "Audit des pages"];
 
-    it("SUPER_ADMINISTRATEUR : les cinq onglets réservés sont dans le menu, les autres restent à plat", () => {
+    it("SUPER_ADMINISTRATEUR : quatre onglets réservés sont dans le menu, les autres restent à plat", () => {
       setup({ role: UserRole.SUPER_ADMINISTRATEUR, admin: true, agent: true });
       render(<BackofficeNavigation />);
 
@@ -123,8 +123,9 @@ describe("BackofficeNavigation — matrice d'affichage par rôle (ADR-0015)", ()
         .getAllByRole("link")
         .filter((lien) => !menu.contains(lien))
         .map((lien) => lien.textContent);
-      expect(aPlat).toContain("Structures");
       expect(aPlat).toContain("Satisfaction");
+      // « Agents » sert trop souvent pour un sous-menu : à plat, juste après « Structures ».
+      expect(aPlat[aPlat.indexOf("Structures") + 1]).toBe("Agents");
       OUTILS.forEach((outil) => expect(aPlat).not.toContain(outil));
     });
 
@@ -134,7 +135,7 @@ describe("BackofficeNavigation — matrice d'affichage par rôle (ADR-0015)", ()
         setup({ role, admin: true, agent: false });
         render(<BackofficeNavigation />);
         expect(screen.queryByRole("button", { name: "Outils" })).not.toBeInTheDocument();
-        OUTILS.forEach((outil) => expect(screen.queryByText(outil)).not.toBeInTheDocument());
+        [...OUTILS, "Agents"].forEach((outil) => expect(screen.queryByText(outil)).not.toBeInTheDocument());
       }
     );
 

@@ -57,11 +57,12 @@ Changer un visuel ou un texte d'image impose d'incrémenter la version.
 
 ## Vérifier
 
-### La page « Audit des pages », en recette
+### L'audit des pages, dans l'administration
 
-`/audit-pages` (« Audit des pages ») affiche, pour chaque page publique, la carte telle qu'un réseau social la montrerait, et la contrôle.
-Aucun lien n'y mène, on l'ouvre par son adresse. Elle n'existe qu'en local et sur staging
-(`estAuditPagesActif`, liste d'autorisation sur `NEXT_PUBLIC_APP_ENV`) : en production elle répond 404.
+`/administration/audit-pages` (onglet « Audit des pages » du menu « Outils ») affiche, pour chaque page publique, la
+carte telle qu'un réseau social la montrerait, et la contrôle. Réservé au super-administrateur (garde et tests :
+[RBAC-ROLES](../security/RBAC-ROLES.md) § 3.1), présent dans tous les environnements : en production, il lit le site
+réellement en ligne.
 
 - Les balises sont **relues depuis la page servie**, dans le navigateur, pas recalculées : ce qui s'affiche est ce qu'un
   robot de partage reçoit.
@@ -82,21 +83,15 @@ Aucun lien n'y mène, on l'ouvre par son adresse. Elle n'existe qu'en local et s
 - La liste vit dans `features/seo/services/pages-a-controler.ts` ; le test méta échoue si une page publique à
   adresse fixe y manque.
 
-L'image affichée est toujours celle de l'environnement visité, même si la balise annonce le domaine de production.
-
-### En production, depuis l'administration
-
-Le même outil vit sous `/administration/audit-pages`, onglet « Audit des pages », réservé au super-administrateur
-(garde et tests : [RBAC-ROLES](../security/RBAC-ROLES.md) § 3.1). Il lit le site réellement en ligne, ce que staging ne
-montre pas : domaine définitif dans les balises, fonctionnalités désactivées en production. Les pages sont lues sans
-cookies, comme par un robot.
+L'image affichée est toujours celle de l'environnement visité, même si la balise annonce le domaine de production. Les pages
+sont lues sans cookies, comme par un robot, pas avec la session de l'agent.
 
 ### Avec les outils des plateformes, après mise en production
 
 - [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/),
   [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/), et un envoi réel à soi-même sur WhatsApp, qui
-  garde un cache sévère. Ces outils ne lisent qu'une adresse publique : ils ne remplacent pas la page de recette avant
-  mise en ligne, et inversement.
+  garde un cache sévère. Ces outils ne lisent qu'une adresse publique : ils ne remplacent pas l'audit des pages sur
+  staging avant mise en ligne, et inversement.
 - **Forcer le rafraîchissement** d'un aperçu déjà vu : Facebook et LinkedIn, bouton « scrape again » de leur outil ;
   WhatsApp et X, ajouter un paramètre à l'adresse partagée (`?v=2`) ; Slack, attendre ou « unfurl » de nouveau.
 

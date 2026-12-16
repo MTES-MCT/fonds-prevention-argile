@@ -243,7 +243,7 @@ page / Server Actions.
 
 | Rôle                     | Rangée 1 — Pilotage                                                                                                      | Rangée 2 — Dossiers |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ------------------- |
-| `SUPER_ADMINISTRATEUR`   | Tableau de bord, Acquisition, Demandeurs, Agents, Structures, Notes, Activité, Synchros, Diagnostics DN, Audit des pages | Dossiers, Experts   |
+| `SUPER_ADMINISTRATEUR`   | Tableau de bord, Acquisition, Demandeurs, Structures, Agents, Notes, Activité, Synchros, Diagnostics DN, Audit des pages | Dossiers, Experts   |
 | `ADMINISTRATEUR`         | Tableau de bord, Acquisition, Demandeurs, Activité, Structures (experts en lecture)                                      | —                   |
 | `ANALYSTE` national      | Tableau de bord, Acquisition, Demandeurs, Activité                                                                       | —                   |
 | `ANALYSTE` départemental | Tableau de bord, Acquisition, Demandeurs, Activité                                                                       | Dossiers, Experts   |
@@ -251,8 +251,8 @@ page / Server Actions.
 | `ALLERS_VERS`            | Tableau de bord, Acquisition, Demandeurs, Activité                                                                       | Dossiers, Experts   |
 | `AMO_ET_ALLERS_VERS`     | Tableau de bord, Acquisition, Demandeurs, Activité                                                                       | Dossiers, Experts   |
 
-- Les onglets réservés au super-administrateur (Agents, Notes, Synchros, Diagnostics DN, Audit des pages) sont
-  rangés dans un menu déroulant « Outils », absent pour les autres rôles (ADR-0015 amendé). Simple rangement :
+- Quatre onglets réservés au super-administrateur (Notes, Synchros, Diagnostics DN, Audit des pages) sont rangés
+  dans un menu déroulant « Outils », absent pour les autres rôles (ADR-0015 amendé) ; « Agents » reste à plat. Simple rangement :
   l'accès reste gardé par chaque page.
 - `canAccessAdministration` = `SUPER_ADMINISTRATEUR` / `ADMINISTRATEUR` / `ANALYSTE` /
   **`AMO` / `ALLERS_VERS` / `AMO_ET_ALLERS_VERS`** (ADR-0017). Le filtrage par onglet de
@@ -262,7 +262,7 @@ page / Server Actions.
 - **Audit des pages** (`/administration/audit-pages`, ADR-0058) est réservé au `SUPER_ADMINISTRATEUR` : la page teste
   le rôle relu en base (`isSuperAdminRole`) avant de rendre l'outil. Aucune action serveur, aucune donnée protégée :
   le navigateur relit des pages publiques **sans cookies** (`credentials: "omit"`), donc comme un visiteur anonyme,
-  et n'accepte que les chemins de sa liste. La même page existe hors connexion en local et sur staging (`/audit-pages`).
+  et n'accepte que les chemins de sa liste.
 - **Satisfaction** (`/administration/satisfaction`, ADR-0055) est ouverte à tout agent (`checkAgentAccess`) pour ses
   agrégats : réponses et notes par sujet. Les **commentaires** des demandeurs, texte libre, ne sont chargés et
   rendus que pour l'`ADMINISTRATEUR` et le `SUPER_ADMINISTRATEUR` ; la page est rendue côté serveur, sans action.

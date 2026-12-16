@@ -32,7 +32,7 @@ export default async function AuditPagesAdminPage() {
         </div>
       </section>
       <section className="fr-container fr-py-4w">
-        <AuditPagesContenu portee="Seules des pages publiques sont lues, sans la session de l'agent." />
+        <AuditPagesContenu />
       </section>
     </>
   );

@@ -44,19 +44,18 @@ export const ADMIN_NAV_TABS: AdminNavTab[] = [
     estDisponible: isVulnerabiliteRgaActive,
   },
   {
-    id: "agents",
-    label: "Agents",
-    href: "/administration/agents",
-    icon: "fr-icon-team-fill",
-    minRoles: [UserRole.SUPER_ADMINISTRATEUR],
-    dansOutils: true,
-  },
-  {
     id: "structures",
     label: "Structures",
     href: "/administration/structures",
     icon: "fr-icon-community-line",
     minRoles: [UserRole.SUPER_ADMINISTRATEUR, UserRole.ADMINISTRATEUR],
+  },
+  {
+    id: "agents",
+    label: "Agents",
+    href: "/administration/agents",
+    icon: "fr-icon-team-fill",
+    minRoles: [UserRole.SUPER_ADMINISTRATEUR],
   },
   {
     id: "commentaires",

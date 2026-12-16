@@ -102,7 +102,7 @@ describe("page de prévisualisation des aperçus", () => {
   afterAll(() => vi.unstubAllEnvs());
 
   it("contrôle toute page publique à adresse fixe", () => {
-    const oubliees = adressesFixes.filter((adresse) => adresse !== "/audit-pages" && !controlees.has(adresse));
+    const oubliees = adressesFixes.filter((adresse) => !controlees.has(adresse));
     expect(oubliees).toEqual([]);
   });
 

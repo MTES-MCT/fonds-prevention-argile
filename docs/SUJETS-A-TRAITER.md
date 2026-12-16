@@ -681,7 +681,7 @@ Relevé à l'audit Open Graph du 15 décembre 2026 ([`OPENGRAPH.md`](seo/OPENGRA
 - Le sitemap ne liste ni les huit pages `/signes-a-surveiller/…`, ni `/stats`, `/trouver-mon-conseiller-local` et
   `/carte-exposition-2026`, toutes indexables.
 - Les pages `/signes-a-surveiller/…` portent cinq `h1` (un par section) au lieu d'un seul, relevé par le bloc
-  « Référencement » de `/audit-pages`. Les autres gabarits restent à passer en revue avec ce bloc.
+  « Référencement » de `/administration/audit-pages`. Les autres gabarits restent à passer en revue avec ce bloc.
 - `public/images/home/meta-cover.png` est une capture de l'ancien site, sans aucun usage dans le code : à supprimer.
 - `NEXT_PUBLIC_BASE_URL` n'est documentée nulle part ni confirmée sur staging ; sans elle, les aperçus de staging
   pointent vers l'image et le canonique de la production. **Préalable** : vérifier la valeur dans l'environnement de

@@ -31,9 +31,9 @@ donnait rarement un bon aperçu :
 - **URL versionnées** (`/og/…?v=1`) : l'image est servie en cache longue durée, un changement de design incrémente la
   version dans `metadata.ts`.
 - **Poids visé sous 300 Ko**, d'où des visuels peu texturés : WhatsApp peut renoncer à l'aperçu au-delà (seuil usuel, non documenté par lui).
-- **Une page de recette, `/audit-pages`**, relit les balises de chaque page publique et affiche la carte obtenue
-  avec ses écarts. Servie en local et sur staging seulement, par son adresse ; en production, le même
-  outil est réservé au super-administrateur sous `/administration/audit-pages`.
+- **Un outil d'audit, `/administration/audit-pages`**, relit les balises de chaque page publique et affiche la carte
+  obtenue avec ses écarts. Réservé au super-administrateur, il sert en recette comme en production. Une première
+  version publique, limitée au local et à staging, a été retirée : une page d'outil n'a pas sa place sur le site.
 - **Le test méta** refuse une page publique sans métadonnées, un `openGraph` écrit à la main, un titre de plus de 60
   caractères et une clé d'image que la route ne sait pas rendre.
 
