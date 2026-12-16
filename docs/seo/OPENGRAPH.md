@@ -75,6 +75,11 @@ disparaît.
   s'affiche seule, avec un bouton pour l'ouvrir, et son adresse (`?page=…`) se partage.
 - Les pages de territoire sortent d'un même gabarit : un exemple de chaque est lu d'office. Le menu propose les autres
   départements, lus une fois choisis.
+- La vue d'une page ajoute un bloc « Référencement », relevé sur le même HTML (`features/seo/domain/audit-seo.ts`) :
+  aperçu dans un moteur de recherche, longueur du titre et de la meta description, h1 unique et sauts de niveau,
+  indexation croisée avec le sitemap, canonique, langue, images sans texte alternatif, données structurées, poids et
+  temps de réponse. Les seuils (60 et 160 caractères) sont des usages, pas des règles ; la vue d'ensemble ne compte que
+  les écarts de partage.
 - La liste vit dans `app/(main)/apercus-partage/pages-a-controler.ts` ; le test méta échoue si une page publique à
   adresse fixe y manque.
 

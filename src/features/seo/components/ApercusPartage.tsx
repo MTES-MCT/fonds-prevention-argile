@@ -11,21 +11,16 @@ import {
   nomDePage,
   type AlerteApercu,
   type ApercuPartage,
-  type NiveauAlerte,
 } from "../domain/apercu-partage";
+import { cheminsDuSitemap, extraireAuditSeo, type AuditSeo, type MesureReponse } from "../domain/audit-seo";
+import { AuditSeoPage } from "./AuditSeoPage";
+import { BADGES, LIBELLES } from "./etats-apercu";
 import { MenuApercus, type GroupeApercus } from "./MenuApercus";
 
 type Resultat =
   | { etat: "chargement" }
   | { etat: "echec"; message: string }
-  | { etat: "pret"; apercu: ApercuPartage; alertes: AlerteApercu[] };
-
-const BADGES: Record<NiveauAlerte, string> = {
-  erreur: "fr-badge fr-badge--sm fr-badge--error",
-  avertissement: "fr-badge fr-badge--sm fr-badge--warning",
-  info: "fr-badge fr-badge--sm fr-badge--info",
-};
-const LIBELLES: Record<NiveauAlerte, string> = { erreur: "À corriger", avertissement: "À revoir", info: "À savoir" };
+  | { etat: "pret"; apercu: ApercuPartage; alertes: AlerteApercu[]; seo: AuditSeo; mesure: MesureReponse };
 
 const EN_PARALLELE = 4;
 const EN_CHARGEMENT: Resultat = { etat: "chargement" };
@@ -44,19 +39,37 @@ function peserImage(adresse: string): Promise<number | null> {
   return mesure;
 }
 
+// Lu une fois pour toutes les pages ; null s'il ne répond pas.
+let sitemapLu: Promise<Set<string> | null> | undefined;
+
+function lireSitemap(): Promise<Set<string> | null> {
+  sitemapLu ??= fetch("/sitemap.xml")
+    .then((reponse) => (reponse.ok ? reponse.text() : null))
+    .then((xml) => (xml ? cheminsDuSitemap(xml) : null))
+    .catch(() => null);
+  return sitemapLu;
+}
+
 async function controlerPage(chemin: string): Promise<Resultat> {
   try {
+    const depart = performance.now();
     const reponse = await fetch(chemin, { headers: { accept: "text/html" } });
     if (!reponse.ok) return { etat: "echec", message: `La page répond ${reponse.status}` };
 
-    const apercu = extraireApercu(await reponse.text());
+    const html = await reponse.text();
+    const mesure = {
+      statut: reponse.status,
+      octets: new Blob([html]).size,
+      millisecondes: performance.now() - depart,
+    };
+    const apercu = extraireApercu(html);
     const alertes = controlerApercu(apercu, chemin);
     const image = apercu.image ? adresseLocale(apercu.image) : null;
     const poids = image ? await peserImage(image) : null;
     if (image && poids === null) alertes.push({ niveau: "erreur", message: "L'image de partage ne se charge pas" });
     if (poids !== null) alertes.push(...controlerPoidsImage(poids));
 
-    return { etat: "pret", apercu, alertes };
+    return { etat: "pret", apercu, alertes, seo: extraireAuditSeo(html), mesure };
   } catch {
     return { etat: "echec", message: "La page n'a pas pu être lue" };
   }
@@ -137,6 +150,24 @@ function Carte({ chemin, resultat }: { chemin: string; resultat: Resultat }) {
   );
 }
 
+function AuditDeLaPage(props: {
+  chemin: string;
+  resultat: Resultat | undefined;
+  sitemap: Set<string> | null | undefined;
+}) {
+  const { chemin, resultat, sitemap } = props;
+  if (resultat?.etat !== "pret") return null;
+  return (
+    <AuditSeoPage
+      apercu={resultat.apercu}
+      chemin={chemin}
+      mesure={resultat.mesure}
+      seo={resultat.seo}
+      sitemap={sitemap}
+    />
+  );
+}
+
 interface Props {
   /** Pages lues d'office à l'ouverture. */
   groupes: GroupeApercus[];
@@ -159,6 +190,7 @@ function nomProvisoire(chemin: string): string {
 export function ApercusPartage({ groupes, aLaDemande }: Props) {
   const [resultats, setResultats] = useState<Record<string, Resultat>>({});
   const demandes = useRef(new Set<string>());
+  const [sitemap, setSitemap] = useState<Set<string> | null>();
   const adresse = usePathname();
   const demande = useSearchParams().get(PARAMETRE);
 
@@ -183,6 +215,10 @@ export function ApercusPartage({ groupes, aLaDemande }: Props) {
   useEffect(() => {
     lire([...(choix ? [choix] : []), ...groupes.flatMap((groupe) => groupe.chemins)]);
   }, [choix, groupes, lire]);
+
+  useEffect(() => {
+    if (choix) void lireSitemap().then(setSitemap);
+  }, [choix]);
 
   const dOffice = groupes.flatMap((groupe) => groupe.chemins);
   const lus = dOffice.flatMap((chemin) => resultats[chemin] ?? []);
@@ -214,11 +250,13 @@ export function ApercusPartage({ groupes, aLaDemande }: Props) {
                 Ouvrir la page
               </a>
             </p>
+            <h3 className="fr-h5">Aperçu sur un réseau social</h3>
             <div className="fr-grid-row">
               <div className="fr-col-12 fr-col-lg-8">
                 <Carte chemin={choix} resultat={resultats[choix] ?? EN_CHARGEMENT} />
               </div>
             </div>
+            <AuditDeLaPage chemin={choix} resultat={resultats[choix]} sitemap={sitemap} />
           </>
         ) : (
           <>
