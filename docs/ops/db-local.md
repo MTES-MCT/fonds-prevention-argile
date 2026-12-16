@@ -125,6 +125,12 @@ Une base restaurée n'a pas encore d'experts. Pour en avoir de test, sans touche
 pnpm seed:staging --steps=experts
 ```
 
+Même chose pour l'onglet « Simulations » de l'administration, vide tant que personne n'a refait de simulation :
+
+```bash
+pnpm seed:staging --steps=simulations
+```
+
 ## Changer de rôle agent (tester les espaces du backoffice)
 
 Pour parcourir les différents espaces sans repasser par ProConnect, on modifie directement
