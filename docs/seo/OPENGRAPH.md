@@ -60,9 +60,8 @@ Changer un visuel ou un texte d'image impose d'incrémenter la version.
 ### La page « Audit des pages », en recette
 
 `/audit-pages` (« Audit des pages ») affiche, pour chaque page publique, la carte telle qu'un réseau social la montrerait, et la contrôle.
-Lien « Audit des pages (recette) » dans le pied de page. Elle n'existe qu'en local et sur staging
-(`estAuditPagesActif`, liste d'autorisation sur `NEXT_PUBLIC_APP_ENV`) : en production elle répond 404 et le lien
-disparaît.
+Aucun lien n'y mène, on l'ouvre par son adresse. Elle n'existe qu'en local et sur staging
+(`estAuditPagesActif`, liste d'autorisation sur `NEXT_PUBLIC_APP_ENV`) : en production elle répond 404.
 
 - Les balises sont **relues depuis la page servie**, dans le navigateur, pas recalculées : ce qui s'affiche est ce qu'un
   robot de partage reçoit.
