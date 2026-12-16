@@ -42,10 +42,12 @@ export function BatimentSelectionne({ batiment, adresseRecherchee }: BatimentSel
         </span>
       )}
       {releve && (
-        <p className="fr-hint-text w-full fr-mb-0">
-          Votre bâtiment est {ZONE_DU_BATIMENT[getRgaRiskLevel(batiment.aleaAuPoint ?? null)]}, mais votre parcelle
-          touche une zone d&apos;aléa {niveau}. Nous retenons la zone la plus exposée de la parcelle.
-        </p>
+        <div className="fr-alert fr-alert--info fr-alert--sm w-full">
+          <p>
+            Votre bâtiment est {ZONE_DU_BATIMENT[getRgaRiskLevel(batiment.aleaAuPoint ?? null)]}, mais votre parcelle
+            touche une zone d&apos;aléa {niveau}. Nous retenons la zone la plus exposée de la parcelle.
+          </p>
+        </div>
       )}
     </div>
   );
