@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { clesImagesFixes } from "@/features/seo/services/image-partage.service";
 import { listerFichiers } from "@/shared/testing/server-exports";
 
-import { listerPagesALaDemande, listerPagesAControler } from "./(main)/apercus-partage/pages-a-controler";
+import { listerPagesALaDemande, listerPagesAControler } from "./(main)/audit-pages/pages-a-controler";
 
 const RACINE = join(process.cwd(), "src/app");
 const ZONES_PUBLIQUES = ["(main)", "(tunnel)"];
@@ -102,7 +102,7 @@ describe("page de prévisualisation des aperçus", () => {
   afterAll(() => vi.unstubAllEnvs());
 
   it("contrôle toute page publique à adresse fixe", () => {
-    const oubliees = adressesFixes.filter((adresse) => adresse !== "/apercus-partage" && !controlees.has(adresse));
+    const oubliees = adressesFixes.filter((adresse) => adresse !== "/audit-pages" && !controlees.has(adresse));
     expect(oubliees).toEqual([]);
   });
 

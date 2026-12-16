@@ -2,29 +2,29 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { ApercusPartage } from "@/features/seo/components/ApercusPartage";
-import { APERCUS_PARTAGE_URL, estApercusPartageActif } from "@/shared/seo/apercus-disponibilite";
+import { AuditPages } from "@/features/seo/components/AuditPages";
+import { AUDIT_PAGES_URL, estAuditPagesActif } from "@/shared/seo/audit-disponibilite";
 import { construireMetadata } from "@/shared/seo/metadata";
 
 import { listerPagesAControler, listerPagesALaDemande } from "./pages-a-controler";
 
 export const metadata: Metadata = construireMetadata({
-  titre: "Aperçus de partage",
-  description: "Outil interne : contrôle du titre, du texte et de l'image affichés quand un lien du site est partagé.",
-  chemin: APERCUS_PARTAGE_URL,
+  titre: "Audit des pages",
+  description: "Outil interne : aperçu de partage et relevé de référencement de chaque page publique du site.",
+  chemin: AUDIT_PAGES_URL,
   robots: "noindex, nofollow",
 });
 
-/** Outil de recette, absent de la production : ce que montre chaque page une fois son lien partagé. */
-export default function ApercusPartagePage() {
-  if (!estApercusPartageActif()) notFound();
+/** Outil de recette, absent de la production : l'aperçu de partage et le référencement de chaque page. */
+export default function AuditPagesPage() {
+  if (!estAuditPagesActif()) notFound();
 
   return (
     <div className="fr-container fr-py-6w">
-      <h1>Aperçus de partage</h1>
+      <h1>Audit des pages</h1>
       <p className="fr-text--lead">
-        Ce que voit une personne qui reçoit un lien du site sur WhatsApp, LinkedIn, Facebook ou X. Chaque carte est
-        relue depuis la page réelle, puis contrôlée.
+        Ce que voit une personne qui reçoit un lien du site sur WhatsApp, LinkedIn, Facebook ou X, et ce qu'un moteur de
+        recherche lit de la page. Chaque page est relue telle qu'elle est servie, puis contrôlée.
       </p>
       <p className="fr-text--sm fr-mb-4w">
         Page réservée à la recette, absente de la production. Les pages de territoire sortent d'un même gabarit : un
@@ -32,7 +32,7 @@ export default function ApercusPartagePage() {
       </p>
       {/* Le composant lit la page choisie dans l'adresse : sans cette frontière, le rendu statique échoue. */}
       <Suspense>
-        <ApercusPartage aLaDemande={listerPagesALaDemande()} groupes={listerPagesAControler()} />
+        <AuditPages aLaDemande={listerPagesALaDemande()} groupes={listerPagesAControler()} />
       </Suspense>
     </div>
   );

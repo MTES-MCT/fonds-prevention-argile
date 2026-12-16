@@ -187,7 +187,7 @@ function nomProvisoire(chemin: string): string {
   return chemin === "/" ? "Accueil" : (chemin.split("/").pop() ?? chemin);
 }
 
-export function ApercusPartage({ groupes, aLaDemande }: Props) {
+export function AuditPages({ groupes, aLaDemande }: Props) {
   const [resultats, setResultats] = useState<Record<string, Resultat>>({});
   const demandes = useRef(new Set<string>());
   const [sitemap, setSitemap] = useState<Set<string> | null>();

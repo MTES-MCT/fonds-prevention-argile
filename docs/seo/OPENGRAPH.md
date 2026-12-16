@@ -57,11 +57,11 @@ Changer un visuel ou un texte d'image impose d'incrémenter la version.
 
 ## Vérifier
 
-### La page de prévisualisation, en recette
+### La page « Audit des pages », en recette
 
-`/apercus-partage` affiche, pour chaque page publique, la carte telle qu'un réseau social la montrerait, et la contrôle.
-Lien « Aperçus de partage (recette) » dans le pied de page. Elle n'existe qu'en local et sur staging
-(`estApercusPartageActif`, liste d'autorisation sur `NEXT_PUBLIC_APP_ENV`) : en production elle répond 404 et le lien
+`/audit-pages` (« Audit des pages ») affiche, pour chaque page publique, la carte telle qu'un réseau social la montrerait, et la contrôle.
+Lien « Audit des pages (recette) » dans le pied de page. Elle n'existe qu'en local et sur staging
+(`estAuditPagesActif`, liste d'autorisation sur `NEXT_PUBLIC_APP_ENV`) : en production elle répond 404 et le lien
 disparaît.
 
 - Les balises sont **relues depuis la page servie**, dans le navigateur, pas recalculées : ce qui s'affiche est ce qu'un
@@ -80,7 +80,7 @@ disparaît.
   indexation croisée avec le sitemap, canonique, langue, images sans texte alternatif, données structurées, poids et
   temps de réponse. Les seuils (60 et 160 caractères) sont des usages, pas des règles ; la vue d'ensemble ne compte que
   les écarts de partage.
-- La liste vit dans `app/(main)/apercus-partage/pages-a-controler.ts` ; le test méta échoue si une page publique à
+- La liste vit dans `app/(main)/audit-pages/pages-a-controler.ts` ; le test méta échoue si une page publique à
   adresse fixe y manque.
 
 L'image affichée est toujours celle de l'environnement visité, même si la balise annonce le domaine de production.
