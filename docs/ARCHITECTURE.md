@@ -41,6 +41,8 @@ Sous-modules notables :
 - `parcours/dossiers-ds/` est la feature de référence pour la structure DDD-lite
   (`domain/`, `adapters/graphql` + `adapters/rest`, `services/`, `actions/`,
   `mappers/`, `utils/`).
+- `seo/` porte aussi l'audit des pages (aperçus de partage et référencement) : `/audit-pages` en recette,
+  `/administration/audit-pages` pour le super-administrateur.
 - `backoffice/administration/` (structures et leurs habilitations AMO, Aller-vers et expert, gérées depuis
   `/administration/structures` ; agents, synchronisations, stats) vs `backoffice/espace-agent/` (dossiers/prospects de l'agent connecté, demandeurs proches, annuaire des experts).
 - `seo/catnat/` (import et recherche catastrophes naturelles) et

@@ -25,6 +25,7 @@ const NIVEAUX: Record<string, Niveau> = {
   "structures/page.tsx": "admin",
   "structures/[id]/page.tsx": "admin",
   "agents/page.tsx": "super-admin",
+  "audit-pages/page.tsx": "super-admin",
   "diagnostics/page.tsx": "super-admin",
   "diagnostics/[parcoursId]/page.tsx": "super-admin",
   "synchronisations/page.tsx": "super-admin",

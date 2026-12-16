@@ -32,7 +32,8 @@ donnait rarement un bon aperçu :
   version dans `metadata.ts`.
 - **Poids visé sous 300 Ko**, d'où des visuels peu texturés : WhatsApp peut renoncer à l'aperçu au-delà (seuil usuel, non documenté par lui).
 - **Une page de recette, `/audit-pages`**, relit les balises de chaque page publique et affiche la carte obtenue
-  avec ses écarts. Servie en local et sur staging seulement, liée depuis le pied de page.
+  avec ses écarts. Servie en local et sur staging seulement, liée depuis le pied de page ; en production, le même
+  outil est réservé au super-administrateur sous `/administration/audit-pages`.
 - **Le test méta** refuse une page publique sans métadonnées, un `openGraph` écrit à la main, un titre de plus de 60
   caractères et une clé d'image que la route ne sait pas rendre.
 

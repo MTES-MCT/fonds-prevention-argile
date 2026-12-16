@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { clesImagesFixes } from "@/features/seo/services/image-partage.service";
 import { listerFichiers } from "@/shared/testing/server-exports";
 
-import { listerPagesALaDemande, listerPagesAControler } from "./(main)/audit-pages/pages-a-controler";
+import { listerPagesALaDemande, listerPagesAControler } from "@/features/seo/services/pages-a-controler";
 
 const RACINE = join(process.cwd(), "src/app");
 const ZONES_PUBLIQUES = ["(main)", "(tunnel)"];

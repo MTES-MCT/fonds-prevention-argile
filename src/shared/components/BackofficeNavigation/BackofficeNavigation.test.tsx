@@ -42,6 +42,7 @@ describe("BackofficeNavigation — matrice d'affichage par rôle (ADR-0015)", ()
     expect(screen.getByText("Agents")).toBeInTheDocument();
     expect(screen.getByText("Structures")).toBeInTheDocument();
     expect(screen.getByText("Diagnostics DN")).toBeInTheDocument();
+    expect(screen.getByText("Audit des pages")).toBeInTheDocument();
     // AMO, Aller-vers et experts se gèrent depuis la fiche de leur structure : plus d'onglet à part.
     const pilotage = within(screen.getByRole("navigation", { name: "Menu administration" }));
     expect(pilotage.queryByText("AMO")).not.toBeInTheDocument();
@@ -59,6 +60,7 @@ describe("BackofficeNavigation — matrice d'affichage par rôle (ADR-0015)", ()
     expect(screen.getByText("Structures")).toBeInTheDocument();
     expect(screen.queryByText("Agents")).not.toBeInTheDocument();
     expect(screen.queryByText("Diagnostics DN")).not.toBeInTheDocument();
+    expect(screen.queryByText("Audit des pages")).not.toBeInTheDocument();
     expect(screen.queryByText("Dossiers")).not.toBeInTheDocument();
   });
 

@@ -80,10 +80,17 @@ disparaît.
   indexation croisée avec le sitemap, canonique, langue, images sans texte alternatif, données structurées, poids et
   temps de réponse. Les seuils (60 et 160 caractères) sont des usages, pas des règles ; la vue d'ensemble ne compte que
   les écarts de partage.
-- La liste vit dans `app/(main)/audit-pages/pages-a-controler.ts` ; le test méta échoue si une page publique à
+- La liste vit dans `features/seo/services/pages-a-controler.ts` ; le test méta échoue si une page publique à
   adresse fixe y manque.
 
 L'image affichée est toujours celle de l'environnement visité, même si la balise annonce le domaine de production.
+
+### En production, depuis l'administration
+
+Le même outil vit sous `/administration/audit-pages`, onglet « Audit des pages », réservé au super-administrateur
+(garde et tests : [RBAC-ROLES](../security/RBAC-ROLES.md) § 3.1). Il lit le site réellement en ligne, ce que staging ne
+montre pas : domaine définitif dans les balises, fonctionnalités désactivées en production. Les pages sont lues sans
+cookies, comme par un robot.
 
 ### Avec les outils des plateformes, après mise en production
 

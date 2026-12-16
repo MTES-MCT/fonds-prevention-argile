@@ -53,7 +53,8 @@ function lireSitemap(): Promise<Set<string> | null> {
 async function controlerPage(chemin: string): Promise<Resultat> {
   try {
     const depart = performance.now();
-    const reponse = await fetch(chemin, { headers: { accept: "text/html" } });
+    // Sans cookies : la page est lue comme par un robot, pas avec la session de qui consulte l'outil.
+    const reponse = await fetch(chemin, { credentials: "omit", headers: { accept: "text/html" } });
     if (!reponse.ok) return { etat: "echec", message: `La page répond ${reponse.status}` };
 
     const html = await reponse.text();

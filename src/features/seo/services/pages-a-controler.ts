@@ -7,7 +7,7 @@ import {
   urlKitTerritoire,
   urlOutilKit,
 } from "@/features/kit-communication/domain/kit-routes";
-import { getAllDepartements, getEpcisByDepartement, getTopCommunesByDepartement } from "@/features/seo";
+import { getAllDepartements, getEpcisByDepartement, getTopCommunesByDepartement } from "./territoires.service";
 import { isVulnerabiliteRgaActive } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-disponibilite";
 import { COMPRENDRE_RGA_URL } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-routes";
 

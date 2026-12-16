@@ -88,4 +88,11 @@ export const ADMIN_NAV_TABS: AdminNavTab[] = [
     icon: "fr-icon-stethoscope-line",
     minRoles: [UserRole.SUPER_ADMINISTRATEUR],
   },
+  {
+    id: "audit-pages",
+    label: "Audit des pages",
+    href: "/administration/audit-pages",
+    icon: "fr-icon-seo-line",
+    minRoles: [UserRole.SUPER_ADMINISTRATEUR],
+  },
 ];
