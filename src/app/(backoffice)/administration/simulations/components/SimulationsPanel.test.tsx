@@ -31,13 +31,56 @@ const STATS: SimulationsEligibiliteStats = {
     sansCompte: 1080,
   },
   motifs: [
-    { raison: "zone_non_forte", label: "Hors zone d'aléa fort", nombre: 600, pourcentage: 67 },
-    { raison: "revenus_trop_eleves", label: "Revenus au-dessus des plafonds", nombre: 300, pourcentage: 33 },
+    {
+      raison: "zone_non_forte",
+      label: "Hors zone d'aléa fort",
+      nombre: 600,
+      pourcentage: 67,
+      details: [
+        {
+          titre: "Zone d'aléa de l'adresse",
+          lignes: [
+            { cle: "moyen", label: "Aléa moyen", nombre: 450, pourcentage: 75 },
+            { cle: "faible", label: "Aléa faible", nombre: 150, pourcentage: 25, precision: "dont 3 en aléa fort" },
+          ],
+        },
+      ],
+    },
+    {
+      raison: "revenus_trop_eleves",
+      label: "Revenus au-dessus des plafonds",
+      nombre: 300,
+      pourcentage: 33,
+      details: [],
+    },
   ],
   etapesSortie: [
-    { etape: "adresse", label: "Adresse du logement", nombre: 600, pourcentage: 67 },
-    { etape: "revenus", label: "Revenus du foyer", nombre: 300, pourcentage: 33 },
+    {
+      etape: "adresse",
+      label: "Adresse du logement",
+      nombre: 600,
+      pourcentage: 67,
+      arrivees: 1200,
+      tauxElimination: 50,
+    },
+    {
+      etape: "revenus",
+      label: "Revenus du foyer",
+      nombre: 300,
+      pourcentage: 33,
+      arrivees: 600,
+      tauxElimination: 12.5,
+    },
   ],
+  cumulsAdresse: {
+    total: 590,
+    unSeulCritere: 472,
+    lignes: [
+      { cle: "zone", label: "Zone d'aléa seule", nombre: 472, pourcentage: 80 },
+      { cle: "departement+zone", label: "Département et zone d'aléa", nombre: 118, pourcentage: 20 },
+    ],
+    indetermines: 10,
+  },
   reponses: [
     {
       critereId: "trancheRevenu",
@@ -88,6 +131,28 @@ describe("SimulationsPanel", () => {
     expect(within(ligne).getByText("40 %")).toBeInTheDocument();
     expect(screen.getByText(/12 simulations sans département connu/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Tranche de revenus" })).toBeInTheDocument();
+  });
+
+  it("détaille un motif, les critères cumulés à l'adresse et l'élimination par question", async () => {
+    render(<SimulationsPanel />);
+
+    const motifs = (await screen.findByRole("heading", { name: "Motifs d'inéligibilité" })).parentElement!;
+    await waitFor(() => expect(within(motifs).getByText("Voir le détail")).toBeInTheDocument());
+    expect(within(motifs).getByText("Zone d'aléa de l'adresse")).toBeInTheDocument();
+    expect(within(motifs).getByText("Aléa moyen")).toBeInTheDocument();
+    expect(within(motifs).getByText(/dont 3 en aléa fort/)).toBeInTheDocument();
+    // Un motif sans détail n'a rien à déplier.
+    expect(within(motifs).getAllByText("Voir le détail")).toHaveLength(1);
+
+    const cumuls = screen.getByRole("heading", { name: "Critères cumulés à l'adresse" }).parentElement!;
+    expect(within(cumuls).getByText(/472 \(80 %\) ne le sont que par un seul/)).toBeInTheDocument();
+    expect(within(cumuls).getByText("Département et zone d'aléa")).toBeInTheDocument();
+    expect(within(cumuls).getByText(/10 simulations sans département ou sans zone connus/)).toBeInTheDocument();
+
+    const revenus = screen.getByRole("row", { name: /Revenus du foyer/ });
+    expect(within(revenus).getByText("600")).toBeInTheDocument();
+    expect(within(revenus).getByText("12,5 %")).toBeInTheDocument();
+    expect(within(revenus).getByText("33 %")).toBeInTheDocument();
   });
 
   it("rapproche la base et Matomo dans la carte de qualité", async () => {

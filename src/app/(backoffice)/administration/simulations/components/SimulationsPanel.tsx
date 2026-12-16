@@ -7,6 +7,7 @@ import { DashboardStatCard } from "@/app/(backoffice)/administration/tableau-de-
 import { RepartitionReponseCard } from "../../shared/components/RepartitionReponseCard";
 import { BarresCard } from "./BarresCard";
 import { DepartementsSimulationsTable } from "./DepartementsSimulationsTable";
+import { EliminationParEtapeTable } from "./EliminationParEtapeTable";
 import { EvolutionVerdictsCard } from "./EvolutionVerdictsCard";
 import { QualiteCollecteCard } from "./QualiteCollecteCard";
 import { getSimulationsEligibiliteStatsAction } from "@/features/backoffice/administration/simulations/actions/simulations-stats.actions";
@@ -82,6 +83,7 @@ export default function SimulationsPanel() {
   }, [periodeId, codeDepartement, partner]);
 
   const chiffres = stats?.chiffres;
+  const cumuls = stats?.cumulsAdresse;
   const partSansCompte =
     chiffres && chiffres.total.valeur > 0 ? Math.round((chiffres.sansCompte / chiffres.total.valeur) * 100) : null;
 
@@ -157,12 +159,13 @@ export default function SimulationsPanel() {
             <div className="fr-col-12 fr-col-lg-6">
               <BarresCard
                 titre="Motifs d'inéligibilité"
-                description="Raison retenue pour chaque simulation non éligible : le premier critère éliminatoire rencontré, dans l'ordre des questions. Les questions suivantes ne sont pas posées."
+                description="Raison retenue pour chaque simulation non éligible : le premier critère éliminatoire rencontré, dans l'ordre des questions. Les questions suivantes ne sont pas posées. Le détail vient des réponses enregistrées."
                 lignes={(stats?.motifs ?? []).map((m) => ({
                   cle: m.raison,
                   label: m.label,
                   nombre: m.nombre,
                   pourcentage: m.pourcentage,
+                  details: m.details,
                 }))}
                 loading={loading}
                 vide="Aucune simulation non éligible sur la période."
@@ -170,18 +173,26 @@ export default function SimulationsPanel() {
             </div>
             <div className="fr-col-12 fr-col-lg-6">
               <BarresCard
-                titre="Étape de sortie"
-                description="Question dont la réponse rend la simulation non éligible, dans l'ordre du simulateur. Un appartement est compté au type de logement, même si le résultat ne s'affiche qu'après l'adresse."
-                lignes={(stats?.etapesSortie ?? []).map((e) => ({
-                  cle: e.etape,
-                  label: e.label,
-                  nombre: e.nombre,
-                  pourcentage: e.pourcentage,
-                }))}
+                titre="Critères cumulés à l'adresse"
+                description={
+                  cumuls && cumuls.total > 0
+                    ? `Type de logement, département et zone d'aléa sont tous connus à l'adresse. Sur ${nombre(cumuls.total)} simulations éliminées par l'un d'eux, ${nombre(cumuls.unSeulCritere)} (${Math.round((cumuls.unSeulCritere / cumuls.total) * 100)} %) ne le sont que par un seul.`
+                    : "Type de logement, département et zone d'aléa sont tous connus à l'adresse : part des simulations qui en cumulent plusieurs."
+                }
+                lignes={cumuls?.lignes ?? []}
                 loading={loading}
-                vide="Aucune simulation non éligible sur la période."
+                vide="Aucune simulation éliminée à l'adresse sur la période."
+                note={
+                  cumuls && cumuls.indetermines > 0
+                    ? `${nombre(cumuls.indetermines)} simulation${cumuls.indetermines > 1 ? "s" : ""} sans département ou sans zone connus, hors de la répartition.`
+                    : undefined
+                }
               />
             </div>
+          </div>
+
+          <div className="fr-mt-4w">
+            <EliminationParEtapeTable etapes={stats?.etapesSortie ?? []} loading={loading} />
           </div>
 
           <div className="fr-mt-4w">
