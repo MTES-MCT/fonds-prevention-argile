@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { clesImagesFixes } from "@/features/seo/services/image-partage.service";
 import { listerFichiers } from "@/shared/testing/server-exports";
 
-import { listerPagesAControler } from "./(main)/apercus-partage/pages-a-controler";
+import { listerPagesALaDemande, listerPagesAControler } from "./(main)/apercus-partage/pages-a-controler";
 
 const RACINE = join(process.cwd(), "src/app");
 const ZONES_PUBLIQUES = ["(main)", "(tunnel)"];
@@ -107,7 +107,7 @@ describe("page de prévisualisation des aperçus", () => {
   });
 
   it("ne liste aucune page deux fois", () => {
-    const chemins = listerPagesAControler().flatMap((groupe) => groupe.chemins);
+    const chemins = [...listerPagesAControler(), ...listerPagesALaDemande()].flatMap((groupe) => groupe.chemins);
     expect(chemins.length).toBe(new Set(chemins).size);
   });
 });

@@ -5,7 +5,7 @@ import { ApercusPartage } from "@/features/seo/components/ApercusPartage";
 import { APERCUS_PARTAGE_URL, estApercusPartageActif } from "@/shared/seo/apercus-disponibilite";
 import { construireMetadata } from "@/shared/seo/metadata";
 
-import { listerPagesAControler } from "./pages-a-controler";
+import { listerPagesAControler, listerPagesALaDemande } from "./pages-a-controler";
 
 export const metadata: Metadata = construireMetadata({
   titre: "Aperçus de partage",
@@ -27,9 +27,9 @@ export default function ApercusPartagePage() {
       </p>
       <p className="fr-text--sm fr-mb-4w">
         Page réservée à la recette, absente de la production. Les pages de territoire sortent d'un même gabarit : un
-        exemple de chaque est contrôlé, le champ ci-dessous permet d'en vérifier d'autres.
+        exemple de chaque est contrôlé d'office, la liste déroulante propose les autres départements.
       </p>
-      <ApercusPartage groupes={listerPagesAControler()} />
+      <ApercusPartage aLaDemande={listerPagesALaDemande()} groupes={listerPagesAControler()} />
     </div>
   );
 }

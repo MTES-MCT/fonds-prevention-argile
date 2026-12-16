@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { adresseLocale, controlerApercu, controlerPoidsImage, extraireApercu } from "./apercu-partage";
+import { adresseLocale, controlerApercu, controlerPoidsImage, extraireApercu, nomDePage } from "./apercu-partage";
 
 const DESCRIPTION = "Chiffres clés du fonds de prévention argile depuis son lancement, mis à jour chaque heure.";
 
@@ -103,6 +103,22 @@ describe("controlerApercu", () => {
     expect(messages(page(`${COMPLETE}<meta name="robots" content="noindex, nofollow"/>`))).toEqual([
       "info : Page exclue des moteurs de recherche (noindex)",
     ]);
+  });
+});
+
+describe("nomDePage", () => {
+  it("lit le titre d'onglet et en retire le nom du site", () => {
+    const { titrePage } = extraireApercu(page("").replace("Statistiques", "Statistiques | Fonds Prévention Argile"));
+    expect(titrePage).toBe("Statistiques | Fonds Prévention Argile");
+    expect(nomDePage(titrePage)).toBe("Statistiques");
+  });
+
+  it("garde un titre sans nom de site et rend null sans titre", () => {
+    expect(nomDePage("Fonds Prévention Argile : une aide de l'État")).toBe(
+      "Fonds Prévention Argile : une aide de l'État"
+    );
+    expect(nomDePage(null)).toBeNull();
+    expect(extraireApercu("<html><head></head><body></body></html>").titrePage).toBeNull();
   });
 });
 

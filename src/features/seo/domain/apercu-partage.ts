@@ -1,4 +1,5 @@
 export interface ApercuPartage {
+  titrePage: string | null;
   titre: string | null;
   description: string | null;
   image: string | null;
@@ -35,6 +36,7 @@ export function extraireApercu(html: string): ApercuPartage {
   const nombre = (valeur: string | null) => (valeur && /^\d+$/.test(valeur) ? Number(valeur) : null);
 
   return {
+    titrePage: page.title.trim() || null,
     titre: meta("property", "og:title"),
     description: meta("property", "og:description"),
     image: meta("property", "og:image"),
@@ -48,6 +50,12 @@ export function extraireApercu(html: string): ApercuPartage {
     carteTwitter: meta("name", "twitter:card"),
     robots: meta("name", "robots"),
   };
+}
+
+// Le nom du site suit chaque titre d'onglet : seul ce qui le précède nomme la page.
+export function nomDePage(titrePage: string | null): string | null {
+  const nom = titrePage?.split(" | ")[0]?.trim();
+  return nom || null;
 }
 
 function cheminDe(adresse: string): string | null {

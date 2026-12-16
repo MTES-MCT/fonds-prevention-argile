@@ -35,6 +35,20 @@ function exemplesTerritoires(): { rga: string[]; kit: string[] } {
   };
 }
 
+// Les autres départements : proposés dans la liste déroulante, lus seulement une fois choisis.
+export function listerPagesALaDemande(): GroupePages[] {
+  const autres = getAllDepartements().slice(1);
+  const kits = autres.flatMap((departement) => departementParCode(departement.code) ?? []);
+
+  return [
+    {
+      titre: "Risque argile, autres départements",
+      chemins: autres.map((departement) => `/rga/departement/${departement.slug}`),
+    },
+    { titre: "Kit de communication, autres départements", chemins: kits.map((kit) => urlKitTerritoire(kit)) },
+  ].filter((groupe) => groupe.chemins.length > 0);
+}
+
 // `garde-opengraph.test.ts` échoue si une page publique à adresse fixe manque ici.
 export function listerPagesAControler(): GroupePages[] {
   const exemples = exemplesTerritoires();

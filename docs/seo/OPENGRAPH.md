@@ -70,8 +70,9 @@ disparaît.
   1200 × 630, texte alternatif, `og:url` égal au canonique, carte X, poids de l'image sous 300 Ko.
 - Trois niveaux : « À corriger » (un élément manque ou se contredit), « À revoir » (longueur, poids), « À savoir »
   (page hors moteurs, aperçu qui renvoie volontairement vers une autre page).
-- Les pages de territoire sortent d'un même gabarit : un exemple de chaque est listé, le champ « Contrôler une autre
-  page » en vérifie d'autres par leur chemin.
+- Chaque carte s'ouvre sur le nom de la page et son lien, qui l'ouvre dans un nouvel onglet.
+- Les pages de territoire sortent d'un même gabarit : un exemple de chaque est lu d'office. La liste déroulante « Page à
+  contrôler » isole une page et propose les autres départements, lus au moment du choix.
 - La liste vit dans `app/(main)/apercus-partage/pages-a-controler.ts` ; le test méta échoue si une page publique à
   adresse fixe y manque.
 
