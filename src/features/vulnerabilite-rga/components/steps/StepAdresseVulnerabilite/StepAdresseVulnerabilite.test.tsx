@@ -10,7 +10,10 @@ vi.mock("@/shared/adapters/ban/ban.adapter", async (importOriginal) => ({
   searchAddress: ban.searchAddress,
 }));
 
-const carte = vi.hoisted(() => ({ initialRnbId: undefined as string | undefined }));
+const carte = vi.hoisted(() => ({
+  initialRnbId: undefined as string | undefined,
+  batiment: {} as Record<string, unknown>,
+}));
 
 vi.mock("@/features/rga-map", () => ({
   ALEA_COLORS: { fort: "#F09790", moyen: "#F6D396", faible: "#F8F775", nul: "transparent" },
@@ -32,6 +35,7 @@ vi.mock("@/features/rga-map", () => ({
             lon: 1.68,
             adresse: "97 Rue de Notz 36000 Châteauroux",
             aleaArgiles: "fort",
+            ...carte.batiment,
           })
         }>
         Cliquer le bâtiment
@@ -53,11 +57,13 @@ const ADRESSE_PARTAGEE = {
 };
 
 const props = { numeroEtape: 1, totalEtapes: 12, canGoBack: true, onBack: () => {} };
+const MENTION_PARCELLE = /Nous retenons la zone la plus exposée de la parcelle/;
 
 describe("StepAdresseVulnerabilite : adresse reprise du simulateur d'éligibilité", () => {
   beforeEach(() => {
     useAdresseChoisieStore.getState().oublier();
     carte.initialRnbId = undefined;
+    carte.batiment = {};
   });
 
   it("préremplit l'adresse et présélectionne le bâtiment sur la carte", () => {
@@ -84,6 +90,27 @@ describe("StepAdresseVulnerabilite : adresse reprise du simulateur d'éligibilit
 
     expect(onSubmit.mock.calls[0][0].adresse).toMatchObject({ rnb: "RNB1", aleaRga: "fort", codeDepartement: "36" });
     expect(useAdresseChoisieStore.getState().adresse).toMatchObject({ rnb: "RNB1", codeEpci: "243600327" });
+  });
+
+  it("explique l'aléa quand la parcelle l'a relevé au-dessus de celui du bâtiment", () => {
+    useAdresseChoisieStore.getState().memoriser(ADRESSE_PARTAGEE);
+    carte.batiment = { aleaReleveParParcelle: true, aleaAuPoint: "moyen" };
+    render(<StepAdresseVulnerabilite {...props} onSubmit={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Cliquer le bâtiment" }));
+
+    expect(screen.getByText(MENTION_PARCELLE)).toHaveTextContent(
+      "Votre bâtiment est en zone d'aléa moyen, mais votre parcelle touche une zone d'aléa fort."
+    );
+  });
+
+  it("ne dit rien quand la parcelle tient dans la zone du bâtiment", () => {
+    useAdresseChoisieStore.getState().memoriser(ADRESSE_PARTAGEE);
+    render(<StepAdresseVulnerabilite {...props} onSubmit={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Cliquer le bâtiment" }));
+
+    expect(screen.queryByText(MENTION_PARCELLE)).not.toBeInTheDocument();
   });
 
   describe("test fait par un agent pour le compte d'un demandeur", () => {
