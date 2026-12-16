@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import { useRgaMap } from "../hooks/useRgaMap";
 import { useRgaMapMarker } from "../hooks/useRgaMapMarker";
 import { useRgaBuildingSelection } from "../hooks/useRgaBuildingSelection";
+import { useRgaParcelle } from "../hooks/useRgaParcelle";
 import type { RgaMapProps } from "../domain/types";
 import { estCartePrete } from "../domain/chargement-carte";
 import type { BuildingData } from "@/shared/services/bdnb";
@@ -81,6 +82,11 @@ export function RgaMap({
     zoom,
   });
 
+  // Pendant le chargement d'un autre bâtiment, le contour de l'ancien ne dit plus rien.
+  const contourParcelle = isLoading ? null : (buildingData?.contourParcelle ?? null);
+  const [parcelleVisible, setParcelleVisible] = useState(true);
+  useRgaParcelle({ map, contour: contourParcelle, visible: parcelleVisible });
+
   useEffect(() => {
     if (webglIndisponible) onCarteIndisponible?.();
   }, [webglIndisponible, onCarteIndisponible]);
@@ -138,6 +144,22 @@ export function RgaMap({
         aria-label="Carte des zones d'aléa retrait-gonflement des argiles"
         role="application"
       />
+      {contourParcelle && (
+        <button
+          type="button"
+          className="fr-btn fr-btn--sm fr-btn--tertiary"
+          onClick={() => setParcelleVisible((visible) => !visible)}
+          style={{
+            position: "absolute",
+            top: `calc(${padding} + 0.5rem)`,
+            left: `calc(${padding} + 0.5rem)`,
+            zIndex: 1,
+            // En ligne : le fond transparent du bouton tertiaire DSFR l'emporte sur une classe utilitaire.
+            backgroundColor: "var(--background-default-grey)",
+          }}>
+          {parcelleVisible ? "Masquer la parcelle" : "Afficher la parcelle"}
+        </button>
+      )}
       {overlayText && (
         <div
           role="status"
