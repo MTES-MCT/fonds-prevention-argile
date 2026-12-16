@@ -56,6 +56,9 @@ export interface BuildingData {
   /** true si l'aléa retenu est celui de la parcelle, plus fort que celui du point cliqué (ADR-0057). */
   aleaReleveParParcelle?: boolean;
 
+  /** Aléa sous le point cliqué seul, pour dire à l'usager d'où part le relèvement. */
+  aleaAuPoint?: BdnbAleaArgile;
+
   /** Contour de la parcelle qui a servi au calcul de l'aléa, pour la carte ; jamais enregistré. */
   contourParcelle?: GeometrieParcelle | null;
 }
@@ -63,6 +66,7 @@ export interface BuildingData {
 interface AleaRga2026 {
   alea: BdnbAleaArgile;
   releveParParcelle: boolean;
+  aleaAuPoint: BdnbAleaArgile;
   contourParcelle: GeometrieParcelle | null;
 }
 
@@ -101,6 +105,7 @@ export async function getBuildingDataByRnbId(
     if (aleaDetermine) {
       buildingData.aleaArgiles = aleaDetermine.alea;
       buildingData.aleaReleveParParcelle = aleaDetermine.releveParParcelle;
+      buildingData.aleaAuPoint = aleaDetermine.aleaAuPoint;
       buildingData.contourParcelle = aleaDetermine.contourParcelle;
     }
     return buildingData;
@@ -146,6 +151,7 @@ function buildDonneesIndisponibles(
     donneesIndisponibles: true,
     aleaIndetermine: aleaDetermine === null,
     aleaReleveParParcelle: aleaDetermine?.releveParParcelle,
+    aleaAuPoint: aleaDetermine?.aleaAuPoint,
     contourParcelle: aleaDetermine?.contourParcelle,
   };
 }
@@ -208,6 +214,7 @@ async function fetchRga2026Alea(lat: number, lon: number): Promise<AleaRga2026> 
   return {
     alea,
     releveParParcelle: data.aleaAuPoint !== undefined && alea !== data.aleaAuPoint,
+    aleaAuPoint: data.aleaAuPoint ?? null,
     contourParcelle: estContourParcelle(data.contourParcelle) ? data.contourParcelle : null,
   };
 }

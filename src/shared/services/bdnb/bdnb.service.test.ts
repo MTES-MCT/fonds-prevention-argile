@@ -45,6 +45,7 @@ describe("getBuildingDataByRnbId", () => {
 
     expect(result.aleaArgiles).toBe(reponse.alea);
     expect(result.aleaReleveParParcelle).toBe(releve);
+    expect(result.aleaAuPoint).toBe(reponse.aleaAuPoint);
   });
 
   it.each([
