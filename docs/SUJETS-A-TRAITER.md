@@ -175,6 +175,19 @@ produit : le code est simple une fois la définition choisie.
 - **À décider aussi** : une durée de conservation. La table grossit d'environ 14 000 lignes par mois, sans
   purge ; rien d'urgent, les agrégats se calculent en SQL sur deux index.
 
+### Simulations d'éligibilité : abandons en cours de route, écart au plafond de revenus
+
+- **Constat** : l'onglet Simulations ne compte que les simulations arrivées à un résultat. Un visiteur qui
+  ferme le simulateur avant n'y figure pas, et pour les revenus seule la taille du foyer est connue.
+- **Piste, abandons** : afficher par question les visites arrivées (évènements Matomo `simulateur_step_*`,
+  envoyés à l'arrivée sur l'étape) à côté des éliminations de la table ; l'écart estime les abandons.
+  Ordre de grandeur seulement : Matomo compte des visites, la table des résultats.
+- **Piste, revenus** : enregistrer l'écart au plafond en tranches (moins de 10 % au-dessus, 10 à 30 %, plus),
+  calculé par le serveur avant de jeter le revenu, pour savoir combien de foyers un relèvement rattraperait.
+- **Préalable** : pour les abandons, quelques semaines de table à comparer à Matomo. Pour les revenus, un
+  arbitrage : la table ne garde aujourd'hui que la tranche (ADR-0059), et la colonne ne vaudrait que pour
+  les simulations futures.
+
 ### Lenteurs Matomo : ce qui reste après les rapports par dimension
 
 - **Constat** (mesuré le 2026-11-16, amendements d'ADR-0033) : `VisitsSummary.get` en `period=range`, qui
