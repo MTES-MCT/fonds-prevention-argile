@@ -31,6 +31,8 @@ moyenne est en zone forte.
   parcelle : la règle ne peut que relever un aléa, jamais l'abaisser.
 - La même fonction sert au simulateur (`/api/rga/alea`) et à l'annotation « Vérification de la zone
   d'aléa » écrite dans Démarches Numériques, pour que la DDT lise la zone qui a fondé l'éligibilité.
+- La carte dessine le contour de la parcelle lue (`useRgaParcelle`), avec un bouton pour le masquer :
+  la route le renvoie avec l'aléa. Il n'est ni enregistré dans la simulation ni envoyé à DN.
 
 ## Options envisagées
 
@@ -69,11 +71,15 @@ moyenne est en zone forte.
 ### Négatives / Risques
 
 - **La carte peut contredire le badge** : bâtiment sur fond orange, badge « aléa fort ». L'écran
-  d'adresse le dit en une ligne (`aleaReleveParParcelle`).
+  d'adresse le dit en une ligne (`aleaReleveParParcelle`), et le contour dessiné montre la parcelle
+  qui atteint la zone.
 - **Grande parcelle** : une maison peut être loin de la zone forte qui touche son terrain (10 % des
   parcelles relevées dépassent 3 300 m²). Assumé.
 - **Une seule parcelle** : celle sous le point. Une propriété faite de plusieurs parcelles n'est pas
-  réunie.
+  réunie. Cas relevé en recette le 16 décembre 2026 à Blanzat (63) : une maison cadastrée sur sa
+  seule emprise (19 m², à 20 m de la zone forte) reste hors zone, alors que le terrain qui l'entoure,
+  une autre parcelle de 1 012 m², est à 35 % en zone forte. La limite ne fait que manquer un
+  relèvement, jamais abaisser un aléa ; la suite est dans `docs/SUJETS-A-TRAITER.md`.
 - **Indisponibilité de l'API Carto** : le simulateur se replie en silence sur le point après 3 s au
   plus ; le même logement peut alors recevoir deux aléas à deux moments. Tracé par un `console.warn`,
   sans coordonnées. Le contrôle DN, lui, n'écrit pas une zone lue au point faute de cadastre (sauf
@@ -98,6 +104,7 @@ dossiers refusés pour zone non forte est reporté (`docs/SUJETS-A-TRAITER.md`).
 - `src/shared/adapters/cadastre/`, `src/shared/services/rga/rga-alea.service.ts`,
   `src/shared/database/repositories/rga-zones.repository.ts`
 - `src/app/api/rga/alea/route.ts`, `src/features/parcours/dossiers-ds/services/adresse-maison.service.ts`
+- `src/features/rga-map/hooks/useRgaParcelle.ts`, `src/features/rga-map/components/RgaMap.tsx`
 - [Import des zones d'aléa](../../scripts/import/rga-zones/ARCHITECTURE.md),
   [FLOW-AND-SYNC § 2.6.3](../parcours/FLOW-AND-SYNC.md)
 - API Carto cadastre : https://apicarto.ign.fr/api/doc/cadastre

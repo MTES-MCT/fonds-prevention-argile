@@ -9,6 +9,7 @@ export {
   RNB_SOURCE_LAYER,
   FLY_TO_DELAY,
   ALEA_COLORS,
+  CONTOUR_PARCELLE,
   MARKER_ICON_URL,
   MARKER_ICON_SIZE,
 } from "./rga-map.config";

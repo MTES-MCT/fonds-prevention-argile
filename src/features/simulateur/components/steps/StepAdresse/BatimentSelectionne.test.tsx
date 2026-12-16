@@ -3,18 +3,27 @@ import { render, screen } from "@testing-library/react";
 import type { BuildingData } from "@/shared/services/bdnb";
 import { BatimentSelectionne } from "./BatimentSelectionne";
 
-const MENTION = /à cheval sur plusieurs zones/;
+const MENTION = /Nous retenons la zone la plus exposée de la parcelle/;
 
 function batiment(surcharge: Partial<BuildingData>): BuildingData {
   return { adresse: "12 rue des Lilas 03400 Yzeure", aleaArgiles: "fort", ...surcharge } as BuildingData;
 }
 
 describe("BatimentSelectionne", () => {
-  it("explique un aléa plus fort que la couleur de la carte sous le bâtiment", () => {
-    render(<BatimentSelectionne batiment={batiment({ aleaReleveParParcelle: true })} adresseRecherchee="" />);
+  it.each([
+    [
+      "en zone moyenne",
+      "moyen",
+      "Votre bâtiment est en zone d'aléa moyen, mais votre parcelle touche une zone d'aléa fort.",
+    ],
+    ["hors zone", null, "Votre bâtiment est hors zone d'exposition, mais votre parcelle touche une zone d'aléa fort."],
+  ] as const)("nomme l'aléa du bâtiment (%s) et celui de la parcelle qui l'a relevé", (_cas, aleaAuPoint, phrase) => {
+    render(
+      <BatimentSelectionne batiment={batiment({ aleaReleveParParcelle: true, aleaAuPoint })} adresseRecherchee="" />
+    );
 
     expect(screen.getByText("ALÉA FORT")).toBeInTheDocument();
-    expect(screen.getByText(MENTION)).toBeInTheDocument();
+    expect(screen.getByText(MENTION)).toHaveTextContent(phrase);
   });
 
   it("ne dit rien quand la parcelle tient dans une seule zone", () => {

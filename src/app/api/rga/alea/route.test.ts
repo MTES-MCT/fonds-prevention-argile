@@ -1,8 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
+const CONTOUR = vi.hoisted(() => ({
+  type: "Polygon",
+  coordinates: [
+    [
+      [1.69, 46.81],
+      [1.7, 46.81],
+      [1.7, 46.82],
+      [1.69, 46.81],
+    ],
+  ],
+}));
 vi.mock("@/shared/services/rga", () => ({
-  getAleaByCoordinates: vi.fn(async () => ({ alea: "fort", aleaAuPoint: "moyen" })),
+  getAleaByCoordinates: vi.fn(async () => ({ alea: "fort", aleaAuPoint: "moyen", contourParcelle: CONTOUR })),
 }));
 
 import { getAleaByCoordinates } from "@/shared/services/rga";
@@ -17,10 +28,10 @@ describe("GET /api/rga/alea", () => {
     reinitialiserDebits();
   });
 
-  it("coordonnées valides → aléa de la parcelle et aléa du point", async () => {
+  it("coordonnées valides → aléa de la parcelle, aléa du point et contour de la parcelle", async () => {
     const reponse = await appeler("?lat=46.81&lon=1.69");
 
-    expect(await reponse.json()).toEqual({ alea: "fort", aleaAuPoint: "moyen" });
+    expect(await reponse.json()).toEqual({ alea: "fort", aleaAuPoint: "moyen", contourParcelle: CONTOUR });
     expect(getAleaByCoordinates).toHaveBeenCalledWith(46.81, 1.69);
   });
 

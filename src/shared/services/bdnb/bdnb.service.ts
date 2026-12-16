@@ -5,6 +5,7 @@ import {
   type BdnbBatimentGroupeComplet,
   type BdnbAleaArgile,
 } from "@/shared/adapters/bdnb";
+import type { GeometrieParcelle } from "@/shared/adapters/cadastre";
 
 /**
  * Données bâtiment enrichies pour l'application
@@ -54,11 +55,19 @@ export interface BuildingData {
 
   /** true si l'aléa retenu est celui de la parcelle, plus fort que celui du point cliqué (ADR-0057). */
   aleaReleveParParcelle?: boolean;
+
+  /** Aléa sous le point cliqué seul, pour dire à l'usager d'où part le relèvement. */
+  aleaAuPoint?: BdnbAleaArgile;
+
+  /** Contour de la parcelle qui a servi au calcul de l'aléa, pour la carte ; jamais enregistré. */
+  contourParcelle?: GeometrieParcelle | null;
 }
 
 interface AleaRga2026 {
   alea: BdnbAleaArgile;
   releveParParcelle: boolean;
+  aleaAuPoint: BdnbAleaArgile;
+  contourParcelle: GeometrieParcelle | null;
 }
 
 /**
@@ -96,6 +105,8 @@ export async function getBuildingDataByRnbId(
     if (aleaDetermine) {
       buildingData.aleaArgiles = aleaDetermine.alea;
       buildingData.aleaReleveParParcelle = aleaDetermine.releveParParcelle;
+      buildingData.aleaAuPoint = aleaDetermine.aleaAuPoint;
+      buildingData.contourParcelle = aleaDetermine.contourParcelle;
     }
     return buildingData;
   }
@@ -140,6 +151,8 @@ function buildDonneesIndisponibles(
     donneesIndisponibles: true,
     aleaIndetermine: aleaDetermine === null,
     aleaReleveParParcelle: aleaDetermine?.releveParParcelle,
+    aleaAuPoint: aleaDetermine?.aleaAuPoint,
+    contourParcelle: aleaDetermine?.contourParcelle,
   };
 }
 
@@ -198,7 +211,19 @@ async function fetchRga2026Alea(lat: number, lon: number): Promise<AleaRga2026> 
   }
   const data = await response.json();
   const alea: BdnbAleaArgile = data.alea ?? null;
-  return { alea, releveParParcelle: data.aleaAuPoint !== undefined && alea !== data.aleaAuPoint };
+  return {
+    alea,
+    releveParParcelle: data.aleaAuPoint !== undefined && alea !== data.aleaAuPoint,
+    aleaAuPoint: data.aleaAuPoint ?? null,
+    contourParcelle: estContourParcelle(data.contourParcelle) ? data.contourParcelle : null,
+  };
+}
+
+// La carte ne reçoit qu'un polygone : toute autre réponse la laisserait sans couche, sans erreur.
+function estContourParcelle(valeur: unknown): valeur is GeometrieParcelle {
+  if (typeof valeur !== "object" || valeur === null) return false;
+  const { type, coordinates } = valeur as { type?: unknown; coordinates?: unknown };
+  return (type === "Polygon" || type === "MultiPolygon") && Array.isArray(coordinates);
 }
 
 /**
