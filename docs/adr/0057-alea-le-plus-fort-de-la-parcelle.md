@@ -73,7 +73,10 @@ moyenne est en zone forte.
 - **Grande parcelle** : une maison peut être loin de la zone forte qui touche son terrain (10 % des
   parcelles relevées dépassent 3 300 m²). Assumé.
 - **Une seule parcelle** : celle sous le point. Une propriété faite de plusieurs parcelles n'est pas
-  réunie.
+  réunie. Cas relevé en recette le 16 décembre 2026 à Blanzat (63) : une maison cadastrée sur sa
+  seule emprise (19 m², à 20 m de la zone forte) reste hors zone, alors que le terrain qui l'entoure,
+  une autre parcelle de 1 012 m², est à 35 % en zone forte. La limite ne fait que manquer un
+  relèvement, jamais abaisser un aléa ; la suite est dans `docs/SUJETS-A-TRAITER.md`.
 - **Indisponibilité de l'API Carto** : le simulateur se replie en silence sur le point après 3 s au
   plus ; le même logement peut alors recevoir deux aléas à deux moments. Tracé par un `console.warn`,
   sans coordonnées. Le contrôle DN, lui, n'écrit pas une zone lue au point faute de cadastre (sauf

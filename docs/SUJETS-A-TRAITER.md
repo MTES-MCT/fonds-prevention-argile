@@ -308,8 +308,21 @@ la PR qui a posé l'inventaire ; chacune se corrige seule une fois la définitio
   est à cheval sur plusieurs zones, sans le montrer. La route ne rend pas le contour ; l'afficher
   demande de le renvoyer au navigateur et d'ajouter une couche à la carte.
 - **Le simulateur de vulnérabilité** (`AleaBadgeDisplay`) applique la règle sans afficher la mention.
-- **Une propriété de plusieurs parcelles** n'est lue que sur celle du point cliqué. À reprendre si
-  des demandeurs le signalent ; l'unité foncière n'est pas une donnée ouverte simple à interroger.
+
+### Maison cadastrée à part de son terrain
+
+- **Constat** : la règle ne lit que la parcelle sous le point cliqué. Relevé en recette le 16 décembre
+  2026 à Blanzat (63) : une maison cadastrée sur sa seule emprise (19 m², à 20 m de la zone forte)
+  sort hors zone, alors que le terrain qui l'entoure, une autre parcelle de 1 012 m², est à 35 % en
+  zone forte. Le fond de carte ne dessine pas les parcelles : le demandeur voit un seul terrain.
+- **Pourquoi c'est reporté** : la bonne notion est l'unité foncière (parcelles contiguës d'un même
+  propriétaire), qui n'est pas une donnée ouverte simple à interroger. Les deux contournements créent
+  leurs propres erreurs : étendre aux parcelles voisines relève l'aléa à cause du terrain du voisin
+  dans un centre-bourg fait de petites parcelles accolées, et un rayon autour du bâtiment a déjà été
+  écarté (ADR-0057, option C).
+- **Préalable** : mesurer la fréquence (maisons hors zone forte dont la parcelle fait moins de 50 m²
+  et touche une parcelle en zone forte, sur les cinq communes de l'ADR), puis un arbitrage métier :
+  garder la parcelle seule, ou définir une règle pour ces maisons.
 
 ### Mesurer les replis sur le point
 
