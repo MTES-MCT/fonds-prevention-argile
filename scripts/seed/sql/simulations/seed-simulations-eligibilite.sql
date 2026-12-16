@@ -47,7 +47,8 @@ reponses AS (
     -- 8 % de maisons de moins de 15 ans, le reste étalé de 1900 à 2011.
     (CASE WHEN t.r_annee < 0.08 THEN 2012 + floor(t.r_annee / 0.08 * 14) ELSE 1900 + floor((t.r_annee - 0.08) / 0.92 * 112) END)::smallint
       AS annee_construction,
-    (CASE WHEN t.r_niveaux < 0.38 THEN 1 WHEN t.r_niveaux < 0.84 THEN 2 WHEN t.r_niveaux < 0.96 THEN 3 ELSE 4 END)::smallint
+    (CASE WHEN t.r_niveaux < 0.38 THEN 1 WHEN t.r_niveaux < 0.84 THEN 2 WHEN t.r_niveaux < 0.96 THEN 3
+          WHEN t.r_niveaux < 0.99 THEN 4 WHEN t.r_niveaux < 0.997 THEN 5 ELSE 6 END)::smallint
       AS niveaux,
     CASE
       WHEN t.r_etat < 0.35 THEN 'saine'
