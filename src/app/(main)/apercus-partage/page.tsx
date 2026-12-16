@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import { ApercusPartage } from "@/features/seo/components/ApercusPartage";
 import { APERCUS_PARTAGE_URL, estApercusPartageActif } from "@/shared/seo/apercus-disponibilite";
@@ -27,9 +28,12 @@ export default function ApercusPartagePage() {
       </p>
       <p className="fr-text--sm fr-mb-4w">
         Page réservée à la recette, absente de la production. Les pages de territoire sortent d'un même gabarit : un
-        exemple de chaque est contrôlé d'office, la liste déroulante propose les autres départements.
+        exemple de chaque est contrôlé d'office, le menu propose les autres départements, lus une fois choisis.
       </p>
-      <ApercusPartage aLaDemande={listerPagesALaDemande()} groupes={listerPagesAControler()} />
+      {/* Le composant lit la page choisie dans l'adresse : sans cette frontière, le rendu statique échoue. */}
+      <Suspense>
+        <ApercusPartage aLaDemande={listerPagesALaDemande()} groupes={listerPagesAControler()} />
+      </Suspense>
     </div>
   );
 }

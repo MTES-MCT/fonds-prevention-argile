@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   adresseLocale,
@@ -12,11 +13,7 @@ import {
   type ApercuPartage,
   type NiveauAlerte,
 } from "../domain/apercu-partage";
-
-export interface GroupeApercus {
-  titre: string;
-  chemins: string[];
-}
+import { MenuApercus, type GroupeApercus } from "./MenuApercus";
 
 type Resultat =
   | { etat: "chargement" }
@@ -143,115 +140,107 @@ function Carte({ chemin, resultat }: { chemin: string; resultat: Resultat }) {
 interface Props {
   /** Pages lues d'office à l'ouverture. */
   groupes: GroupeApercus[];
-  /** Pages proposées dans la liste déroulante, lues une fois choisies. */
+  /** Pages proposées dans le menu, lues une fois choisies. */
   aLaDemande: GroupeApercus[];
+}
+
+const PARAMETRE = "page";
+
+function estAReprendre(resultat: Resultat | undefined): boolean {
+  if (!resultat || resultat.etat === "chargement") return false;
+  return resultat.etat === "echec" || !resultat.alertes.every((alerte) => alerte.niveau === "info");
+}
+
+// En attendant le titre de la page : la fin de son chemin, plus courte dans le menu.
+function nomProvisoire(chemin: string): string {
+  return chemin === "/" ? "Accueil" : (chemin.split("/").pop() ?? chemin);
 }
 
 export function ApercusPartage({ groupes, aLaDemande }: Props) {
   const [resultats, setResultats] = useState<Record<string, Resultat>>({});
-  const [choix, setChoix] = useState("");
+  const demandes = useRef(new Set<string>());
+  const adresse = usePathname();
+  const demande = useSearchParams().get(PARAMETRE);
 
-  useEffect(() => {
-    let annule = false;
-    const file = groupes.flatMap((groupe) => groupe.chemins);
+  // Le paramètre ne désigne qu'une page de la liste : l'outil ne lit rien d'autre.
+  const tous = [...groupes, ...aLaDemande];
+  const choix = demande && tous.some((groupe) => groupe.chemins.includes(demande)) ? demande : null;
 
-    // Quelques pages à la fois : la lecture ne doit pas ressembler à une rafale pour le serveur.
+  // Quelques pages à la fois : la lecture ne doit pas ressembler à une rafale pour le serveur.
+  const lire = useCallback((chemins: string[]) => {
+    const file = chemins.filter((chemin) => !demandes.current.has(chemin));
+    file.forEach((chemin) => demandes.current.add(chemin));
+
     async function vider() {
-      for (let chemin = file.shift(); chemin !== undefined && !annule; chemin = file.shift()) {
+      for (let chemin = file.shift(); chemin !== undefined; chemin = file.shift()) {
         const resultat = await controlerPage(chemin);
-        if (!annule) setResultats((precedents) => ({ ...precedents, [chemin as string]: resultat }));
+        setResultats((precedents) => ({ ...precedents, [chemin as string]: resultat }));
       }
     }
     void Promise.all(Array.from({ length: EN_PARALLELE }, vider));
+  }, []);
 
-    return () => {
-      annule = true;
-    };
-  }, [groupes]);
-
-  async function choisir(chemin: string) {
-    setChoix(chemin);
-    const dOffice = groupes.some((groupe) => groupe.chemins.includes(chemin));
-    if (!chemin || dOffice || resultats[chemin]) return;
-    const resultat = await controlerPage(chemin);
-    setResultats((precedents) => ({ ...precedents, [chemin]: resultat }));
-  }
+  useEffect(() => {
+    lire([...(choix ? [choix] : []), ...groupes.flatMap((groupe) => groupe.chemins)]);
+  }, [choix, groupes, lire]);
 
   const dOffice = groupes.flatMap((groupe) => groupe.chemins);
   const lus = dOffice.flatMap((chemin) => resultats[chemin] ?? []);
-  const aReprendre = lus.filter(
-    (resultat) =>
-      resultat.etat === "echec" || (resultat.etat === "pret" && !resultat.alertes.every((a) => a.niveau === "info"))
-  ).length;
-  const libelle = (chemin: string) => {
-    const nom = nomConnu(resultats[chemin]);
-    return nom ? `${nom} (${chemin})` : chemin;
-  };
+  const nomDe = (chemin: string) => nomConnu(resultats[chemin]) ?? nomProvisoire(chemin);
 
   return (
-    <>
-      <p aria-live="polite" className="fr-text--lead">
-        {lus.length} page{lus.length > 1 ? "s" : ""} lue{lus.length > 1 ? "s" : ""} sur {dOffice.length}, {aReprendre} à
-        reprendre.
-      </p>
-
-      <div className="fr-mb-6w flex flex-wrap items-end gap-4">
-        <div className="fr-select-group fr-mb-0 grow max-w-3xl">
-          <label className="fr-label" htmlFor="page-apercu">
-            Page à contrôler
-            <span className="fr-hint-text">
-              Toutes les pages de la liste, ou une seule. Les autres départements sont lus au moment du choix.
-            </span>
-          </label>
-          <select
-            className="fr-select"
-            id="page-apercu"
-            onChange={(evenement) => void choisir(evenement.target.value)}
-            value={choix}>
-            <option value="">Toutes les pages</option>
-            {[...groupes, ...aLaDemande].map((groupe) => (
-              <optgroup key={groupe.titre} label={groupe.titre}>
-                {groupe.chemins.map((chemin) => (
-                  <option key={chemin} value={chemin}>
-                    {libelle(chemin)}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </div>
-        {choix ? (
-          <a
-            className="fr-btn fr-btn--secondary"
-            href={choix}
-            rel="noopener noreferrer"
-            target="_blank"
-            title={`Ouvrir ${choix} - nouvelle fenêtre`}>
-            Ouvrir la page
-          </a>
-        ) : null}
+    <div className="fr-grid-row fr-grid-row--gutters">
+      <div className="fr-col-12 fr-col-md-4 fr-col-lg-3">
+        <MenuApercus
+          aReprendre={(chemin) => estAReprendre(resultats[chemin])}
+          choix={choix}
+          groupes={tous}
+          lienVers={(chemin) => (chemin ? `${adresse}?${PARAMETRE}=${encodeURIComponent(chemin)}` : adresse)}
+          nomDe={nomDe}
+        />
       </div>
 
-      {choix ? (
-        <div className="fr-grid-row fr-grid-row--gutters fr-mb-6w">
-          <div className="fr-col-12 fr-col-md-8 fr-col-lg-6">
-            <Carte chemin={choix} resultat={resultats[choix] ?? EN_CHARGEMENT} />
-          </div>
-        </div>
-      ) : (
-        groupes.map((groupe) => (
-          <section className="fr-mb-6w" key={groupe.titre}>
-            <h2 className="fr-h4">{groupe.titre}</h2>
-            <div className="fr-grid-row fr-grid-row--gutters">
-              {groupe.chemins.map((chemin) => (
-                <div className="fr-col-12 fr-col-md-6 fr-col-lg-4" key={chemin}>
-                  <Carte chemin={chemin} resultat={resultats[chemin] ?? EN_CHARGEMENT} />
-                </div>
-              ))}
+      <div className="fr-col-12 fr-col-md-8 fr-col-lg-9">
+        {choix ? (
+          <>
+            <h2 className="fr-h3">{nomDe(choix)}</h2>
+            <p>
+              <a
+                className="fr-btn fr-btn--secondary"
+                href={choix}
+                rel="noopener noreferrer"
+                target="_blank"
+                title={`Ouvrir ${choix} - nouvelle fenêtre`}>
+                Ouvrir la page
+              </a>
+            </p>
+            <div className="fr-grid-row">
+              <div className="fr-col-12 fr-col-lg-8">
+                <Carte chemin={choix} resultat={resultats[choix] ?? EN_CHARGEMENT} />
+              </div>
             </div>
-          </section>
-        ))
-      )}
-    </>
+          </>
+        ) : (
+          <>
+            <p aria-live="polite" className="fr-text--lead">
+              {lus.length} page{lus.length > 1 ? "s" : ""} lue{lus.length > 1 ? "s" : ""} sur {dOffice.length},{" "}
+              {lus.filter(estAReprendre).length} à reprendre.
+            </p>
+            {groupes.map((groupe) => (
+              <section className="fr-mb-6w" key={groupe.titre}>
+                <h2 className="fr-h4">{groupe.titre}</h2>
+                <div className="fr-grid-row fr-grid-row--gutters">
+                  {groupe.chemins.map((chemin) => (
+                    <div className="fr-col-12 fr-col-lg-6" key={chemin}>
+                      <Carte chemin={chemin} resultat={resultats[chemin] ?? EN_CHARGEMENT} />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </>
+        )}
+      </div>
+    </div>
   );
 }

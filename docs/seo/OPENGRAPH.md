@@ -71,8 +71,10 @@ disparaît.
 - Trois niveaux : « À corriger » (un élément manque ou se contredit), « À revoir » (longueur, poids), « À savoir »
   (page hors moteurs, aperçu qui renvoie volontairement vers une autre page).
 - Chaque carte s'ouvre sur le nom de la page et son lien, qui l'ouvre dans un nouvel onglet.
-- Les pages de territoire sortent d'un même gabarit : un exemple de chaque est lu d'office. La liste déroulante « Page à
-  contrôler » isole une page et propose les autres départements, lus au moment du choix.
+- Un menu latéral liste les pages par rubrique. « Toutes les pages » donne la vue d'ensemble ; une page choisie
+  s'affiche seule, avec un bouton pour l'ouvrir, et son adresse (`?page=…`) se partage.
+- Les pages de territoire sortent d'un même gabarit : un exemple de chaque est lu d'office. Le menu propose les autres
+  départements, lus une fois choisis.
 - La liste vit dans `app/(main)/apercus-partage/pages-a-controler.ts` ; le test méta échoue si une page publique à
   adresse fixe y manque.
 
