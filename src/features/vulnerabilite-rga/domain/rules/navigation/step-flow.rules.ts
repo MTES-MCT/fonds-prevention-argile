@@ -6,6 +6,7 @@ import { VulnerabiliteStep } from "../../value-objects/vulnerabilite-step.enum";
 const STEP_ORDER: VulnerabiliteStep[] = [
   VulnerabiliteStep.INTRO,
   VulnerabiliteStep.ADRESSE,
+  VulnerabiliteStep.ETAT_MAISON,
   VulnerabiliteStep.PENTE_TERRAIN,
   VulnerabiliteStep.RESEAUX_ENTERRES,
   VulnerabiliteStep.GRAVIER_PROPRETE,

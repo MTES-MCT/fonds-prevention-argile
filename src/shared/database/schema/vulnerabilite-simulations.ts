@@ -17,6 +17,7 @@ export const vulnerabiliteSimulations = pgTable(
 
     codeDepartement: varchar("code_departement", { length: 3 }),
     aleaRga: varchar("alea_rga", { length: 16 }),
+    etatMaison: varchar("etat_maison", { length: 32 }),
 
     // Une colonne par critère répondu (pas un JSONB opaque) : simplifie et sécurise le
     // GROUP BY "répartition par réponse" côté service de stats.

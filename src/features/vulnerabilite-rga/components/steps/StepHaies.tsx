@@ -32,6 +32,7 @@ export function StepHaies({ initialValue, numeroEtape, totalEtapes, canGoBack, o
           label: "Proche des fondations (moins de 2 mètres), moyennement dense",
         },
         { value: "eloignees_peu_denses", label: "Éloignée des fondations et peu dense" },
+        { value: "aucune", label: "Pas de haie" },
         { value: "ne_sais_pas", label: "Je ne sais pas" },
       ]}
       selected={selected}

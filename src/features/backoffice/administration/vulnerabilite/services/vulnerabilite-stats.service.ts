@@ -23,6 +23,7 @@ import { PERIODES } from "@/features/backoffice/administration/tableau-de-bord/d
 import type { PeriodeId } from "@/features/backoffice/administration/tableau-de-bord/domain/types/tableau-de-bord.types";
 import { getGranulariteForPeriode } from "@/features/backoffice/administration/acquisition/services/matomo.service";
 import type {
+  FiltreEtatMaison,
   CritereReponsesStats,
   ReponseDistribution,
   VulnerabilitePointsMoyens,
@@ -98,18 +99,33 @@ function computePointsMoyens(rows: VulnerabiliteSimulation[]): VulnerabilitePoin
   ) as VulnerabilitePointsMoyens;
 }
 
+export function filtrerParEtatMaison(
+  rows: VulnerabiliteSimulation[],
+  filtre: FiltreEtatMaison
+): VulnerabiliteSimulation[] {
+  if (filtre === "tous") return rows;
+  if (filtre === "non_renseigne") return rows.filter((r) => !r.etatMaison);
+  return rows.filter((r) => r.etatMaison === filtre);
+}
+
 /**
  * Statistiques issues de la table anonyme `vulnerabilite_simulations` : total de simulations
  * terminées, répartition par réponse et points moyens par catégorie — Matomo ne sait pas calculer de moyenne
  * ni agréger des champs de formulaire, cf. ADR sur les stats du simulateur de vulnérabilité.
  */
-export async function getVulnerabiliteStatsBdd(periodeId: PeriodeId): Promise<VulnerabiliteStatsBdd> {
+export async function getVulnerabiliteStatsBdd(
+  periodeId: PeriodeId,
+  etatMaison: FiltreEtatMaison = "tous"
+): Promise<VulnerabiliteStatsBdd> {
   const { debut, fin } = getDateRange(periodeId);
   const granularite = getGranulariteForPeriode(periodeId);
   // « Depuis le début » part de 1970 : la série commence à la première simulation.
   const depuisLeDebut = debut.getTime() === 0;
   // Premier pas chargé en entier : tronqué, il creuserait le début de la courbe.
-  const rows = await vulnerabiliteSimulationsRepo.findSince(depuisLeDebut ? debut : debutDuPas(debut, granularite));
+  const rows = filtrerParEtatMaison(
+    await vulnerabiliteSimulationsRepo.findSince(depuisLeDebut ? debut : debutDuPas(debut, granularite)),
+    etatMaison
+  );
   const rowsPeriode = rows.filter((r) => r.createdAt >= debut);
   const dates = rows.map((r) => r.createdAt);
   const debutSerie = depuisLeDebut ? premiereDate(dates) : debut;

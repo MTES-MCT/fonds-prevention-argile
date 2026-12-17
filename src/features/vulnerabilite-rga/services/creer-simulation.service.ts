@@ -6,6 +6,7 @@ export async function creerSimulationVulnerabilite({ codeDepartement, reponses }
   return vulnerabiliteSimulationsRepo.create({
     codeDepartement,
     aleaRga: reponses.aleaRga ?? null,
+    etatMaison: reponses.etat_maison ?? null,
     penteTerrain: reponses.pente_terrain ?? null,
     reseauxEnterres: reponses.reseaux_enterres ?? null,
     gravierProprete: reponses.gravier_proprete ?? null,

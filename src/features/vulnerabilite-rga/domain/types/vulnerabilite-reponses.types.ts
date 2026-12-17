@@ -11,6 +11,12 @@ export interface VulnerabiliteAdresseReponses {
   aleaRga: ReponseAleaRga;
 }
 
+export type ReponseEtatMaison = "saine" | "tres_peu_endommagee" | "endommagee" | "tres_endommagee";
+
+export interface VulnerabiliteMaisonReponses {
+  etat_maison?: ReponseEtatMaison;
+}
+
 export type ReponsePenteTerrain = "plat" | "eloignee_facade" | "vers_facade_drainee" | "vers_facade" | "ne_sais_pas";
 export type ReponseReseauxEnterres = "eloignes" | "proches" | "sous_fondations" | "ne_sais_pas";
 export type ReponseGravierProprete = "absent" | "present_localise" | "present_tout_pourtour";
@@ -28,7 +34,8 @@ export interface VulnerabiliteEauxReponses {
 
 export type ReponseArbreProximite = "oui" | "non" | "ne_sais_pas";
 export type ReponseArbreEssence = "tres_agressif" | "moyennement_agressif" | "peu_agressif" | "ne_sais_pas";
-export type ReponseHaies = "eloignees_peu_denses" | "proches_moyennement_denses" | "proches_denses" | "ne_sais_pas";
+export type ReponseHaies =
+  "aucune" | "eloignees_peu_denses" | "proches_moyennement_denses" | "proches_denses" | "ne_sais_pas";
 export type ReponseVegetationPiedFacade = "absente" | "presente";
 
 export interface VulnerabiliteVegetationReponses {
@@ -49,6 +56,7 @@ export interface VulnerabiliteDiversReponses {
 /** Réponses collectées au fil du parcours, section par section (miroir de `PartialRGASimulationData`). */
 export interface PartialVulnerabiliteReponses {
   adresse?: VulnerabiliteAdresseReponses;
+  maison?: VulnerabiliteMaisonReponses;
   eaux?: VulnerabiliteEauxReponses;
   vegetation?: VulnerabiliteVegetationReponses;
   divers?: VulnerabiliteDiversReponses;

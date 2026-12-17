@@ -1,0 +1,1 @@
+ALTER TABLE "vulnerabilite_simulations" ADD COLUMN "etat_maison" varchar(32);

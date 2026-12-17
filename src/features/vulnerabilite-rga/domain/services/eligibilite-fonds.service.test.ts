@@ -45,4 +45,16 @@ describe("remplitCriteresEligibiliteFonds", () => {
     expect(remplitCriteresEligibiliteFonds(answers("36", "fort"))).toBe(false);
     expect(remplitCriteresEligibiliteFonds({})).toBe(false);
   });
+
+  it("faux pour une maison très endommagée, comme au simulateur d'éligibilité", () => {
+    const base = answers("36", "fort", "pas_mitoyen");
+    expect(remplitCriteresEligibiliteFonds({ ...base, maison: { etat_maison: "tres_endommagee" } })).toBe(false);
+    for (const etat of ["saine", "tres_peu_endommagee", "endommagee"] as const) {
+      expect(remplitCriteresEligibiliteFonds({ ...base, maison: { etat_maison: etat } }), etat).toBe(true);
+    }
+  });
+
+  it("vrai sans état renseigné : une simulation antérieure à la question n'en est pas exclue", () => {
+    expect(remplitCriteresEligibiliteFonds(answers("36", "fort", "pas_mitoyen"))).toBe(true);
+  });
 });

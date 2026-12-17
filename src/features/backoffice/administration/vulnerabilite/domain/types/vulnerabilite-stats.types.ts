@@ -1,6 +1,17 @@
 import type { GranulariteVisites } from "@/features/backoffice/administration/acquisition/domain/types/matomo.types";
 import type { CategorieAffichee } from "@/features/vulnerabilite-rga/domain/value-objects/grille-categorisation";
 
+/** « non_renseigne » : simulations antérieures à la question sur l'état de la maison. */
+export const FILTRES_ETAT_MAISON = [
+  "tous",
+  "saine",
+  "tres_peu_endommagee",
+  "endommagee",
+  "tres_endommagee",
+  "non_renseigne",
+] as const;
+export type FiltreEtatMaison = (typeof FILTRES_ETAT_MAISON)[number];
+
 export interface ReponseDistribution {
   reponse: string;
   label: string;

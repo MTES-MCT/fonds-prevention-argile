@@ -4,6 +4,7 @@
 export const VulnerabiliteStep = {
   INTRO: "intro",
   ADRESSE: "adresse",
+  ETAT_MAISON: "etat_maison",
   PENTE_TERRAIN: "pente_terrain",
   RESEAUX_ENTERRES: "reseaux_enterres",
   GRAVIER_PROPRETE: "gravier_proprete",
@@ -22,6 +23,7 @@ export type VulnerabiliteStep = (typeof VulnerabiliteStep)[keyof typeof Vulnerab
 /** Étapes numérotées (hors intro/résultat). */
 const ETAPES_NUMEROTEES: VulnerabiliteStep[] = [
   VulnerabiliteStep.ADRESSE,
+  VulnerabiliteStep.ETAT_MAISON,
   VulnerabiliteStep.PENTE_TERRAIN,
   VulnerabiliteStep.RESEAUX_ENTERRES,
   VulnerabiliteStep.GRAVIER_PROPRETE,

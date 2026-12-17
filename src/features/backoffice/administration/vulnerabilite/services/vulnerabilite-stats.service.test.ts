@@ -31,6 +31,7 @@ function makeRow(overrides: Partial<VulnerabiliteSimulation> = {}): Vulnerabilit
     createdAt: new Date(),
     codeDepartement: "36",
     aleaRga: "fort",
+    etatMaison: null,
     penteTerrain: "vers_facade_drainee",
     reseauxEnterres: null,
     gravierProprete: null,
@@ -226,6 +227,37 @@ describe("getVulnerabiliteStatsBdd", () => {
       eligiblesFonds: 1,
       sansDepartement: 0,
     });
+  });
+
+  it("n'inclut pas une maison très endommagée dans les éligibles au fonds", async () => {
+    vi.mocked(vulnerabiliteSimulationsRepo.findSince).mockResolvedValue([
+      makeRow({ mitoyennete: "pas_mitoyen", etatMaison: "tres_endommagee" }),
+      makeRow({ mitoyennete: "pas_mitoyen", etatMaison: "endommagee" }),
+    ]);
+
+    const { departements } = await getVulnerabiliteStatsBdd("30j");
+
+    expect(departements.eligiblesFonds).toBe(1);
+  });
+
+  it("filtre toutes les stats en base par état de la maison, non renseigné compris", async () => {
+    // Une minute avant l'appel : l'évolution exclut une ligne datée de la fin de la période.
+    const createdAt = new Date(Date.now() - 60_000);
+    vi.mocked(vulnerabiliteSimulationsRepo.findSince).mockResolvedValue([
+      makeRow({ createdAt, etatMaison: "saine" }),
+      makeRow({ createdAt, etatMaison: "endommagee" }),
+      makeRow({ createdAt, etatMaison: "endommagee", codeDepartement: "75" }),
+      makeRow({ createdAt, etatMaison: null }),
+    ]);
+
+    expect((await getVulnerabiliteStatsBdd("30j")).totalSimulations).toBe(4);
+
+    const endommagees = await getVulnerabiliteStatsBdd("30j", "endommagee");
+    expect(endommagees.totalSimulations).toBe(2);
+    expect(endommagees.departements.parDepartement.map((d) => d.codeDepartement)).toEqual(["36", "75"]);
+    expect(endommagees.evolution.points.reduce((somme, p) => somme + p.simulations, 0)).toBe(2);
+
+    expect((await getVulnerabiliteStatsBdd("30j", "non_renseigne")).totalSimulations).toBe(1);
   });
 });
 
