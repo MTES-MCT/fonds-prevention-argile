@@ -12,7 +12,8 @@ WITH tirages AS MATERIALIZED (
     random() AS r_age, random() AS r_weekend, random() AS r_dep, random() AS r_partenaire, random() AS r_connecte,
     random() AS r_type, random() AS r_zone, random() AS r_annee, random() AS r_niveaux, random() AS r_etat,
     random() AS r_mitoyen, random() AS r_indemnise, random() AS r_catnat, random() AS r_assure,
-    random() AS r_proprietaire, random() AS r_tranche, random() AS r_personnes
+    random() AS r_proprietaire, random() AS r_tranche, random() AS r_personnes,
+    random() AS r_commune, random() AS r_sans_commune
   FROM generate_series(1, 6000) AS n
 ),
 -- Les onze départements pilotes pèsent 70 % ; le reste donne le motif « département hors expérimentation ».
@@ -28,12 +29,40 @@ departements_cumules AS (
     sum(poids) OVER (ORDER BY code)::float / sum(poids) OVER () AS seuil
   FROM departements
 ),
+-- Quelques communes réelles par département : la préfecture pèse le plus, les petites communes ont une poignée de lignes.
+communes (dep, code, nom, poids) AS (
+  VALUES
+    ('59', '59350', 'Lille', 30), ('59', '59512', 'Roubaix', 14), ('59', '59599', 'Tourcoing', 12),
+    ('59', '59183', 'Dunkerque', 12), ('59', '59606', 'Valenciennes', 10), ('59', '59122', 'Cambrai', 8),
+    ('54', '54395', 'Nancy', 30), ('54', '54329', 'Lunéville', 10), ('54', '54528', 'Toul', 8),
+    ('63', '63113', 'Clermont-Ferrand', 30), ('63', '63300', 'Riom', 10), ('63', '63178', 'Issoire', 8),
+    ('24', '24322', 'Périgueux', 20), ('24', '24037', 'Bergerac', 14),
+    ('81', '81004', 'Albi', 20), ('81', '81065', 'Castres', 16),
+    ('36', '36044', 'Châteauroux', 30), ('36', '36088', 'Issoudun', 10), ('36', '36063', 'Déols', 6),
+    ('36', '36159', 'Le Poinçonnet', 3), ('36', '36005', 'Ardentes', 1),
+    ('47', '47001', 'Agen', 20), ('47', '47323', 'Villeneuve-sur-Lot', 10), ('47', '47157', 'Marmande', 8),
+    ('03', '03190', 'Moulins', 12), ('03', '03185', 'Montluçon', 14), ('03', '03310', 'Vichy', 12),
+    ('82', '82121', 'Montauban', 1), ('32', '32013', 'Auch', 1),
+    ('04', '04070', 'Digne-les-Bains', 2), ('04', '04112', 'Manosque', 3),
+    ('75', '75056', 'Paris', 1), ('33', '33063', 'Bordeaux', 1), ('31', '31555', 'Toulouse', 1),
+    ('13', '13055', 'Marseille', 1), ('69', '69123', 'Lyon', 1), ('44', '44109', 'Nantes', 1),
+    ('45', '45234', 'Orléans', 1), ('86', '86194', 'Poitiers', 1), ('18', '18033', 'Bourges', 1),
+    ('37', '37261', 'Tours', 1), ('2A', '2A004', 'Ajaccio', 1), ('974', '97411', 'Saint-Denis', 1)
+),
+communes_cumulees AS (
+  SELECT dep, code, nom,
+    sum(poids) OVER (PARTITION BY dep ORDER BY code)::float / sum(poids) OVER (PARTITION BY dep) AS seuil
+  FROM communes
+),
 reponses AS (
   SELECT t.n,
     (now() AT TIME ZONE 'UTC') - (400 * (1 - power(t.r_age, 1.0 / 3))) * interval '1 day' AS date_brute,
     t.r_weekend,
     d.code AS code_departement,
     d.pilote,
+    -- 3 % sans commune, comme les lignes enregistrées avant la colonne.
+    CASE WHEN t.r_sans_commune >= 0.03 THEN c.code END AS code_commune,
+    CASE WHEN t.r_sans_commune >= 0.03 THEN c.nom END AS nom_commune,
     CASE WHEN t.r_partenaire < 0.09 THEN 'maif' WHEN t.r_partenaire < 0.15 THEN 'maisons-sans-fissures' END AS partenaire,
     t.r_connecte < 0.06 AS connecte,
     CASE WHEN t.r_type < 0.12 THEN 'appartement' ELSE 'maison' END AS type_logement,
@@ -77,6 +106,9 @@ reponses AS (
   CROSS JOIN LATERAL (
     SELECT c.code, c.pilote FROM departements_cumules c WHERE c.seuil > t.r_dep ORDER BY c.seuil LIMIT 1
   ) d
+  LEFT JOIN LATERAL (
+    SELECT cc.code, cc.nom FROM communes_cumulees cc WHERE cc.dep = d.code AND cc.seuil > t.r_commune ORDER BY cc.seuil LIMIT 1
+  ) c ON true
 ),
 verdicts AS (
   SELECT r.*,
@@ -98,7 +130,7 @@ verdicts AS (
   FROM reponses r
 )
 INSERT INTO simulations_eligibilite (
-  id, created_at, code_departement, partenaire, connecte, eligible, raison, etape_sortie,
+  id, created_at, code_departement, code_commune, nom_commune, partenaire, connecte, eligible, raison, etape_sortie,
   type_logement, zone_exposition, annee_construction, niveaux, etat_maison, mitoyen, indemnise,
   demande_catnat_en_cours, assure, proprietaire_occupant, tranche_revenu, personnes
 )
@@ -107,6 +139,8 @@ SELECT
   -- Près d'une simulation du week-end sur deux est reculée de deux jours : samedi vers jeudi, dimanche vers vendredi.
   CASE WHEN extract(isodow FROM v.date_brute) >= 6 AND v.r_weekend < 0.45 THEN v.date_brute - interval '2 days' ELSE v.date_brute END,
   v.code_departement,
+  v.code_commune,
+  v.nom_commune,
   v.partenaire,
   v.connecte,
   v.sortie = 13,
