@@ -1,11 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { checkBackofficePermission } from "@/features/auth/permissions/services/permissions.service";
+import { checkBackofficePermission, checkRoleAccess } from "@/features/auth/permissions/services/permissions.service";
 import { BackofficePermission } from "@/features/auth/permissions/domain/value-objects/rbac-permissions";
+import { UserRole } from "@/shared/domain/value-objects";
+import { getSimulationsParCommune } from "../services/simulations-communes.service";
 import { getSimulationsEligibiliteStats } from "../services/simulations-stats.service";
-import { getSimulationsEligibiliteStatsAction } from "./simulations-stats.actions";
+import { getSimulationsEligibiliteStatsAction, getSimulationsParCommuneAction } from "./simulations-stats.actions";
 
-vi.mock("@/features/auth/permissions/services/permissions.service", () => ({ checkBackofficePermission: vi.fn() }));
+vi.mock("@/features/auth/permissions/services/permissions.service", () => ({
+  checkBackofficePermission: vi.fn(),
+  checkRoleAccess: vi.fn(),
+}));
 vi.mock("../services/simulations-stats.service", () => ({ getSimulationsEligibiliteStats: vi.fn() }));
+vi.mock("../services/simulations-communes.service", () => ({ getSimulationsParCommune: vi.fn() }));
 
 const permission = vi.mocked(checkBackofficePermission);
 const lire = vi.mocked(getSimulationsEligibiliteStats);
@@ -56,5 +62,48 @@ describe("getSimulationsEligibiliteStatsAction", () => {
       error: "Une erreur est survenue lors de la lecture des statistiques.",
     });
     error.mockRestore();
+  });
+});
+
+describe("getSimulationsParCommuneAction", () => {
+  const role = vi.mocked(checkRoleAccess);
+  const lireCommunes = vi.mocked(getSimulationsParCommune);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    role.mockResolvedValue({ hasAccess: true } as Awaited<ReturnType<typeof checkRoleAccess>>);
+    lireCommunes.mockResolvedValue({ communes: [], sansCommune: 0 });
+  });
+
+  it("n'admet que l'administrateur et le super-administrateur", async () => {
+    await getSimulationsParCommuneAction("30j");
+
+    expect(role).toHaveBeenCalledWith([UserRole.SUPER_ADMINISTRATEUR, UserRole.ADMINISTRATEUR]);
+  });
+
+  it("autre rôle (AMO, Aller-vers, analyste, demandeur) → refus, sans lecture en base", async () => {
+    role.mockResolvedValue({ hasAccess: false } as Awaited<ReturnType<typeof checkRoleAccess>>);
+
+    const resultat = await getSimulationsParCommuneAction("30j", "36");
+
+    expect(resultat.success).toBe(false);
+    expect(lireCommunes).not.toHaveBeenCalled();
+    // La permission de statistiques, ouverte à tout agent, ne suffit pas à ouvrir le détail par commune.
+    expect(vi.mocked(checkBackofficePermission)).not.toHaveBeenCalled();
+  });
+
+  it("transmet période, département et partenaire validés", async () => {
+    const resultat = await getSimulationsParCommuneAction("90j", "36", "maif");
+
+    expect(resultat).toEqual({ success: true, data: { communes: [], sansCommune: 0 } });
+    expect(lireCommunes).toHaveBeenCalledWith("90j", "36", "maif");
+  });
+
+  it("refuse des filtres hors format, sans lecture en base", async () => {
+    expect(await getSimulationsParCommuneAction("30j", "36' OR 1=1")).toEqual({
+      success: false,
+      error: "Filtres invalides",
+    });
+    expect(lireCommunes).not.toHaveBeenCalled();
   });
 });

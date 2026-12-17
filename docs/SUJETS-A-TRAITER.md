@@ -175,6 +175,14 @@ produit : le code est simple une fois la définition choisie.
 - **À décider aussi** : une durée de conservation. La table grossit d'environ 14 000 lignes par mois, sans
   purge ; rien d'urgent, les agrégats se calculent en SQL sur deux index.
 
+### Simulations d'éligibilité : conservation de la commune et information des visiteurs
+
+- **Constat** : depuis décembre 2026, chaque simulation enregistrée garde la commune de l'adresse (ADR-0059). Croisée
+  avec les réponses, elle peut désigner un foyer dans une petite commune : la table n'est plus anonyme au sens strict.
+- **Reste à faire** : fixer une durée de conservation (purge, ou effacement de la commune passé un délai), et dire dans
+  la politique de confidentialité que le simulateur enregistre la commune et les réponses.
+- **Préalable** : avis de la personne référente RGPD du programme.
+
 ### Simulations d'éligibilité : abandons en cours de route, écart au plafond de revenus
 
 - **Constat** : l'onglet Simulations ne compte que les simulations arrivées à un résultat. Un visiteur qui

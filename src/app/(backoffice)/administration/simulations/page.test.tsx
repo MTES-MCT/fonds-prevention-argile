@@ -15,7 +15,11 @@ vi.mock("@/features/auth", () => ({
   ROUTES: { connexion: { agent: "/connexion/agent" } },
 }));
 vi.mock("@/shared/components", () => ({ AccesNonAutoriseAdmin: () => <p>Accès non autorisé</p> }));
-vi.mock("./components/SimulationsPanel", () => ({ default: () => <p>Panneau des simulations</p> }));
+vi.mock("./components/SimulationsPanel", () => ({
+  default: ({ peutVoirCommunes }: { peutVoirCommunes: boolean }) => (
+    <p>Panneau des simulations{peutVoirCommunes ? " avec les communes" : ""}</p>
+  ),
+}));
 
 const acces = vi.mocked(checkAgentAccess);
 
@@ -38,14 +42,25 @@ describe("SimulationsPage", () => {
     expect(screen.queryByText("Panneau des simulations")).not.toBeInTheDocument();
   });
 
-  it.each([UserRole.AMO, UserRole.ALLERS_VERS, UserRole.ANALYSTE, UserRole.SUPER_ADMINISTRATEUR])(
-    "ouvre l'onglet au rôle %s",
+  it.each([UserRole.AMO, UserRole.ALLERS_VERS, UserRole.AMO_ET_ALLERS_VERS, UserRole.ANALYSTE])(
+    "ouvre l'onglet au rôle %s, sans le détail par commune",
     async (role) => {
       acces.mockResolvedValue({ hasAccess: true, user: { role } } as never);
 
       render(await SimulationsPage());
 
       expect(screen.getByText("Panneau des simulations")).toBeInTheDocument();
+    }
+  );
+
+  it.each([UserRole.ADMINISTRATEUR, UserRole.SUPER_ADMINISTRATEUR])(
+    "montre le détail par commune au rôle %s",
+    async (role) => {
+      acces.mockResolvedValue({ hasAccess: true, user: { role } } as never);
+
+      render(await SimulationsPage());
+
+      expect(screen.getByText("Panneau des simulations avec les communes")).toBeInTheDocument();
     }
   );
 });

@@ -1,12 +1,13 @@
 import { checkAgentAccess, ROUTES } from "@/features/auth";
 import { AccesNonAutoriseAdmin } from "@/shared/components";
+import { peutVoirSimulationsParCommune } from "@/features/backoffice/administration/simulations/domain/acces-communes";
 import { redirect } from "next/navigation";
 import SimulationsPanel from "./components/SimulationsPanel";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-// Ouverte à tout agent (ADR-0017) : agrégats d'une table anonyme, jamais de donnée nominative (ADR-0059).
+// Ouverte à tout agent (ADR-0017) : agrégats sans donnée nominative ; le détail par commune reste aux administrateurs (ADR-0059).
 export default async function SimulationsPage() {
   const access = await checkAgentAccess();
 
@@ -18,5 +19,5 @@ export default async function SimulationsPage() {
     return <AccesNonAutoriseAdmin />;
   }
 
-  return <SimulationsPanel />;
+  return <SimulationsPanel peutVoirCommunes={peutVoirSimulationsParCommune(access.user?.role)} />;
 }

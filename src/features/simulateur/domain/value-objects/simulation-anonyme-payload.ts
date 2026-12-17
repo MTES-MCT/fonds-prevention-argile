@@ -7,12 +7,19 @@ import type { PartialRGASimulationData } from "@/shared/domain/types";
 /** Métropole (01-95, 2A/2B) et outre-mer (971-976, 984-988). */
 const CODE_DEPARTEMENT_REGEX = /^(2[AB]|[0-9]{2,3})$/;
 
+/** Code INSEE : cinq chiffres, ou 2A/2B suivi de trois chiffres. */
+const CODE_COMMUNE_REGEX = /^(\d{5}|2[AB]\d{3})$/;
+// Lettres, chiffres, espaces et ponctuation d'un nom de commune : aucun texte libre n'entre par ce champ.
+const NOM_COMMUNE_REGEX = /^\p{L}[\p{L}\p{M}\d '’().-]{0,79}$/u;
+
 const CLES_PARTENAIRES = Object.keys(PARTNERS) as [PartnerKey, ...PartnerKey[]];
 
-// `strict` : une clé en trop (adresse, commune, coordonnées) fait refuser toute la charge (ADR-0059).
+// `strict` : une clé en trop (adresse, coordonnées, identifiant de bâtiment) fait refuser toute la charge (ADR-0059).
 export const simulationAnonymePayloadSchema = z
   .object({
     codeDepartement: z.string().regex(CODE_DEPARTEMENT_REGEX).optional(),
+    codeCommune: z.string().regex(CODE_COMMUNE_REGEX).optional(),
+    nomCommune: z.string().regex(NOM_COMMUNE_REGEX).optional(),
     partenaire: z.enum(CLES_PARTENAIRES).optional(),
     typeLogement: z.enum(TYPES_LOGEMENT).optional(),
     // `null` : adresse hors de toute zone argileuse, à distinguer d'une question non posée.
@@ -41,6 +48,18 @@ function entierOuRien(valeur: unknown): number | undefined {
   return Number.isFinite(nombre) ? nombre : undefined;
 }
 
+// Un code stocké en nombre a perdu son zéro de tête (« 3023 ») ; une valeur hors format est écartée, pas refusée.
+function codeCommuneOuRien(valeur: unknown): string | undefined {
+  if (valeur === undefined || valeur === null || String(valeur) === "") return undefined;
+  const code = String(valeur).padStart(5, "0");
+  return CODE_COMMUNE_REGEX.test(code) ? code : undefined;
+}
+
+function nomCommuneOuRien(valeur: unknown): string | undefined {
+  const nom = typeof valeur === "string" ? valeur.trim() : "";
+  return NOM_COMMUNE_REGEX.test(nom) ? nom : undefined;
+}
+
 /** Réduit les réponses du simulateur à ce que le serveur a le droit de connaître. */
 export function toSimulationAnonymePayload(
   answers: PartialRGASimulationData,
@@ -54,6 +73,8 @@ export function toSimulationAnonymePayload(
       codeDepartement !== undefined && codeDepartement !== null && String(codeDepartement) !== ""
         ? toOfficialCodeDepartement(codeDepartement)
         : undefined,
+    codeCommune: codeCommuneOuRien(logement?.commune),
+    nomCommune: nomCommuneOuRien(logement?.commune_nom),
     partenaire: normalizePartnerSlug(partenaire) ?? undefined,
     typeLogement: logement?.type,
     zoneExposition: logement?.zone_dexposition,

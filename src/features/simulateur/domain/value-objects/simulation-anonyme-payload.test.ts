@@ -25,12 +25,40 @@ const reponses: PartialRGASimulationData = {
 };
 
 describe("toSimulationAnonymePayload", () => {
-  it("ne laisse sortir ni adresse, ni commune, ni coordonnées, ni identifiant de bâtiment", () => {
+  it("ne laisse sortir ni adresse, ni intercommunalité, ni coordonnées, ni identifiant de bâtiment", () => {
     const charge = JSON.stringify(toSimulationAnonymePayload(reponses, null));
 
-    for (const interdit of ["Notz", "Châteauroux", "36044", "243600327", "46.81", "ABCD1234", "clef"]) {
+    // « 36044_ » : la clé BAN, qui désigne le numéro dans la rue, ne doit pas suivre le code de la commune.
+    for (const interdit of ["Notz", "36000", "243600327", "46.81", "ABCD1234", "36044_", "clef"]) {
       expect(charge).not.toContain(interdit);
     }
+  });
+
+  it("garde la commune de l'adresse, code INSEE et nom", () => {
+    const charge = toSimulationAnonymePayload(reponses, null);
+
+    expect(charge).toMatchObject({ codeCommune: "36044", nomCommune: "Châteauroux" });
+    expect(simulationAnonymePayloadSchema.safeParse(charge).success).toBe(true);
+  });
+
+  it("rend son zéro de tête à un code de commune stocké en nombre", () => {
+    const charge = toSimulationAnonymePayload(
+      { logement: { ...reponses.logement, commune: 3023 as unknown as string, commune_nom: "Bessay-sur-Allier" } },
+      null
+    );
+
+    expect(charge.codeCommune).toBe("03023");
+  });
+
+  it.each([
+    ["un code hors format", { commune: "Châteauroux" }, "codeCommune"],
+    ["un nom qui porte autre chose qu'un nom", { commune_nom: "94 Rue de Notz ; DROP" }, "nomCommune"],
+    ["un nom trop long", { commune_nom: "A".repeat(81) }, "nomCommune"],
+  ] as const)("écarte %s sans refuser la simulation", (_cas, logement, cle) => {
+    const charge = toSimulationAnonymePayload({ logement: { ...reponses.logement, ...logement } }, null);
+
+    expect(charge[cle]).toBeUndefined();
+    expect(simulationAnonymePayloadSchema.safeParse(charge).success).toBe(true);
   });
 
   it("garde le département au format officiel et les réponses", () => {
@@ -69,7 +97,9 @@ describe("toSimulationAnonymePayload", () => {
 describe("simulationAnonymePayloadSchema", () => {
   it.each([
     ["une adresse glissée dans la charge", { adresse: "94 Rue de Notz" }],
-    ["une commune", { commune: "36044" }],
+    ["une clé de commune hors schéma", { commune: "36044" }],
+    ["un code de commune mal formé", { codeCommune: "3604" }],
+    ["un nom de commune qui porte une adresse", { nomCommune: "94 Rue de Notz, 36000 Châteauroux" }],
     ["un type de logement inconnu", { typeLogement: "château" }],
     ["un département mal formé", { codeDepartement: "Indre" }],
     ["un partenaire inconnu", { partenaire: "site-inconnu" }],

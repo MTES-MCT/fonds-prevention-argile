@@ -1,4 +1,4 @@
-import type { LigneDepartementSimulations } from "./simulations-stats.types";
+import type { LigneCommuneSimulations, LigneDepartementSimulations } from "./simulations-stats.types";
 
 const ENTETES = [
   "Code",
@@ -31,4 +31,31 @@ export function versCsvDepartementsSimulations(lignes: LigneDepartementSimulatio
       .join(";")
   );
   return "﻿" + [ENTETES.map(champCsv).join(";"), ...corps].join("\r\n") + "\r\n";
+}
+
+const ENTETES_COMMUNES = [
+  "Code INSEE",
+  "Commune",
+  "Département",
+  "Simulations",
+  "Éligibles",
+  "Taux d'éligibilité (%)",
+  "Premier motif d'inéligibilité",
+];
+
+export function versCsvCommunesSimulations(lignes: LigneCommuneSimulations[]): string {
+  const corps = lignes.map((l) =>
+    [
+      l.codeCommune,
+      l.nomCommune,
+      l.codeDepartement,
+      l.simulations,
+      l.eligibles,
+      l.tauxEligibilite,
+      l.premierMotif ?? "",
+    ]
+      .map(champCsv)
+      .join(";")
+  );
+  return "\uFEFF" + [ENTETES_COMMUNES.map(champCsv).join(";"), ...corps].join("\r\n") + "\r\n";
 }

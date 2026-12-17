@@ -83,6 +83,28 @@ export interface PointEvolutionVerdicts {
   enCours?: boolean;
 }
 
+export interface LigneCommuneSimulations {
+  /** Code INSEE. */
+  codeCommune: string;
+  /** Nom relevé à la simulation ; le code INSEE à défaut. */
+  nomCommune: string;
+  /** Code officiel du département (« 03 »). */
+  codeDepartement: string;
+  simulations: number;
+  eligibles: number;
+  /** Part d'éligibles en %. */
+  tauxEligibilite: number;
+  /** Raison la plus fréquente parmi les non éligibles de la commune. */
+  premierMotif: string | null;
+}
+
+export interface SimulationsParCommune {
+  /** Toutes les communes de la période, de la plus forte volumétrie à la plus faible. */
+  communes: LigneCommuneSimulations[];
+  /** Simulations enregistrées sans commune : hors du tableau. */
+  sansCommune: number;
+}
+
 export interface SimulationsEligibiliteStats {
   chiffres: ChiffresSimulations;
   /** Toutes les raisons rencontrées, de la plus fréquente à la moins fréquente. */

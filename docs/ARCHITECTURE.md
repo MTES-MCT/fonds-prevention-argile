@@ -45,7 +45,7 @@ Sous-modules notables :
   `/administration/audit-pages` pour le super-administrateur.
 - `backoffice/administration/` (structures et leurs habilitations AMO, Aller-vers et expert, gérées depuis
   `/administration/structures` ; agents, synchronisations, stats, dont l'onglet « Simulations » qui lit la table
-  anonyme des simulations d'éligibilité) vs `backoffice/espace-agent/` (dossiers/prospects de l'agent connecté, demandeurs proches, annuaire des experts).
+  des simulations d'éligibilité) vs `backoffice/espace-agent/` (dossiers/prospects de l'agent connecté, demandeurs proches, annuaire des experts).
 - `seo/catnat/` (import et recherche catastrophes naturelles) et
   `seo/allers-vers/` (structures de sensibilisation et leurs territoires).
 - `kit-communication/` : **qui signe l'affiche générique** (`structureQuiSigne`, `domain/structure-locale.ts`,
@@ -152,7 +152,7 @@ rga_zones                 (géométries PostGIS, aléa RGA par zone)
 | Référentiels géo          | `catastrophes_naturelles`, `catnat_decisions`, `rga_zones` (PostGIS)                                                                                                                                              |
 | Synchronisation           | `sync_runs`, `sync_run_entries`, `ds_reconciliation_observations` (constats de la réconciliation DN, cf. ADR-0027)                                                                                                |
 | Vulnérabilité RGA         | `vulnerabilite_simulations` (table anonyme, sans FK `users` — cf. ADR-0031). Pointeur nullable `parcours_prevention.vulnerabilite_simulation_id` vers la dernière simulation connue d'un demandeur (cf. ADR-0032) |
-| Simulations d'éligibilité | `simulations_eligibilite` (table anonyme, une ligne par simulation arrivée à un résultat : verdict, raison, réponses, département, tranche de revenus — cf. ADR-0059)                                             |
+| Simulations d'éligibilité | `simulations_eligibilite` (sans identité ni adresse, une ligne par simulation arrivée à un résultat : verdict, raison, réponses, département, commune, tranche de revenus — cf. ADR-0059)                         |
 | Avis                      | `avis` (rattaché au parcours pour une étape, anonyme pour un simulateur — cf. ADR-0055)                                                                                                                           |
 
 > `users` (demandeur FranceConnect) et `agents` (ProConnect) sont deux tables

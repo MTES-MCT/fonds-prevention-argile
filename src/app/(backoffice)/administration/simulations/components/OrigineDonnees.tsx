@@ -36,8 +36,8 @@ export function OrigineDonnees({ collecteDepuis, totalPeriode }: OrigineDonneesP
       <h2 className="fr-text--sm fr-text--bold fr-mb-1v">D&apos;où viennent les chiffres</h2>
       <ul className="fr-text--sm fr-mb-0" style={{ listStyle: "none", paddingLeft: 0 }}>
         <li className="fr-mb-1v">
-          <BadgeSource source="base" /> Tous les chiffres, graphiques et tableaux de l&apos;onglet : une ligne anonyme
-          par simulation arrivée à un résultat
+          <BadgeSource source="base" /> Tous les chiffres, graphiques et tableaux de l&apos;onglet : une ligne sans
+          identité par simulation arrivée à un résultat
           {collecteDepuis
             ? `, enregistrée depuis le ${jour(collecteDepuis)}. Une période qui commence avant cette date est incomplète.`
             : "."}

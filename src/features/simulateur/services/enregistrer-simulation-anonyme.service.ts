@@ -8,7 +8,7 @@ import type { SimulationAnonymePayload } from "../domain/value-objects/simulatio
 /** Hors de toute zone argileuse : valeur à part, `NULL` voulant dire « question non posée ». */
 export const ZONE_HORS_ALEA = "aucune";
 
-/** Au-delà, les foyers sont trop rares pour rester anonymes dans un département. */
+/** Au-delà, les foyers sont trop rares pour ne pas être reconnus. */
 export const PERSONNES_MAX_ENREGISTREES = 6;
 
 // Région hors Île-de-France : seule l'appartenance à l'Île-de-France change le barème.
@@ -50,8 +50,17 @@ function trancheRevenu(payload: SimulationAnonymePayload): string | null {
   return calculerTrancheRevenu(revenu, personnes, estDepartementIDF(codeDepartement));
 }
 
+// Un code INSEE commence par celui de son département : une commune d'un autre département n'est pas gardée.
+function communeDuDepartement(
+  payload: SimulationAnonymePayload
+): { codeCommune: string; nomCommune: string | null } | null {
+  const { codeCommune, codeDepartement, nomCommune } = payload;
+  if (!codeCommune || !codeDepartement || !codeCommune.startsWith(codeDepartement)) return null;
+  return { codeCommune, nomCommune: nomCommune ?? null };
+}
+
 /**
- * Écrit la ligne anonyme d'une simulation arrivée à son résultat. Le verdict est recalculé ici :
+ * Écrit la ligne sans identité d'une simulation arrivée à son résultat. Le verdict est recalculé ici :
  * celui du navigateur n'est jamais cru. Renvoie `false` si les réponses ne mènent à aucun résultat.
  */
 export async function enregistrerSimulationAnonyme(
@@ -61,8 +70,12 @@ export async function enregistrerSimulationAnonyme(
   const { result } = EligibilityService.evaluate(versReponses(payload));
   if (!result) return false;
 
+  const commune = communeDuDepartement(payload);
+
   await simulationsEligibiliteRepo.create({
     codeDepartement: payload.codeDepartement ?? null,
+    codeCommune: commune?.codeCommune ?? null,
+    nomCommune: commune?.nomCommune ?? null,
     partenaire: payload.partenaire ?? null,
     connecte: contexte.connecte,
     eligible: result.eligible,

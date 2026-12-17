@@ -6,13 +6,20 @@ import { FiltresTableauDeBord } from "../../tableau-de-bord/FiltresTableauDeBord
 import { DashboardStatCard } from "@/app/(backoffice)/administration/tableau-de-bord/shared/DashboardStatCard";
 import { RepartitionReponseCard } from "../../shared/components/RepartitionReponseCard";
 import { BarresCard } from "./BarresCard";
+import { CommunesSimulationsTable } from "./CommunesSimulationsTable";
 import { DepartementsSimulationsTable } from "./DepartementsSimulationsTable";
 import { EliminationParEtapeTable } from "./EliminationParEtapeTable";
 import { EvolutionVerdictsCard } from "./EvolutionVerdictsCard";
 import { OrigineDonnees } from "./OrigineDonnees";
 import { QualiteCollecteCard } from "./QualiteCollecteCard";
-import { getSimulationsEligibiliteStatsAction } from "@/features/backoffice/administration/simulations/actions/simulations-stats.actions";
-import type { SimulationsEligibiliteStats } from "@/features/backoffice/administration/simulations/domain/simulations-stats.types";
+import {
+  getSimulationsEligibiliteStatsAction,
+  getSimulationsParCommuneAction,
+} from "@/features/backoffice/administration/simulations/actions/simulations-stats.actions";
+import type {
+  SimulationsEligibiliteStats,
+  SimulationsParCommune,
+} from "@/features/backoffice/administration/simulations/domain/simulations-stats.types";
 import {
   getDepartementsDisponiblesAction,
   getMatomoSimulationsStatsAction,
@@ -27,8 +34,13 @@ import {
 
 const nombre = (n: number | undefined) => (n === undefined ? "…" : n.toLocaleString("fr-FR"));
 
+interface SimulationsPanelProps {
+  /** Détail par commune : administrateurs seulement, et l'action le revérifie. */
+  peutVoirCommunes?: boolean;
+}
+
 /** Onglet « Simulations » : ce que répondent les visiteurs du simulateur d'éligibilité, avec ou sans compte. */
-export default function SimulationsPanel() {
+export default function SimulationsPanel({ peutVoirCommunes = false }: SimulationsPanelProps) {
   const periodeId = useAdministrationFiltersStore(selectPeriodeId);
   const codeDepartement = useAdministrationFiltersStore(selectCodeDepartement);
   const partner = useAdministrationFiltersStore(selectPartner);
@@ -42,6 +54,9 @@ export default function SimulationsPanel() {
   const [error, setError] = useState<string | null>(null);
   const [matomo, setMatomo] = useState<number | null>(null);
   const [matomoCharge, setMatomoCharge] = useState(false);
+  const [communes, setCommunes] = useState<SimulationsParCommune | null>(null);
+  const [communesLoading, setCommunesLoading] = useState(peutVoirCommunes);
+  const [communesErreur, setCommunesErreur] = useState<string | null>(null);
 
   useEffect(() => {
     getDepartementsDisponiblesAction().then((result) => {
@@ -65,6 +80,24 @@ export default function SimulationsPanel() {
       cancelled = true;
     };
   }, [periodeId, codeDepartement, partner]);
+
+  useEffect(() => {
+    if (!peutVoirCommunes) return;
+    let cancelled = false;
+    setCommunesLoading(true);
+    setCommunesErreur(null);
+
+    getSimulationsParCommuneAction(periodeId, codeDepartement || undefined, partner).then((result) => {
+      if (cancelled) return;
+      if (result.success) setCommunes(result.data);
+      else setCommunesErreur(result.error);
+      setCommunesLoading(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [peutVoirCommunes, periodeId, codeDepartement, partner]);
 
   // Matomo est lent et peut échouer : chargé à part, il ne retarde pas les chiffres de la base.
   useEffect(() => {
@@ -97,8 +130,8 @@ export default function SimulationsPanel() {
             <div className="fr-col">
               <h1 className="fr-h2 fr-mb-1v">Simulations d&apos;éligibilité</h1>
               <p className="fr-mb-0 text-(--text-mention-grey)">
-                Réponses et verdicts de toutes les simulations arrivées à un résultat, avec ou sans compte. Données
-                anonymes : seul le département de l&apos;adresse est conservé.
+                Réponses et verdicts de toutes les simulations arrivées à un résultat, avec ou sans compte. Aucune
+                identité n&apos;est enregistrée : de l&apos;adresse, seule la commune est conservée.
               </p>
             </div>
           </div>
@@ -212,6 +245,17 @@ export default function SimulationsPanel() {
               loading={loading}
             />
           </div>
+
+          {peutVoirCommunes && (
+            <div className="fr-mt-4w">
+              <CommunesSimulationsTable
+                donnees={communes}
+                periodeId={periodeId}
+                loading={communesLoading}
+                erreur={communesErreur}
+              />
+            </div>
+          )}
 
           <h2 className="fr-h4 fr-mt-6w fr-mb-1v">Réponses par question</h2>
           <p className="fr-text--sm fr-mb-2w text-(--text-mention-grey)">
