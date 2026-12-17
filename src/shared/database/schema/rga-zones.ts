@@ -8,6 +8,7 @@ import { pgTable, serial, text } from "drizzle-orm/pg-core";
  * (0026_postgis_rga_zones.sql) car Drizzle ne supporte pas les types PostGIS.
  *
  * L'import se fait via ogr2ogr depuis le shapefile national (Lambert 93 -> WGS84).
+ * Une ligne est un morceau de zone, pas une zone : contours non simplifies, decoupes (ADR-0060).
  * La requete spatiale utilise ST_Intersects avec un index GIST.
  */
 export const rgaZones = pgTable("rga_zones", {
