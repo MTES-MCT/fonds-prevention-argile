@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return construireReglesEnTetes();
   },
+  // Pages « signes à surveiller » retirées (code gardé dans `_signes-a-surveiller`) : les anciennes adresses mènent à l'accueil.
+  async redirects() {
+    return [{ source: "/signes-a-surveiller/:chemin*", destination: "/#signes-a-surveiller", permanent: true }];
+  },
 };
 
 export default nextConfig;

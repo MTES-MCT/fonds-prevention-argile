@@ -26,7 +26,9 @@ const CONSTRUCTEURS = ["construireMetadata(", "metadataSigne(", "metadataTravaux
 const TITRE_MAX = 60;
 
 const lire = (chemin: string) => readFileSync(chemin, "utf8");
-const pages = (zone: string) => listerFichiers(join(RACINE, zone), (c) => /\/page\.tsx$/.test(c));
+// Un dossier préfixé par `_` est privé pour Next : ses `page.tsx` n'ouvrent aucune route.
+const pages = (zone: string) =>
+  listerFichiers(join(RACINE, zone), (c) => /\/page\.tsx$/.test(c) && !/\/_[^/]+\//.test(c));
 
 function dispenseeDApercu(zone: string, chemin: string): string | undefined {
   const rel = relative(join(RACINE, zone), chemin);

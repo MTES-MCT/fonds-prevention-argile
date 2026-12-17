@@ -12,6 +12,7 @@ const IMAGES_FIXES: Record<string, OptionsImageOg> = {
     surtitre: SURTITRE_RGA,
     titre: "Une aide de l'État contre les fissures liées aux argiles",
   },
+  // Pages retirées en décembre 2026, code gardé dans `_signes-a-surveiller` : plus aucune page ne demande cette image.
   "signes-a-surveiller": {
     surtitre: "Signes à surveiller",
     titre: "Fissures, portes qui coincent : repérez les signes sur votre maison",
