@@ -163,6 +163,39 @@ alimentant les diagnostics du super-administrateur.
 [STATISTIQUES.md § Écarts connus](stats/STATISTIQUES.md#9-écarts-connus). Chacun attend un arbitrage
 produit : le code est simple une fois la définition choisie.
 
+### Simulations d'éligibilité : pas d'historique avant la table, pas de purge
+
+- **Constat** : l'onglet Simulations lit `simulations_eligibilite`, qui démarre à son déploiement (ADR-0059).
+  Les motifs d'inéligibilité des mois précédents ne s'y trouveront jamais.
+- **Piste non mesurée** : estimer le passé par les étapes Matomo (`simulateur_step_*`), une sortie à l'étape
+  adresse valant « logement, département ou zone », une sortie à l'étape revenus « revenus ». Approximation :
+  Matomo compte des visites et ne distingue pas les trois motifs de l'étape adresse.
+- **Préalable** : quelques semaines de table, pour comparer la répartition par étape de sortie à celle de
+  Matomo sur la même période et savoir si l'estimation vaut d'être affichée.
+- **À décider aussi** : une durée de conservation. La table grossit d'environ 14 000 lignes par mois, sans
+  purge ; rien d'urgent, les agrégats se calculent en SQL sur deux index.
+
+### Simulations d'éligibilité : conservation de la commune et information des visiteurs
+
+- **Constat** : depuis décembre 2026, chaque simulation enregistrée garde la commune de l'adresse (ADR-0059). Croisée
+  avec les réponses, elle peut désigner un foyer dans une petite commune : la table n'est plus anonyme au sens strict.
+- **Reste à faire** : fixer une durée de conservation (purge, ou effacement de la commune passé un délai), et dire dans
+  la politique de confidentialité que le simulateur enregistre la commune et les réponses.
+- **Préalable** : avis de la personne référente RGPD du programme.
+
+### Simulations d'éligibilité : abandons en cours de route, écart au plafond de revenus
+
+- **Constat** : l'onglet Simulations ne compte que les simulations arrivées à un résultat. Un visiteur qui
+  ferme le simulateur avant n'y figure pas, et pour les revenus seule la taille du foyer est connue.
+- **Piste, abandons** : afficher par question les visites arrivées (évènements Matomo `simulateur_step_*`,
+  envoyés à l'arrivée sur l'étape) à côté des éliminations de la table ; l'écart estime les abandons.
+  Ordre de grandeur seulement : Matomo compte des visites, la table des résultats.
+- **Piste, revenus** : enregistrer l'écart au plafond en tranches (moins de 10 % au-dessus, 10 à 30 %, plus),
+  calculé par le serveur avant de jeter le revenu, pour savoir combien de foyers un relèvement rattraperait.
+- **Préalable** : pour les abandons, quelques semaines de table à comparer à Matomo. Pour les revenus, un
+  arbitrage : la table ne garde aujourd'hui que la tranche (ADR-0059), et la colonne ne vaudrait que pour
+  les simulations futures.
+
 ### Lenteurs Matomo : ce qui reste après les rapports par dimension
 
 - **Constat** (mesuré le 2026-11-16, amendements d'ADR-0033) : `VisitsSummary.get` en `period=range`, qui

@@ -20,6 +20,7 @@ const NIVEAUX: Record<string, Niveau> = {
   "activite/page.tsx": "agent",
   "demandeurs/page.tsx": "agent",
   "satisfaction/page.tsx": "agent",
+  "simulations/page.tsx": "agent",
   "vulnerabilite/page.tsx": "agent",
   "commentaires/page.tsx": "admin",
   "structures/page.tsx": "admin",

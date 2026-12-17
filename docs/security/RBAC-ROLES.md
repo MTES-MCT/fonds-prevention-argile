@@ -266,6 +266,13 @@ page / Server Actions.
 - **Satisfaction** (`/administration/satisfaction`, ADR-0055) est ouverte à tout agent (`checkAgentAccess`) pour ses
   agrégats : réponses et notes par sujet. Les **commentaires** des demandeurs, texte libre, ne sont chargés et
   rendus que pour l'`ADMINISTRATEUR` et le `SUPER_ADMINISTRATEUR` ; la page est rendue côté serveur, sans action.
+- **Simulations** (`/administration/simulations`, ADR-0059) est ouverte à tout agent (`checkAgentAccess`), comme les
+  onglets stats : agrégats sans donnée nominative, lus par `getSimulationsEligibiliteStatsAction` sous `STATS_READ`,
+  filtres validés par Zod. Le **détail par commune** (`getSimulationsParCommuneAction`) est réservé à l'`ADMINISTRATEUR`
+  et au `SUPER_ADMINISTRATEUR` par `checkRoleAccess` : dans une petite commune, une ligne peut ne décrire qu'un foyer.
+  La page ne passe le tableau qu'à ces deux rôles, la barrière restant l'action. L'écriture de cette table est une action **publique** (`enregistrerSimulationAnonymeAction`),
+  appelée par le simulateur sans compte : charge validée par un schéma strict, verdict recalculé par le serveur,
+  plafond d'appels par adresse, et rien n'est renvoyé à l'appelant.
 - Un onglet peut en outre être masqué par **disponibilité de la feature**
   (`ADMIN_NAV_TABS.estDisponible`), indépendamment du rôle. Seul cas aujourd'hui :
   **Vulnérabilité** (`/administration/vulnerabilite`, agrégats anonymes, ouvert à tous les

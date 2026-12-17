@@ -37,6 +37,12 @@ export const ADMIN_NAV_TABS: AdminNavTab[] = [
     icon: "fr-icon-user-fill",
   },
   {
+    id: "simulations",
+    label: "Simulations",
+    href: "/administration/simulations",
+    icon: "fr-icon-survey-line",
+  },
+  {
     id: "vulnerabilite",
     label: "Vulnérabilité",
     href: "/administration/vulnerabilite",

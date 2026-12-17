@@ -3,6 +3,11 @@
 **Date** : 2026-11-18
 **Statut** : Accepté
 
+> **Amendé par [ADR-0059](0059-simulations-eligibilite-anonymes-en-base.md)** : le limiteur sert aussi
+> à une server action publique. `debitActionDepasse` lit l'adresse dans `headers()` et tient le même
+> compteur ; la règle `ecriturePublique` (30 appels par minute) plafonne l'enregistrement anonyme des
+> simulations. Une action n'a pas de 429 : au-delà du plafond, elle n'écrit rien.
+
 ## Contexte
 
 L'inventaire des routes d'API (`src/app/registre-routes.ts`) a montré qu'aucune n'avait de plafond
@@ -96,7 +101,8 @@ Trois familles de routes n'ont pas de plafond, par décision :
   calibrés pour que ça n'arrive pas en usage normal ; un 429 inattendu en recette est un signal pour les
   relever, pas pour retirer la limite.
 - Les server actions publiques (référentiels CATNAT et Aller-vers, chiffrement du simulateur en iframe)
-  ne sont pas couvertes : elles ne passent pas par un `route.ts`.
+  ne sont pas couvertes : elles ne passent pas par un `route.ts`. Seule celle qui écrit en base,
+  l'enregistrement anonyme des simulations, l'est depuis ADR-0059 ; aucun test méta ne l'impose.
 
 ## Liens
 
