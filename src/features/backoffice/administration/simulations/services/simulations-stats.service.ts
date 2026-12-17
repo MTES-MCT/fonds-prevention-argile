@@ -37,7 +37,7 @@ import type {
   SimulationsEligibiliteStats,
 } from "../domain/simulations-stats.types";
 
-const pourcent = (partie: number, total: number) => (total > 0 ? Math.round((partie / total) * 100) : 0);
+export const pourcent = (partie: number, total: number) => (total > 0 ? Math.round((partie / total) * 100) : 0);
 
 function variation(actuelle: number, precedente: number | null): number | null {
   if (precedente === null) return null;
@@ -45,7 +45,7 @@ function variation(actuelle: number, precedente: number | null): number | null {
   return Math.round(((actuelle - precedente) / precedente) * 100);
 }
 
-const libelleRaison = (raison: string) => (LIBELLES_RAISONS as Record<string, string>)[raison] ?? raison;
+export const libelleRaison = (raison: string) => (LIBELLES_RAISONS as Record<string, string>)[raison] ?? raison;
 
 function totaliser(verdicts: LigneVerdict[]) {
   let total = 0;
@@ -207,7 +207,7 @@ async function chargerEvolution(
   };
 }
 
-/** Statistiques de la table anonyme `simulations_eligibilite`, toutes simulations comprises (ADR-0059). */
+/** Statistiques de la table `simulations_eligibilite`, toutes simulations comprises (ADR-0059). */
 export async function getSimulationsEligibiliteStats(
   periodeId: PeriodeId,
   codeDepartement?: string,
