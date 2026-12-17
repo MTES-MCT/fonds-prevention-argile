@@ -17,6 +17,11 @@ import {
   DEFAULT_PERIODE,
 } from "@/features/backoffice/administration/tableau-de-bord/domain/types/tableau-de-bord.types";
 import type { PeriodeId } from "@/features/backoffice/administration/tableau-de-bord/domain/types/tableau-de-bord.types";
+import {
+  FILTRES_ETAT_MAISON,
+  type FiltreEtatMaison,
+} from "@/features/backoffice/administration/vulnerabilite/domain/types/vulnerabilite-stats.types";
+import { getReponseLabel } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-critere-fields";
 import type {
   CritereReponsesStats,
   EvolutionSimulations,
@@ -29,6 +34,12 @@ import {
   CATEGORIES_AFFICHAGE,
   type CategorieAffichee,
 } from "@/features/vulnerabilite-rga/domain/value-objects/grille-categorisation";
+
+function libelleFiltreEtatMaison(filtre: FiltreEtatMaison): string {
+  if (filtre === "tous") return "Tous les états de la maison";
+  if (filtre === "non_renseigne") return "État non renseigné";
+  return getReponseLabel("etat_maison", filtre);
+}
 
 const AUTRES_CATEGORIES: CategorieAffichee[] = ["vigilance", "a_verifier", "bonne_pratique"];
 
@@ -44,11 +55,12 @@ function formaterMoyenne(valeur: number | null | undefined): string {
 
 /**
  * Onglet "Vulnérabilité" — mesure l'usage et l'impact du simulateur `/vulnerabilite-rga`.
- * Filtre période uniquement (stats nationales, pas de filtre département : la répartition
- * géographique est elle-même un des widgets affichés).
+ * Filtres période et état de la maison (stats nationales, pas de filtre département : la
+ * répartition géographique est elle-même un des widgets affichés).
  */
 export default function VulnerabilitePanel() {
   const [periodeId, setPeriodeId] = useState<PeriodeId>(DEFAULT_PERIODE);
+  const [etatMaison, setEtatMaison] = useState<FiltreEtatMaison>("tous");
 
   const [totalSimulations, setTotalSimulations] = useState<number | null>(null);
   const [evolution, setEvolution] = useState<EvolutionSimulations | null>(null);
@@ -71,7 +83,7 @@ export default function VulnerabilitePanel() {
     setError(null);
 
     async function load() {
-      const result = await getVulnerabiliteStatsAction(periodeId);
+      const result = await getVulnerabiliteStatsAction(periodeId, etatMaison);
       if (cancelled) return;
       if (result.success) {
         setTotalSimulations(result.data.totalSimulations);
@@ -89,7 +101,7 @@ export default function VulnerabilitePanel() {
     return () => {
       cancelled = true;
     };
-  }, [periodeId]);
+  }, [periodeId, etatMaison]);
 
   useEffect(() => {
     let cancelled = false;
@@ -140,6 +152,23 @@ export default function VulnerabilitePanel() {
                 Usage et impact du simulateur de vulnérabilité RGA
               </p>
             </div>
+            <div className="fr-col-auto fr-mr-2w">
+              <div className="fr-select-group">
+                <select
+                  className="fr-select"
+                  id="filtre-etat-maison-vulnerabilite"
+                  name="etatMaison"
+                  value={etatMaison}
+                  onChange={(e) => setEtatMaison(e.target.value as FiltreEtatMaison)}
+                  aria-label="État de la maison">
+                  {FILTRES_ETAT_MAISON.map((filtre) => (
+                    <option key={filtre} value={filtre}>
+                      {libelleFiltreEtatMaison(filtre)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
             <div className="fr-col-auto">
               <div className="fr-select-group">
                 <select
@@ -158,6 +187,13 @@ export default function VulnerabilitePanel() {
               </div>
             </div>
           </div>
+
+          {etatMaison !== "tous" && (
+            <p className="fr-text--sm" style={{ color: "var(--text-mention-grey)" }}>
+              Le filtre « {libelleFiltreEtatMaison(etatMaison)} » s&apos;applique aux simulations enregistrées : ni au
+              parcours Matomo, ni aux comptes créés.
+            </p>
+          )}
 
           {error && (
             <div className="fr-alert fr-alert--error">
