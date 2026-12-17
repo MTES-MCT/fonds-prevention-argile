@@ -17,16 +17,26 @@ le résultat (ADR-0031).
 ## Décision
 
 > Chaque simulation du simulateur public arrivée à un résultat est enregistrée dans la table
-> `simulations_eligibilite`, sans aucune donnée qui désigne le visiteur ou son logement.
+> `simulations_eligibilite`, sans identité ni adresse : de la localisation, seule la commune est gardée.
 
 - **Ce qui est écrit** : le verdict, la raison, l'étape de sortie, les réponses données, le département,
-  le partenaire, et si une session de demandeur existait (`connecte`, sans lien vers le compte).
-- **Ce qui ne l'est jamais** : adresse, commune, coordonnées, identifiants RNB et BAN, identifiant de
+  la commune (code INSEE et nom), le partenaire, et si une session de demandeur existait (`connecte`,
+  sans lien vers le compte).
+- **Ce qui ne l'est jamais** : adresse, coordonnées, identifiants RNB et BAN, identifiant de
   visiteur ou de session, adresse IP, revenu. Aucune clé vers `users` ni `parcours_prevention`.
 - **Revenus : la tranche seule.** Le revenu traverse l'action pour le calcul de la tranche
   (`calculerTrancheRevenu`), puis il est jeté. Le nombre de personnes est plafonné à 6.
-- **Géographie : le département seul.** Une commune de quelques maisons croisée avec une tranche de
-  revenus et une année de construction désignerait un foyer.
+- **Géographie : la commune** (arbitrage du 17 décembre 2026, le département seul ayant d'abord été
+  retenu). Elle sert à piloter plus finement que le département. Contrepartie : dans une commune de
+  quelques maisons, la commune croisée avec la tranche de revenus et l'année de construction peut
+  désigner un foyer. La table n'est donc plus anonyme au sens strict, et trois gardes l'encadrent :
+  - le détail par commune n'est servi qu'à l'administrateur et au super-administrateur
+    (`getSimulationsParCommuneAction`, `checkRoleAccess`) ; les autres agents gardent les agrégats par
+    département ;
+  - aucun filtre par commune sur les réponses : le tableau ne donne par commune que des comptes et le
+    premier motif ;
+  - la commune n'est gardée que si son code INSEE est bien formé et appartient au département déclaré ;
+    son nom passe par un motif fermé (lettres, chiffres, ponctuation d'un nom), pas de texte libre.
 - **Le verdict est recalculé par le serveur** (`EligibilityService.evaluate`) à partir des réponses
   reçues, jamais lu dans la charge utile, et figé à l'écriture : une règle qui change ne réécrit pas le
   passé.
@@ -38,7 +48,7 @@ le résultat (ADR-0031).
 
 ## Options envisagées
 
-### Option A — Table anonyme en base (retenue)
+### Option A — Table sans identité en base (retenue)
 
 - Avantages : répond à toute question sur les réponses (croisements, parts, évolution) sans passer par
   Matomo ; le verdict vient du serveur ; même modèle que la vulnérabilité, déjà en place.
@@ -52,11 +62,17 @@ le résultat (ADR-0031).
   non des simulations ; valeur fournie par le navigateur ; lenteurs et retards de Matomo déjà connus
   (ADR-0033) ; perdu pour les navigateurs qui bloquent la mesure d'audience.
 
-### Option C — Enregistrer aussi le revenu et la commune
+### Option C — Enregistrer aussi le revenu
 
-- Avantages : analyses plus fines (distance aux plafonds, cartes).
-- Inconvénients : la table cesserait d'être anonyme et entrerait dans l'inventaire des données
-  personnelles, pour un besoin que la tranche et le département couvrent.
+- Avantages : analyses plus fines (distance aux plafonds).
+- Inconvénients : une donnée personnelle de plus, pour un besoin que la tranche couvre.
+
+### Option D — L'intercommunalité plutôt que la commune
+
+- Avantages : plus fine que le département, maille des territoires AMO et Aller-vers, et assez peuplée
+  (15 000 habitants, 5 000 par dérogation) pour que la table reste anonyme.
+- Inconvénients : ne nomme pas les villes. Écartée le 17 décembre 2026 au profit de la commune, la
+  lecture restant dans l'administration.
 
 ## Conséquences
 
@@ -64,10 +80,14 @@ le résultat (ADR-0031).
 
 - L'onglet « Simulations » (`/administration/simulations`) donne les motifs d'inéligibilité de toutes
   les simulations, les réponses par question et le détail par département.
-- La table n'est pas une donnée personnelle : conservée telle quelle à la restauration d'un dump.
+- Le tableau par commune dit où se font les simulations, ville par ville, et ce qui y élimine.
 
 ### Négatives / Risques
 
+- **La table porte un quasi-identifiant.** La commune y entre à l'inventaire des données personnelles ;
+  elle est conservée à la restauration d'un dump, comme les autres codes géographiques. Restent à
+  arbitrer la durée de conservation et la mention dans la politique de confidentialité
+  (`docs/SUJETS-A-TRAITER.md`). Les lignes écrites avant la colonne restent au département.
 - **Une seule raison par simulation.** Le simulateur s'arrête au premier critère éliminatoire, dans
   l'ordre des questions : une maison hors zone d'aléa n'est jamais interrogée sur ses revenus. La part
   d'un motif tardif se lit parmi ceux qui ont atteint sa question, pas sur le total. Seule l'étape
@@ -88,7 +108,8 @@ le résultat (ADR-0031).
 - Écriture : `src/features/simulateur/domain/value-objects/simulation-anonyme-payload.ts`,
   `services/enregistrer-simulation-anonyme.service.ts`, `actions/enregistrer-simulation-anonyme.actions.ts`,
   `components/SimulateurFormulaire.tsx`
-- Lecture : `src/features/backoffice/administration/simulations/`,
+- Lecture : `src/features/backoffice/administration/simulations/` (par commune :
+  `services/simulations-communes.service.ts`),
   `src/app/(backoffice)/administration/simulations/`
 - Précédent : [ADR-0031](0031-stats-vulnerabilite-matomo-bdd.md) ; plafond d'appels :
   [ADR-0054](0054-limitation-de-debit-en-memoire.md) ; inventaire :
