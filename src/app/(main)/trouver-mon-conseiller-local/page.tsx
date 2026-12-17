@@ -5,16 +5,13 @@ import { ConseillersClient } from "./components/ConseillersClient";
 import { departementsDuConseiller } from "./components/regroupement-conseillers";
 import content from "./content/content.json";
 import Link from "next/link";
+import { construireMetadata } from "@/shared/seo/metadata";
 
-export const metadata: Metadata = {
-  title: content.meta.title,
+export const metadata: Metadata = construireMetadata({
+  titre: content.meta.title,
   description: content.meta.description,
-  openGraph: {
-    title: content.meta.title,
-    description: content.meta.description,
-    type: "website",
-  },
-};
+  chemin: "/trouver-mon-conseiller-local",
+});
 
 export const dynamic = "force-dynamic";
 

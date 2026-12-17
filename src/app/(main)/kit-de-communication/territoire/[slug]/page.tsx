@@ -10,6 +10,8 @@ import { trouverStructuresLocales } from "@/features/kit-communication/services/
 import { trouverKitTerritoire } from "@/features/kit-communication/services/territoire-kit.service";
 
 import content from "../content/content.json";
+import { construireMetadata } from "@/shared/seo/metadata";
+import { IMAGE_PARTAGE_KIT } from "@/features/kit-communication/domain/image-partage-kit";
 
 interface KitTerritoirePageProps {
   params: Promise<{ slug: string }>;
@@ -26,15 +28,14 @@ export async function generateMetadata({ params }: KitTerritoirePageProps): Prom
   const kit = trouverKitTerritoire((await params).slug);
   if (!kit) return {};
 
-  const title = `Kit de communication – ${titreTerritoire(kit.territoire)} | Fonds Prévention Argile`;
-  return {
-    title,
+  return construireMetadata({
+    titre: `Kit de communication – ${titreTerritoire(kit.territoire)}`,
     description: content.meta.description,
-    alternates: { canonical: urlKitTerritoire(kit.territoire) },
+    chemin: urlKitTerritoire(kit.territoire),
+    image: IMAGE_PARTAGE_KIT,
     // Seuls les kits des départements pilotes sont indexés : les autres répètent le kit générique.
     robots: { index: kit.territoire.type === "departement" && kit.etat === "pilote", follow: true },
-    openGraph: { title, description: content.meta.description, type: "website" },
-  };
+  });
 }
 
 export default async function KitTerritoirePage({ params }: KitTerritoirePageProps) {

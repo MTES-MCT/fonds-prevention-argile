@@ -6,22 +6,22 @@ import Link from "next/link";
 import { FilArianeKit } from "@/features/kit-communication/components/FilArianeKit";
 import { SelecteurTerritoire } from "@/features/kit-communication/components/SelecteurTerritoire";
 import {
+  KIT_COLLECTIVITES_URL,
   KIT_RETOUR_EXPERIENCE_PUY_DE_DOME_URL,
   KIT_TERRITOIRE_URL,
   KIT_WEBINAIRE_URL,
 } from "@/features/kit-communication/domain/kit-routes";
 
 import content from "./content/content.json";
+import { construireMetadata } from "@/shared/seo/metadata";
+import { IMAGE_PARTAGE_KIT } from "@/features/kit-communication/domain/image-partage-kit";
 
-export const metadata: Metadata = {
-  title: content.meta.title,
+export const metadata: Metadata = construireMetadata({
+  titre: content.meta.title,
   description: content.meta.description,
-  openGraph: {
-    title: content.meta.title,
-    description: content.meta.description,
-    type: "website",
-  },
-};
+  chemin: KIT_COLLECTIVITES_URL,
+  image: IMAGE_PARTAGE_KIT,
+});
 
 const ENCADRE = "h-full bg-(--background-default-grey) border border-(--border-default-grey)";
 const BLOC_IMAGE_TEXTE = "flex flex-wrap bg-(--background-default-grey) border border-(--border-default-grey)";

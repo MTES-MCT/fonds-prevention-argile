@@ -4,20 +4,21 @@ import Image from "next/image";
 
 import { FilArianeKit } from "@/features/kit-communication/components/FilArianeKit";
 import { LienOutil } from "@/features/kit-communication/components/LienOutil";
+import { construireMetadata } from "@/shared/seo/metadata";
+import { IMAGE_PARTAGE_KIT } from "@/features/kit-communication/domain/image-partage-kit";
+import { KIT_RETOUR_EXPERIENCE_PUY_DE_DOME_URL } from "@/features/kit-communication/domain/kit-routes";
 
-const TITRE = "Puy-de-Dôme : des réunions publiques qui rassemblent de 25 à 50 habitants";
+const TITRE = "Puy-de-Dôme : des réunions publiques qui marchent";
 const CHAPO =
   "Comment l'ADIL du Puy-de-Dôme a fait venir les habitants, avec l'aide des médias locaux, de l'intercommunalité et des communes.";
 
-export const metadata: Metadata = {
-  title: "Puy-de-Dôme : des réunions publiques qui marchent | Fonds Prévention Argile",
+export const metadata: Metadata = construireMetadata({
+  titre: TITRE,
   description: CHAPO,
-  openGraph: {
-    title: TITRE,
-    description: CHAPO,
-    type: "article",
-  },
-};
+  chemin: KIT_RETOUR_EXPERIENCE_PUY_DE_DOME_URL,
+  type: "article",
+  image: IMAGE_PARTAGE_KIT,
+});
 
 export default function RetourExperiencePuyDeDomePage() {
   return (

@@ -1,5 +1,12 @@
 import TravauxEligiblesTemplate from "../components/TravauxEligiblesTemplate";
 import content from "./content/content.json";
+import { metadataTravaux } from "../utils/metadata";
+
+export const metadata = metadataTravaux({
+  titre: "Suppression des systèmes racinaires trop proches",
+  texte: content.une_des_solutions[0],
+  chemin: content.pageLink,
+});
 
 export default function SuppressionSystemesRacinaires() {
   return (

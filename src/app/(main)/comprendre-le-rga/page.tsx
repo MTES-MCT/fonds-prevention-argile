@@ -8,19 +8,16 @@ import { VULNERABILITE_RGA_URL } from "@/features/vulnerabilite-rga/domain/value
 
 import EtapeInfographie from "./components/EtapeInfographie";
 import content from "./content/content.json";
+import { construireMetadata } from "@/shared/seo/metadata";
 
 const DESCRIPTION =
   "Le sol, la maison, son environnement proche : comprendre en 3 temps pourquoi une maison est vulnérable au retrait-gonflement des argiles, et comment la protéger.";
 
-export const metadata: Metadata = {
-  title: "Ma maison est-elle vulnérable au RGA ? | Fonds Prévention Argile",
+export const metadata: Metadata = construireMetadata({
+  titre: "Ma maison est-elle vulnérable au RGA ?",
   description: DESCRIPTION,
-  openGraph: {
-    title: "Ma maison est-elle vulnérable au RGA ? | Fonds Prévention Argile",
-    description: DESCRIPTION,
-    type: "website",
-  },
-};
+  chemin: "/comprendre-le-rga",
+});
 
 const COLONNE_TEXTE = "fr-col-12 fr-col-lg-8 fr-col-offset-lg-2";
 

@@ -1,6 +1,13 @@
 import content from "./content/content.json";
 import { richTextParser } from "@/shared/utils";
 import Link from "next/link";
+import { construireMetadata } from "@/shared/seo/metadata";
+
+export const metadata = construireMetadata({
+  titre: "Politique de confidentialité",
+  description: "Comment le Fonds Prévention Argile traite vos données personnelles et comment exercer vos droits.",
+  chemin: "/politique-confidentialite",
+});
 
 export default function PolitiqueConfidentialite() {
   return (

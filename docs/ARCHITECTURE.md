@@ -41,6 +41,8 @@ Sous-modules notables :
 - `parcours/dossiers-ds/` est la feature de référence pour la structure DDD-lite
   (`domain/`, `adapters/graphql` + `adapters/rest`, `services/`, `actions/`,
   `mappers/`, `utils/`).
+- `seo/` porte aussi l'audit des pages (aperçus de partage et référencement), servi sous
+  `/administration/audit-pages` pour le super-administrateur.
 - `backoffice/administration/` (structures et leurs habilitations AMO, Aller-vers et expert, gérées depuis
   `/administration/structures` ; agents, synchronisations, stats) vs `backoffice/espace-agent/` (dossiers/prospects de l'agent connecté, demandeurs proches, annuaire des experts).
 - `seo/catnat/` (import et recherche catastrophes naturelles) et
@@ -65,17 +67,18 @@ Sous-modules notables :
 
 ## 3. Code partagé (`src/shared/`)
 
-| Sous-dossier                                                 | Rôle                                                                      |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| `database/`                                                  | Drizzle ORM : `schema/`, `repositories/`, migrations, client              |
-| `domain/`                                                    | Value-objects et types métier transverses (Step, Status, DSStatus, rôles) |
-| `components/`                                                | Composants React réutilisables (DSFR, layout, cartes, alertes)            |
-| `email/`                                                     | Templates React Email + service d'envoi (Brevo / Mailhog)                 |
-| `config/`                                                    | Configuration d'environnement validée par Zod (`env.config.ts`)           |
-| `utils/`                                                     | Helpers (dates, géo, crypto, async, téléphone, parsing)                   |
-| `types/`                                                     | Types TypeScript globaux (`ActionResult`, coordonnées, etc.)              |
-| `stores/`                                                    | Stores client partagés entre features (adresse choisie, ADR-0048)         |
-| `hooks/`, `constants/`, `services/`, `adapters/`, `testing/` | Divers transverses                                                        |
+| Sous-dossier                                                 | Rôle                                                                              |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `database/`                                                  | Drizzle ORM : `schema/`, `repositories/`, migrations, client                      |
+| `domain/`                                                    | Value-objects et types métier transverses (Step, Status, DSStatus, rôles)         |
+| `components/`                                                | Composants React réutilisables (DSFR, layout, cartes, alertes)                    |
+| `email/`                                                     | Templates React Email + service d'envoi (Brevo / Mailhog)                         |
+| `config/`                                                    | Configuration d'environnement validée par Zod (`env.config.ts`)                   |
+| `utils/`                                                     | Helpers (dates, géo, crypto, async, téléphone, parsing)                           |
+| `types/`                                                     | Types TypeScript globaux (`ActionResult`, coordonnées, etc.)                      |
+| `stores/`                                                    | Stores client partagés entre features (adresse choisie, ADR-0048)                 |
+| `seo/`                                                       | Aperçus de partage : `construireMetadata`, rendu des images Open Graph (ADR-0058) |
+| `hooks/`, `constants/`, `services/`, `adapters/`, `testing/` | Divers transverses                                                                |
 
 ---
 
@@ -92,6 +95,7 @@ Sous-modules notables :
 | `api/webhooks`          | Webhook entrant Brevo (suivi des emails AMO)                                                                                                                                                                                                                                                                                                           |
 | `api/ds`                | Proxy des modèles de pièces justificatives DN (`piece-modele`, URL temporaire régénérée à chaque appel)                                                                                                                                                                                                                                                |
 | `api/rga`, `api/health` | Requêtes spatiales RGA, healthcheck                                                                                                                                                                                                                                                                                                                    |
+| `og`                    | Images d'aperçu des liens partagés (`/og/[...image]`, 1200 × 630, table fermée de rubriques et de territoires) — [ADR-0058](adr/0058-apercus-de-partage-par-helper-commun.md)                                                                                                                                                                          |
 
 Le site public porte un menu principal (`shared/components/NavigationPublique`) : prestations éligibles,
 simulateur d'éligibilité, simulateur de vulnérabilité là où il est en ligne, conseiller local, collectivités. Le backoffice garde ses

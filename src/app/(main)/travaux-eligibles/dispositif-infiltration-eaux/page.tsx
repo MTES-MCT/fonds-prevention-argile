@@ -1,5 +1,12 @@
 import TravauxEligiblesTemplate from "../components/TravauxEligiblesTemplate";
 import content from "./content/content.json";
+import { metadataTravaux } from "../utils/metadata";
+
+export const metadata = metadataTravaux({
+  titre: "Dispositif d'infiltration des eaux à la parcelle",
+  texte: content.une_des_solutions[0],
+  chemin: content.pageLink,
+});
 
 export default function DispositifInfiltrationEaux() {
   return (

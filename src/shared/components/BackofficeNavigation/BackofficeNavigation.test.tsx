@@ -42,6 +42,7 @@ describe("BackofficeNavigation — matrice d'affichage par rôle (ADR-0015)", ()
     expect(screen.getByText("Agents")).toBeInTheDocument();
     expect(screen.getByText("Structures")).toBeInTheDocument();
     expect(screen.getByText("Diagnostics DN")).toBeInTheDocument();
+    expect(screen.getByText("Audit des pages")).toBeInTheDocument();
     // AMO, Aller-vers et experts se gèrent depuis la fiche de leur structure : plus d'onglet à part.
     const pilotage = within(screen.getByRole("navigation", { name: "Menu administration" }));
     expect(pilotage.queryByText("AMO")).not.toBeInTheDocument();
@@ -59,6 +60,7 @@ describe("BackofficeNavigation — matrice d'affichage par rôle (ADR-0015)", ()
     expect(screen.getByText("Structures")).toBeInTheDocument();
     expect(screen.queryByText("Agents")).not.toBeInTheDocument();
     expect(screen.queryByText("Diagnostics DN")).not.toBeInTheDocument();
+    expect(screen.queryByText("Audit des pages")).not.toBeInTheDocument();
     expect(screen.queryByText("Dossiers")).not.toBeInTheDocument();
   });
 
@@ -99,6 +101,58 @@ describe("BackofficeNavigation — matrice d'affichage par rôle (ADR-0015)", ()
     setup({ role: null, admin: false, agent: false });
     const { container } = render(<BackofficeNavigation />);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  describe("menu « Outils » des onglets réservés", () => {
+    const OUTILS = ["Notes", "Synchros", "Diagnostics DN", "Audit des pages"];
+
+    it("SUPER_ADMINISTRATEUR : quatre onglets réservés sont dans le menu, les autres restent à plat", () => {
+      setup({ role: UserRole.SUPER_ADMINISTRATEUR, admin: true, agent: true });
+      render(<BackofficeNavigation />);
+
+      const bouton = screen.getByRole("button", { name: "Outils" });
+      const menu = document.getElementById(bouton.getAttribute("aria-controls") as string) as HTMLElement;
+      expect(
+        within(menu)
+          .getAllByRole("link")
+          .map((lien) => lien.textContent)
+      ).toEqual(OUTILS);
+
+      const pilotage = screen.getByRole("navigation", { name: "Menu administration" });
+      const aPlat = within(pilotage)
+        .getAllByRole("link")
+        .filter((lien) => !menu.contains(lien))
+        .map((lien) => lien.textContent);
+      expect(aPlat).toContain("Satisfaction");
+      // « Agents » sert trop souvent pour un sous-menu : à plat, juste après « Structures ».
+      expect(aPlat[aPlat.indexOf("Structures") + 1]).toBe("Agents");
+      OUTILS.forEach((outil) => expect(aPlat).not.toContain(outil));
+    });
+
+    it.each([UserRole.ADMINISTRATEUR, UserRole.ANALYSTE, UserRole.AMO, UserRole.ALLERS_VERS])(
+      "%s : pas de menu, il serait vide",
+      (role) => {
+        setup({ role, admin: true, agent: false });
+        render(<BackofficeNavigation />);
+        expect(screen.queryByRole("button", { name: "Outils" })).not.toBeInTheDocument();
+        [...OUTILS, "Agents"].forEach((outil) => expect(screen.queryByText(outil)).not.toBeInTheDocument());
+      }
+    );
+
+    it("sur /administration/audit-pages : le lien est courant et le bouton du menu le signale", () => {
+      setup({ role: UserRole.SUPER_ADMINISTRATEUR, admin: true, agent: true, path: "/administration/audit-pages" });
+      render(<BackofficeNavigation />);
+
+      const actifs = screen.getAllByRole("link", { current: "page" });
+      expect(actifs.map((lien) => lien.textContent)).toEqual(["Audit des pages"]);
+      expect(screen.getByRole("button", { name: "Outils" })).toHaveAttribute("aria-current", "true");
+    });
+
+    it("hors du menu : le bouton n'est pas marqué courant", () => {
+      setup({ role: UserRole.SUPER_ADMINISTRATEUR, admin: true, agent: true, path: "/administration/acquisition" });
+      render(<BackofficeNavigation />);
+      expect(screen.getByRole("button", { name: "Outils" })).not.toHaveAttribute("aria-current");
+    });
   });
 
   describe("exclusivité de l'onglet actif (union des deux rangées)", () => {

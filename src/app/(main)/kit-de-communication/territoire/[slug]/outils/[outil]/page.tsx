@@ -9,6 +9,8 @@ import { trouverStructuresLocales } from "@/features/kit-communication/services/
 import { trouverKitTerritoire } from "@/features/kit-communication/services/territoire-kit.service";
 
 import { CONTENUS_OUTILS } from "../../../../outils/content";
+import { construireMetadata } from "@/shared/seo/metadata";
+import { IMAGE_PARTAGE_KIT, descriptionPartageOutil } from "@/features/kit-communication/domain/image-partage-kit";
 
 interface OutilTerritoirePageProps {
   params: Promise<{ slug: string; outil: string }>;
@@ -27,13 +29,14 @@ export async function generateMetadata({ params }: OutilTerritoirePageProps): Pr
   const catalogue = trouverOutil(outil);
   if (!kit || !catalogue) return {};
 
-  return {
-    title: `${catalogue.outil.title} – ${titreTerritoire(kit.territoire)} | Fonds Prévention Argile`,
-    description: catalogue.outil.text,
-    alternates: { canonical: urlOutilKit(outil) },
+  return construireMetadata({
+    titre: `${catalogue.outil.title} – ${titreTerritoire(kit.territoire)}`,
+    description: descriptionPartageOutil(catalogue.outil.text),
+    chemin: urlOutilKit(outil),
+    image: IMAGE_PARTAGE_KIT,
     // La version d'un territoire répète la page générique de l'outil.
     robots: { index: false, follow: true },
-  };
+  });
 }
 
 export default async function OutilTerritoirePage({ params }: OutilTerritoirePageProps) {

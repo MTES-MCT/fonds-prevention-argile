@@ -85,5 +85,6 @@ purement cosmétique.
 | 0055 | [Avis de satisfaction, formulaire interne et lien commun](0055-avis-de-satisfaction-par-lien-commun.md)                                         | Accepté               |
 | 0056 | [Deux sources comparées pour l'historique des catastrophes naturelles, la plus à jour retenue](0056-sources-decisions-catastrophe-naturelle.md) | Accepté               |
 | 0057 | [L'aléa d'un logement est le plus fort de sa parcelle](0057-alea-le-plus-fort-de-la-parcelle.md)                                                | Accepté               |
+| 0058 | [Aperçus de partage construits par un helper commun, images servies par `/og`](0058-apercus-de-partage-par-helper-commun.md)                    | Accepté               |
 
 <!-- Ajouter chaque nouvel ADR ici -->
