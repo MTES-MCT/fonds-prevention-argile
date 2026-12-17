@@ -1,6 +1,6 @@
 import { pgTable, uuid, timestamp, varchar, boolean, smallint, index } from "drizzle-orm/pg-core";
 
-// Table anonyme (ADR-0059) : ni compte, ni adresse, ni commune, ni revenu, seulement le département et les réponses.
+// Table sans identité (ADR-0059) : ni compte, ni adresse, ni revenu, seulement la commune et les réponses.
 export const simulationsEligibilite = pgTable(
   "simulations_eligibilite",
   {
@@ -8,6 +8,9 @@ export const simulationsEligibilite = pgTable(
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
 
     codeDepartement: varchar("code_departement", { length: 3 }),
+    // Quasi-identifiant dans une petite commune : jamais restitué hors des administrateurs (ADR-0059 amendé).
+    codeCommune: varchar("code_commune", { length: 5 }),
+    nomCommune: varchar("nom_commune", { length: 80 }),
     partenaire: varchar("partenaire", { length: 50 }),
     connecte: boolean("connecte").notNull().default(false),
 
@@ -33,6 +36,7 @@ export const simulationsEligibilite = pgTable(
   (table) => ({
     createdAtIdx: index("simulations_eligibilite_created_at_idx").on(table.createdAt),
     codeDepartementIdx: index("simulations_eligibilite_code_departement_idx").on(table.codeDepartement),
+    codeCommuneIdx: index("simulations_eligibilite_code_commune_idx").on(table.codeCommune),
   })
 );
 
