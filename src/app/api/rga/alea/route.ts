@@ -10,7 +10,7 @@ const Coordonnees = z.object({
 });
 
 /**
- * GET /api/rga/alea?lat=46.5&lon=1.8 : niveau d'aléa RGA d'un point (polygones RGA 2026, PostGIS).
+ * GET /api/rga/alea?lat=46.5&lon=1.8 : aléa RGA le plus fort de la parcelle sous le point, et son contour (ADR-0057).
  * Sans authentification : donnée géographique publique.
  */
 export async function GET(request: NextRequest) {
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Parametres lat et lon invalides" }, { status: 400 });
   }
 
-  const alea = await getAleaByCoordinates(coordonnees.data.lat, coordonnees.data.lon);
+  const { alea, aleaAuPoint, contourParcelle } = await getAleaByCoordinates(coordonnees.data.lat, coordonnees.data.lon);
 
-  return NextResponse.json({ alea });
+  return NextResponse.json({ alea, aleaAuPoint, contourParcelle });
 }

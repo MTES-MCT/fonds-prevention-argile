@@ -53,6 +53,17 @@ export function BilanAnnotationsDnEncart({ bilan }: { bilan: BilanAnnotationsDn 
               {chorus.echecs > 0 && ` · Échecs : ${chorus.echecs}`}
             </li>
           )}
+          {(bilan.zonesAleaReleveesParParcelle ?? 0) > 0 && (
+            <li>
+              Zones d&apos;aléa relevées par la parcelle (au-dessus du point) : {bilan.zonesAleaReleveesParParcelle}
+            </li>
+          )}
+          {(bilan.zonesAleaEnAttente ?? 0) > 0 && (
+            <li>
+              Zones d&apos;aléa en attente (cadastre indisponible, contrôle refait au prochain passage) :{" "}
+              {bilan.zonesAleaEnAttente}
+            </li>
+          )}
           {bilan.adressesNonGeocodees > 0 && (
             <li>
               Adresses non géocodées (lien en recherche texte, zone d&apos;aléa non écrite) :{" "}
@@ -83,6 +94,7 @@ export function AnnotationsDnBadges({ entree }: { entree: AnnotationsDnEntree | 
   }
   if (entree.echecChorus) badges.push({ libelle: "Échec Chorus", classe: "fr-badge--error" });
   if (entree.adresseNonGeocodee) badges.push({ libelle: "Adresse non géocodée", classe: "fr-badge--warning" });
+  if (entree.zoneAleaEnAttente) badges.push({ libelle: "Zone d'aléa en attente", classe: "fr-badge--warning" });
   return (
     <ul className="fr-badges-group">
       {badges.map((b) => (

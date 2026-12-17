@@ -10,7 +10,14 @@ const enregistrerControleAvisImpot = vi.hoisted(() => vi.fn());
 vi.mock("./dossier-ds.service", () => ({ enregistrerControleAvisImpot }));
 
 const LIEN_CARTE = "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=43.648545,0.592896";
-const LOCALISEE = { point: { lat: 43.648545, lon: 0.592896 }, zoneAlea: "Fort", lienCarte: LIEN_CARTE };
+const LOCALISEE = {
+  point: { lat: 43.648545, lon: 0.592896 },
+  zoneAlea: "Fort",
+  lienCarte: LIEN_CARTE,
+  zoneReleveeParParcelle: false,
+  zoneEnAttente: false,
+};
+const NON_GEOCODEE = { point: null, zoneAlea: null, zoneReleveeParParcelle: false, zoneEnAttente: false };
 const localiserMaison = vi.hoisted(() => vi.fn());
 vi.mock("./adresse-maison.service", () => ({ localiserMaison }));
 
@@ -137,6 +144,7 @@ describe("controlerAvisImpotApresSync", () => {
         annotationsEcrites: ["avisImpot", "typeMenage", "tauxSubvention", "lienCarte", "zoneAlea"],
       },
       verdict: "a_verifier",
+      zoneAleaReleveeParParcelle: false,
     });
 
     expect(client.getDossierAvisImpot).toHaveBeenCalledWith(33301642);
@@ -228,6 +236,7 @@ describe("controlerAvisImpotApresSync", () => {
     await expect(appeler()).resolves.toEqual({
       entree: { issue: "inchangee", annotationsEcrites: [] },
       verdict: "a_verifier",
+      zoneAleaReleveeParParcelle: false,
     });
     expect(enregistrerControleAvisImpot).toHaveBeenCalledOnce();
   });
@@ -383,7 +392,7 @@ describe("lien carte et zone d'aléa", () => {
 
   it("écrit le lien en recherche texte mais aucune zone sans point sûr", async () => {
     const lienTexte = "https://www.google.com/maps/search/?api=1&query=5%20avenue%20de%20l'Yser%2C%20Auch";
-    localiserMaison.mockResolvedValue({ point: null, zoneAlea: null, lienCarte: lienTexte });
+    localiserMaison.mockResolvedValue({ ...NON_GEOCODEE, lienCarte: lienTexte });
 
     const controle = await controlerEtAnnoterAvisImpot(1, options);
 
@@ -393,7 +402,7 @@ describe("lien carte et zone d'aléa", () => {
   });
 
   it("signale au CRON une adresse non géocodée", async () => {
-    localiserMaison.mockResolvedValue({ point: null, zoneAlea: null, lienCarte: null });
+    localiserMaison.mockResolvedValue({ ...NON_GEOCODEE, lienCarte: null });
 
     const resultat = await controlerAvisImpotApresSync({
       dossier: {
@@ -411,6 +420,77 @@ describe("lien carte et zone d'aléa", () => {
 
     expect(resultat?.entree).toMatchObject({ adresseNonGeocodee: true });
     expect(resultat?.entree.annotationsEcrites).not.toContain("lienCarte");
+  });
+
+  describe("zone en attente, cadastre ou PostGIS indisponible", () => {
+    const apresSync = () =>
+      controlerAvisImpotApresSync({
+        dossier: {
+          id: "d1",
+          step: Step.ELIGIBILITE,
+          dsNumber: "1",
+          dsDemarcheId: "146377",
+          avisImpotControleAt: null,
+          avisImpotChampsModifiesAt: null,
+        },
+        dsStatus: DSStatus.EN_CONSTRUCTION,
+        champsModifiesAt: "2026-09-29T15:41:02+02:00",
+        maintenant: MAINTENANT,
+      });
+
+    beforeEach(() => {
+      localiserMaison.mockResolvedValue({ ...LOCALISEE, zoneAlea: null, zoneEnAttente: true });
+    });
+
+    it("écrit les autres annotations, pas la zone", async () => {
+      const resultat = await apresSync();
+
+      expect(ecrites()).toContain(LIEN);
+      expect(ecrites()).not.toContain(ZONE);
+      expect(resultat?.entree).toMatchObject({ issue: "ecrite", zoneAleaEnAttente: true });
+    });
+
+    // Marqué contrôlé, le dossier ne serait relu qu'à la prochaine modification de ses champs.
+    it("n'enregistre pas le contrôle, pour que le CRON suivant le refasse", async () => {
+      await apresSync();
+
+      expect(enregistrerControleAvisImpot).not.toHaveBeenCalled();
+    });
+
+    it("n'enregistre pas non plus quand le reste était déjà à jour", async () => {
+      const premier = await controlerEtAnnoterAvisImpot(1, { ...options, appliquer: false });
+      client.getDossierAvisImpot.mockResolvedValue({
+        ...FIXTURES_AVIS_IMPOT.lu,
+        annotations: (premier?.annotations ?? []).map((a) => ({ champDescriptorId: a.id, stringValue: a.valeur })),
+      });
+
+      const resultat = await apresSync();
+
+      expect(resultat?.entree.issue).toBe("inchangee");
+      expect(enregistrerControleAvisImpot).not.toHaveBeenCalled();
+    });
+  });
+
+  it("dit au CRON que la parcelle a relevé la zone, sans le mettre dans la ligne du parcours", async () => {
+    localiserMaison.mockResolvedValue({ ...LOCALISEE, zoneReleveeParParcelle: true });
+
+    const resultat = await controlerAvisImpotApresSync({
+      dossier: {
+        id: "d1",
+        step: Step.ELIGIBILITE,
+        dsNumber: "1",
+        dsDemarcheId: "146377",
+        avisImpotControleAt: null,
+        avisImpotChampsModifiesAt: null,
+      },
+      dsStatus: DSStatus.EN_CONSTRUCTION,
+      champsModifiesAt: "2026-09-29T15:41:02+02:00",
+      maintenant: MAINTENANT,
+    });
+
+    expect(resultat?.zoneAleaReleveeParParcelle).toBe(true);
+    expect(Object.keys(resultat?.entree ?? {})).toEqual(["issue", "annotationsEcrites"]);
+    expect(enregistrerControleAvisImpot).toHaveBeenCalledOnce();
   });
 
   it("ne géocode pas sur une démarche où ni le lien ni la zone ne sont répertoriés", async () => {
