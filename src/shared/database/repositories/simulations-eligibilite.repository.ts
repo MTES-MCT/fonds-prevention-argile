@@ -1,4 +1,4 @@
-import { and, count, eq, gte, inArray, lt, sql, type SQL } from "drizzle-orm";
+import { and, count, eq, gte, inArray, lt, max, sql, type SQL } from "drizzle-orm";
 import { db } from "../client";
 import {
   simulationsEligibilite,
@@ -50,6 +50,15 @@ export interface LigneVerdict {
 
 export interface LigneDepartement {
   codeDepartement: string | null;
+  eligible: boolean;
+  raison: string | null;
+  nombre: number;
+}
+
+export interface LigneCommune {
+  /** `null` : simulation enregistrée sans commune (avant la colonne, ou code écarté). */
+  codeCommune: string | null;
+  nomCommune: string | null;
   eligible: boolean;
   raison: string | null;
   nombre: number;
@@ -117,6 +126,20 @@ export class SimulationsEligibiliteRepository {
       .from(simulationsEligibilite)
       .where(conditions(filtres))
       .groupBy(simulationsEligibilite.codeDepartement, simulationsEligibilite.eligible, simulationsEligibilite.raison);
+  }
+
+  async compterParCommune(filtres: FiltresSimulationsEligibilite): Promise<LigneCommune[]> {
+    return db
+      .select({
+        codeCommune: simulationsEligibilite.codeCommune,
+        nomCommune: max(simulationsEligibilite.nomCommune),
+        eligible: simulationsEligibilite.eligible,
+        raison: simulationsEligibilite.raison,
+        nombre: count(),
+      })
+      .from(simulationsEligibilite)
+      .where(conditions(filtres))
+      .groupBy(simulationsEligibilite.codeCommune, simulationsEligibilite.eligible, simulationsEligibilite.raison);
   }
 
   /** Département et zone des simulations éliminées par l'une de ces raisons : les réponses connues dès l'adresse. */
