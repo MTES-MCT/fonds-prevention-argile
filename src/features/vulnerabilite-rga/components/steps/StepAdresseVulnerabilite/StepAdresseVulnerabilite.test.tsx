@@ -100,7 +100,7 @@ describe("StepAdresseVulnerabilite : adresse reprise du simulateur d'éligibilit
     fireEvent.click(screen.getByRole("button", { name: "Cliquer le bâtiment" }));
 
     expect(screen.getByText(MENTION_PARCELLE)).toHaveTextContent(
-      "Votre bâtiment est en zone d'aléa moyen, mais votre parcelle touche une zone d'aléa fort."
+      "Votre bâtiment est en zone d'aléa moyen, mais votre parcelle est en partie en zone d'aléa fort."
     );
   });
 
