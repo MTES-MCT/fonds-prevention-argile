@@ -88,8 +88,10 @@ cartographique de Géorisques.
 
 ### Négatives / Risques
 
-- La table passe de 167 à 472 Mo. Son chargement a écrit 458 Mo de journaux de transaction (WAL) en
-  local ; le comportement du disque de Scalingo reste à mesurer sur staging avant la production.
+- La table passe de 167 à 472 Mo en local, 509 Mo sur Scalingo. Son chargement a écrit 458 Mo de
+  journaux de transaction (WAL) en local. Répété sur staging le 17 décembre 2026 : le disque est resté
+  à 2,08 Go sur 10 Go avec les deux tables présentes, loin de la saturation qui avait motivé la
+  simplification.
 - La découpe n'est pas exacte au sens mathématique : les sommets ajoutés sur les traits de coupe sont
   arrondis. Mesuré sur toute la France, l'écart reste sous le nanomètre et sous 20 mm² par zone.
 - La précision reste celle de la source, au 1/50 000 : la table ne dit rien de plus que Géorisques.
@@ -100,13 +102,14 @@ cartographique de Géorisques.
 ### Migration
 
 1. En local : `pnpm rga:import <fichier.shp>`.
-2. Sur staging puis en production : la procédure de `scripts/import/rga-zones/README.md` (chargement à
-   côté, contrôle, échange, retour arrière possible), en relevant l'occupation du disque sur staging.
+2. Sur staging puis en production : la procédure de `docs/ops/import-rga-zones.md` (chargement à
+   côté, contrôle, échange, retour arrière possible). Staging est fait depuis le 17 décembre 2026 : les
+   deux maisons de Châteauroux y sont repassées en zone moyenne.
 
 ## Liens
 
 - Script et procédure : `scripts/import/rga-zones/import-rga-zones.ts`, `scripts/import/rga-zones/sql/`,
-  `scripts/import/rga-zones/README.md`
+  `scripts/import/rga-zones/README.md`, `docs/ops/import-rga-zones.md`
 - Lecture de l'aléa : `src/shared/database/repositories/rga-zones.repository.ts`
 - ADR-0057 (aléa le plus fort de la parcelle)
 - Source : [fichier national Géorisques](https://www.georisques.gouv.fr/donnees/bases-de-donnees/retrait-gonflement-des-argiles-version-2026)

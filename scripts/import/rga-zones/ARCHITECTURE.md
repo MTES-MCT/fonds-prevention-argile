@@ -79,7 +79,7 @@ la carte affichée, générée depuis le fichier non simplifié (20 maisons sur 
 
 L'import ne déplace donc plus aucun contour. Pour que les requêtes restent rapides, chaque zone est
 découpée en morceaux de 256 sommets au plus (`ST_Subdivide`) : la table porte 309 552 lignes pour
-121 399 zones, et pèse 472 Mo. Un morceau garde l'aléa de sa zone, et la réunion des morceaux redonne
+121 399 zones, et pèse environ 500 Mo. Un morceau garde l'aléa de sa zone, et la réunion des morceaux redonne
 la zone. Voir [ADR-0060](../../../docs/adr/0060-zones-rga-sans-simplification.md).
 
 La précision reste celle de la source : Géorisques publie cette carte au 1/50 000.
@@ -95,5 +95,6 @@ La précision reste celle de la source : Géorisques publie cette carte au 1/50 
 | `src/shared/services/bdnb/bdnb.service.ts`                 | Appel BDNB + override avec le resultat PostGIS  |
 | `scripts/import/rga-zones/import-rga-zones.ts`             | Script d'import du shapefile en local           |
 | `scripts/import/rga-zones/sql/`                            | Chargement a cote, echange et retour arriere    |
-| `scripts/import/rga-zones/README.md`                       | Procedures d'import local et Scalingo           |
+| `scripts/import/rga-zones/README.md`                       | Import local, carte PMTiles                     |
+| `docs/ops/import-rga-zones.md`                             | Procedure de reimport sur Scalingo              |
 | `public/map/style-carte-argile.json`                       | Style MapLibre avec URL du PMTiles              |

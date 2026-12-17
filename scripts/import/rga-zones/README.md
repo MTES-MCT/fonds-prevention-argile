@@ -61,155 +61,20 @@ Le script affiche la base visée avant de commencer. Il enchaîne :
 ## Import sur Scalingo (staging / production)
 
 La table se prépare en local, s'exporte dans un fichier, puis se charge **à côté** de la table en
-service avant d'être échangée avec elle. Les requêtes du site ne voient jamais de table vide, et
-l'ancienne table reste disponible pour un retour arrière.
+service avant d'être échangée avec elle : le site ne voit jamais de table vide, et l'ancienne table
+reste disponible pour un retour arrière.
 
-**Toujours répéter sur staging avant la production**, en relevant l'occupation du disque (étape 5) :
-la table pèse 472 Mo avec ses index, l'ancienne (167 Mo) cohabite avec elle jusqu'à l'étape 10, et le
-chargement a écrit 458 Mo de journaux de transaction (WAL) en local. Ce que Scalingo en garde sur son
-disque n'a pas été mesuré.
+La procédure pas à pas, avec chaque commande, sa sortie attendue et les mesures relevées sur staging,
+est dans [docs/ops/import-rga-zones.md](../../../docs/ops/import-rga-zones.md). Elle joue, dans l'ordre :
 
-Dans les commandes `scalingo` ci-dessous, `<app-name>` et `<region>` dependent de l'environnement
-(cf. [docs/ops/scalingo.md](../../../docs/ops/scalingo.md)) : `fonds-argile-staging` et `osc-fr1`
-en staging, `fonds-argile` et `osc-secnum-fr1` en production. Une commande prod avec `osc-fr1` echoue.
+| Fichier                          | Rôle                                                                |
+| -------------------------------- | ------------------------------------------------------------------- |
+| `sql/1-creer-table-nouvelle.sql` | crée `rga_zones_nouvelle`, vide, à la structure de la migration     |
+| `sql/2-indexer-et-controler.sql` | pose les index, refuse une table vide, un aléa inconnu, un invalide |
+| `sql/3-echanger-tables.sql`      | échange les deux tables en une transaction                          |
+| `sql/retour-arriere.sql`         | remet l'ancienne table en service, tant qu'elle n'est pas supprimée |
 
-Les commandes `psql` des étapes 5 à 10 se lancent depuis la racine du dépôt.
-
-### Etape 1 : Importer en local
-
-```bash
-pnpm db:start && pnpm db:migrate
-pnpm rga:import /tmp/rga-2025/AleaRG_2025_Fxx_L93.shp
-```
-
-### Etape 2 : Exporter la table dans un fichier
-
-```bash
-PGPASSWORD=fonds_argile_password psql -h localhost -p 5433 -U fonds_argile_user -d fonds_argile \
-  -c "\copy (SELECT alea, geom FROM rga_zones ORDER BY id) TO '/tmp/rga_zones.copy'"
-# -> COPY 309552, fichier de 836 Mo
-```
-
-Un export `\copy` plutôt qu'un `pg_dump` : le fichier ne dépend ni de la version de PostgreSQL ni du
-nom de la table, et se charge tel quel dans `rga_zones_nouvelle`.
-
-### Etape 3 : Configurer la cle SSH (une seule fois)
-
-```bash
-# Verifier si une cle existe
-ls ~/.ssh/id_ed25519.pub
-
-# Si non, en generer une
-ssh-keygen -t ed25519 -C "ton-email@beta.gouv.fr"
-
-# Ajouter a Scalingo
-scalingo keys-add "Mon Mac" ~/.ssh/id_ed25519.pub
-```
-
-### Etape 4 : Ouvrir le db-tunnel et recuperer les credentials
-
-Dans un terminal dedie (reste ouvert pendant l'import) :
-
-```bash
-scalingo -a <app-name> -region <region> db-tunnel SCALINGO_POSTGRESQL_URL -p 10000 -i ~/.ssh/id_ed25519
-```
-
-Attendre le message :
-
-```
-Building tunnel to ...
-You can access your database on:
-127.0.0.1:10000
-```
-
-Dans un autre terminal :
-
-```bash
-scalingo -a <app-name> -region <region> env | grep SCALINGO_POSTGRESQL_URL
-# -> postgres://USER:PASSWORD@host:port/DBNAME
-# Noter USER, PASSWORD et DBNAME
-```
-
-### Etape 5 : Relever l'etat de depart
-
-```bash
-PGPASSWORD=<password> psql -h localhost -p 10000 -U <user> -d <dbname> \
-  -c "SELECT pg_size_pretty(pg_database_size(current_database())) AS base, pg_size_pretty(pg_total_relation_size('rga_zones')) AS rga_zones, (SELECT count(*) FROM rga_zones) AS lignes;"
-```
-
-Noter aussi l'occupation du disque affichée par le tableau de bord Scalingo de la base, pour la comparer
-après le chargement.
-
-### Etape 6 : Creer et charger la nouvelle table
-
-```bash
-PGPASSWORD=<password> psql -h localhost -p 10000 -U <user> -d <dbname> -v ON_ERROR_STOP=1 \
-  -f scripts/import/rga-zones/sql/1-creer-table-nouvelle.sql
-
-PGPASSWORD=<password> psql -h localhost -p 10000 -U <user> -d <dbname> -v ON_ERROR_STOP=1 \
-  -c "\copy rga_zones_nouvelle (alea, geom) FROM '/tmp/rga_zones.copy'"
-# Attendre "COPY 309552"
-```
-
-A ce stade le site lit toujours l'ancienne table. Si le chargement echoue, relancer cette etape : le
-premier fichier supprime la table incomplete.
-
-### Etape 7 : Indexer et controler
-
-```bash
-PGPASSWORD=<password> psql -h localhost -p 10000 -U <user> -d <dbname> -v ON_ERROR_STOP=1 \
-  -f scripts/import/rga-zones/sql/2-indexer-et-controler.sql
-# -> faible: 86813, fort: 61653, moyen: 161086
-```
-
-Le fichier s'arrête en erreur si la table est vide, porte un aléa inconnu ou une géométrie invalide.
-Ne pas passer à l'échange dans ce cas.
-
-### Etape 8 : Echanger les tables
-
-```bash
-PGPASSWORD=<password> psql -h localhost -p 10000 -U <user> -d <dbname> -v ON_ERROR_STOP=1 \
-  -f scripts/import/rga-zones/sql/3-echanger-tables.sql
-```
-
-L'échange est une seule transaction : il réussit en entier ou ne change rien. Il attend au plus cinq
-secondes la fin des lectures en cours ; s'il échoue sur ce délai, le relancer.
-
-### Etape 9 : Verifier
-
-```bash
-# Compter par alea
-PGPASSWORD=<password> psql -h localhost -p 10000 -U <user> -d <dbname> -c "SELECT alea, COUNT(*) FROM rga_zones GROUP BY alea;"
-# -> faible: 86813, fort: 61653, moyen: 161086
-
-# Tester l'API (staging ; en production : https://fonds-prevention-argile.beta.gouv.fr)
-curl "https://staging.fonds-prevention-argile.beta.gouv.fr/api/rga/alea?lat=44.2&lon=0.62"
-# -> {"alea":"moyen"}
-
-curl "https://staging.fonds-prevention-argile.beta.gouv.fr/api/rga/alea?lat=48.86&lon=2.35"
-# -> {"alea":null}  (Paris, hors zones RGA)
-```
-
-Rejouer aussi sur le simulateur une adresse proche d'une limite de zone, la carte sous les yeux.
-
-**Retour arriere**, tant que l'étape 10 n'est pas faite :
-
-```bash
-PGPASSWORD=<password> psql -h localhost -p 10000 -U <user> -d <dbname> -v ON_ERROR_STOP=1 \
-  -f scripts/import/rga-zones/sql/retour-arriere.sql
-```
-
-### Etape 10 : Supprimer l'ancienne table
-
-Une fois la vérification faite, et l'occupation du disque relevée une seconde fois :
-
-```bash
-PGPASSWORD=<password> psql -h localhost -p 10000 -U <user> -d <dbname> -c "DROP TABLE rga_zones_ancienne;"
-```
-
-### Etape 11 : Fermer le tunnel
-
-Ctrl+C dans le terminal du tunnel.
+Toujours répéter sur staging avant la production.
 
 ## Mise a jour de la carte visuelle (PMTiles)
 
@@ -253,7 +118,8 @@ par la commande `ogr2ogr` ci-dessus (mapping depuis `niveau` 1/2/3).
 ### "No space left on device" pendant le chargement
 
 Le chargement écrit autant de journaux de transaction (WAL) que de données : 458 Mo mesurés en local
-pour la table de 472 Mo, auxquels s'ajoute l'ancienne table tant qu'elle n'est pas supprimée.
+pour la table de 472 Mo, auxquels s'ajoute l'ancienne table tant qu'elle n'est pas supprimée. Sur
+staging, le disque est resté à 2,08 Go sur 10 Go au plus fort.
 
 Si le disque sature : supprimer la table incomplète (`DROP TABLE rga_zones_nouvelle;`), le site
 continue de lire l'ancienne. Ne **pas** revenir à une simplification des contours pour gagner de la
