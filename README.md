@@ -246,7 +246,7 @@ Détail des features, du code partagé et du modèle de données : [`docs/ARCHIT
 
 ### Où vivent les textes
 
-Les pages de contenu du site public gardent leurs textes dans un dossier `content/` voisin de leur `page.tsx` : `src/app/(main)/<page>/content/content.json` (accueil, accessibilité, mentions légales, CGU, travaux éligibles, signes à surveiller, pages RGA par territoire…). Quelques pages y ajoutent un `common.json` partagé par leurs sous-pages, ou un `template.json` pour les pages générées par territoire (`rga/departement`, `rga/epci`, `rga/commune`).
+Les pages de contenu du site public gardent leurs textes dans un dossier `content/` voisin de leur `page.tsx` : `src/app/(main)/<page>/content/content.json` (accueil, accessibilité, mentions légales, CGU, travaux éligibles, pages RGA par territoire…). Quelques pages y ajoutent un `common.json` partagé par leurs sous-pages, ou un `template.json` pour les pages générées par territoire (`rga/departement`, `rga/epci`, `rga/commune`).
 
 Les autres textes (simulateurs, espace demandeur, back-office, header, footer) sont écrits dans les composants.
 

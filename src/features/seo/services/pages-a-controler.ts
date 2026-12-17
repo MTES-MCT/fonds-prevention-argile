@@ -67,19 +67,6 @@ export function listerPagesAControler(): GroupePages[] {
       ],
     },
     {
-      titre: "Signes à surveiller",
-      chemins: [
-        "/signes-a-surveiller/fissures-en-escalier",
-        "/signes-a-surveiller/fissures-dans-les-cloisons-interieures",
-        "/signes-a-surveiller/fissures-horizontales-plancher",
-        "/signes-a-surveiller/fissures-verticales-angles-batiment",
-        "/signes-a-surveiller/microfissures-horizontales-verticales",
-        "/signes-a-surveiller/portes-et-fenetres-qui-ferment-mal",
-        "/signes-a-surveiller/decollement-entre-la-cloison-et-le-plafond",
-        "/signes-a-surveiller/affaissement-ou-soulevement-de-dallages",
-      ],
-    },
-    {
       titre: "Travaux éligibles",
       chemins: [
         "/travaux-eligibles/dispositif-infiltration-eaux",
