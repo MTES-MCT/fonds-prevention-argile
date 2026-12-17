@@ -27,7 +27,8 @@ moindre coût. Ce n'est **pas** un diagnostic, et ce n'est **pas** le simulateur
 | Compte requis  | oui à terme (FranceConnect)                      | non, jamais                                             |
 
 Le questionnaire ne porte volontairement **ni sur le bâti** (année, niveaux, fondations) **ni sur les
-revenus** : 12 questions, observables depuis le jardin.
+revenus** : 13 questions, observables depuis le jardin. Seul l'état de la maison (fissures) est repris du
+simulateur d'éligibilité, comme donnée de contexte (voir la catégorisation).
 
 ---
 
@@ -146,7 +147,7 @@ domain/
   rules/navigation/step-flow.rules.ts      ← ordre linéaire des étapes
   value-objects/resultat-content.const.ts  ← textes de l'écran de résultat, partagés HTML + PDF
 stores/vulnerabilite.store.ts              ← Zustand + sessionStorage (pas de localStorage)
-components/                                ← 13 étapes, 10 illustrations SVG, synthèse, recommandations
+components/                                ← 14 étapes, 10 illustrations SVG, synthèse, recommandations
 components/pdf/VulnerabilitePdfDocument.tsx ← PDF téléchargeable depuis l'écran de résultat
 components/pdf/TelechargerPdfButton.tsx    ← bouton, chargé en `next/dynamic` (seul accès à la lib PDF)
 actions/enregistrer-resultat.actions.ts    ← écriture anonyme (best-effort)
@@ -154,10 +155,10 @@ actions/enregistrer-resultat.actions.ts    ← écriture anonyme (best-effort)
 
 ### Parcours
 
-`intro → adresse → 5 questions eaux (dont récupérateur d'eau) → arbre (et son essence) →
+`intro → adresse → état de la maison → 5 questions eaux (dont récupérateur d'eau) → arbre (et son essence) →
 haies → végétation en pied de façade → mitoyenneté → ensoleillement → résultat`
 
-Parcours linéaire, 11 étapes numérotées. La question sur une source de chaleur en sous-sol a été
+Parcours linéaire, 12 étapes numérotées. La question sur une source de chaleur en sous-sol a été
 retirée, sa colonne supprimée (migration `0058`) : elle n'avait servi qu'en préproduction.
 L'essence de l'arbre n'a plus d'écran propre : elle apparaît sous la question de proximité dès la réponse « Oui », et « Suivant » l'exige alors.
 Revenir à « Non » ou « Je ne sais pas » l'efface.
@@ -179,6 +180,11 @@ Quatre règles à connaître :
 
 - **L'aléa RGA n'est pas une question.** Donnée de contexte issue de la carte, il est cité dans la
   synthèse et ne produit aucun point.
+- **L'état de la maison ne produit aucun point** : ses quatre réponses, reprises du simulateur
+  d'éligibilité, sont `sans_objet`. Des fissures sont un symptôme, pas un facteur de vulnérabilité. La
+  réponse sert au filtre de la page de statistiques et à l'accès au fonds : une maison « très
+  endommagée » est inéligible, comme au simulateur d'éligibilité (`remplitCriteresEligibiliteFonds`).
+  Une simulation antérieure à la question, sans état, n'en est pas exclue.
 - **C'est l'essence qui porte le point de l'arbre**, « arbre proche = oui » étant `sans_objet`.
   Elle se choisit parmi quatre groupes (exemples d'essences affichés en bleu sous chaque groupe) :
 
@@ -369,7 +375,7 @@ Priorisé. Les points bloquants pour une mise en production sont marqués **P0**
 - Ajouter un test négatif RBAC sur les quatre Server Actions de `vulnerabilite-stats.actions.ts`
   (cf. [RBAC-TEST-PLAN §5](../security/RBAC-TEST-PLAN.md)) — gravité faible (agrégats anonymes),
   mais c'est la règle du repo pour toute nouvelle surface.
-- Créer le funnel Matomo du simulateur (sans l'étape `vulnerabilite_step_source_chaleur_sous_sol`, retirée),
+- Créer le funnel Matomo du simulateur (sans l'étape `vulnerabilite_step_source_chaleur_sous_sol`, retirée, avec `vulnerabilite_step_etat_maison` après l'adresse),
   et renseigner `NEXT_PUBLIC_MATOMO_FUNNEL_ID_VULNERABILITE` sur staging (sans elle, le widget
   funnel affiche « données non disponibles », le reste de l'onglet fonctionne).
 - La limitation de débit de l'écriture anonyme est suivie comme **étape de mise en ligne** (§2),
@@ -389,7 +395,7 @@ Priorisé. Les points bloquants pour une mise en production sont marqués **P0**
 | Renvoi conditionnel vers `/simulateur` | `vulnerabilite-rga/domain/services/eligibilite-fonds.service.ts`                                                      |
 | Sections de recommandations            | `vulnerabilite-rga/domain/services/recommandations.service.ts`                                                        |
 | Ordre des étapes                       | `vulnerabilite-rga/domain/rules/navigation/step-flow.rules.ts`                                                        |
-| Orchestrateur des 13 étapes            | `vulnerabilite-rga/components/VulnerabiliteFormulaire.tsx`                                                            |
+| Orchestrateur des 14 étapes            | `vulnerabilite-rga/components/VulnerabiliteFormulaire.tsx`                                                            |
 | Écriture anonyme                       | `vulnerabilite-rga/actions/enregistrer-resultat.actions.ts`                                                           |
 | Table anonyme                          | `shared/database/schema/vulnerabilite-simulations.ts`                                                                 |
 | PDF téléchargeable                     | `vulnerabilite-rga/components/pdf/VulnerabilitePdfDocument.tsx`                                                       |
