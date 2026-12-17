@@ -7,7 +7,7 @@ procédure : la nouvelle table est chargée **à côté** de celle en service, c
 elle en une transaction. Le site ne voit jamais de table vide, et l'ancienne table reste disponible pour
 un retour arrière jusqu'à l'étape 12.
 
-Procédure suivie sur staging le 17 décembre 2026, à rejouer telle quelle en production. Compter un
+Procédure suivie sur staging puis en production le 17 décembre 2026. Compter un
 quart d'heure, dont moins de cinq minutes de commandes.
 
 > **Staging d'abord, toujours.** Rejouer la procédure sur staging avant la production à chaque nouveau
@@ -56,7 +56,8 @@ pnpm rga:import /tmp/rga-2025/AleaRG_2025_Fxx_L93.shp
 PGPASSWORD=fonds_argile_password psql -h localhost -p 5433 -U fonds_argile_user -d fonds_argile -c "\copy (SELECT alea, geom FROM rga_zones ORDER BY id) TO '/tmp/rga_zones.copy'"
 ```
 
-→ « COPY 309552 », fichier de 836 Mo. Le même fichier sert pour staging puis pour la production.
+→ « COPY 309552 », fichier de 836 Mo. Le même fichier sert pour staging puis pour la production : s'il
+est exporté ailleurs que dans `/tmp`, vidé au redémarrage du poste, reprendre son chemin à l'étape 6.
 
 ## 2. Relever le disque
 
@@ -201,9 +202,10 @@ Fermer le tunnel (Ctrl+C dans le terminal 1), puis le terminal 2.
 | Environnement | Date       | Base avant | Au plus fort | Base après | Disque au plus fort |
 | ------------- | ---------- | ---------- | ------------ | ---------- | ------------------- |
 | Staging       | 2026-12-17 | 559 Mo     | 1 068 Mo     | 901 Mo     | 2,08 Go sur 10 Go   |
+| Production    | 2026-12-17 | 212 Mo     | 721 Mo       | 553 Mo     | 1,30 Go sur 10 Go   |
 
-Chargement en 31 secondes à travers le tunnel, indexation et contrôle en 44 secondes. Ajouter une
-ligne à chaque passage.
+Chargement à travers le tunnel en 31 secondes sur staging et 33 en production ; indexation et contrôle
+en 44 secondes, puis 1 min 6 s. Ajouter une ligne à chaque passage.
 
 ## Si quelque chose se passe mal
 

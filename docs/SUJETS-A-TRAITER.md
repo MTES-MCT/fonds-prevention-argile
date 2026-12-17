@@ -331,7 +331,8 @@ la PR qui a posé l'inventaire ; chacune se corrige seule une fois la définitio
   Géorisques près d'une limite de zone (20 maisons sur 13 581 à Châteauroux). Les simulations
   enregistrées et l'annotation « zone d'aléa » écrite dans Démarches Numériques gardent l'ancienne
   valeur ; l'annotation n'est réécrite que si les champs du dossier bougent.
-- **Préalable** : le réimport en production, puis un comptage des dossiers dont la zone change.
+- **Préalable** : un comptage des dossiers dont la zone change, le réimport étant fait en production
+  depuis le 17 décembre 2026.
 - **À faire** : selon le nombre, relancer `pnpm ds:controler-avis-impot --tous` et prévenir les
   structures des dossiers concernés.
 - **Référence** : [ADR-0060](adr/0060-zones-rga-sans-simplification.md).
