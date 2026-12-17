@@ -269,6 +269,14 @@ describe("getSimulationsEligibiliteStats", () => {
     expect(stats.cumulsAdresse).toMatchObject({ total: 2, unSeulCritere: 2, indetermines: 0 });
   });
 
+  it("donne la date de la première simulation, quels que soient la période et les filtres", async () => {
+    expect((await getSimulationsEligibiliteStats("7j", "36", "maif")).collecteDepuis).toBeNull();
+
+    repo.dateDeLaPremiere.mockResolvedValue(new Date("2026-12-10T12:00:00.000Z"));
+
+    expect((await getSimulationsEligibiliteStats("7j", "36", "maif")).collecteDepuis).toBe("2026-12-10T12:00:00.000Z");
+  });
+
   it("compare à la période précédente, sauf « depuis le début »", async () => {
     await getSimulationsEligibiliteStats("30j");
     expect(repo.compterVerdicts).toHaveBeenCalledTimes(2);

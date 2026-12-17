@@ -1,5 +1,7 @@
 "use client";
 
+import { BadgeSource } from "./OrigineDonnees";
+
 interface QualiteCollecteCardProps {
   enBase: number | null;
   /** Visites avec un résultat selon Matomo ; `null` si Matomo n'a pas répondu. */
@@ -24,13 +26,17 @@ export function QualiteCollecteCard({ enBase, matomo, matomoCharge }: QualiteCol
       </p>
       <dl className="fr-grid-row fr-grid-row--gutters fr-mb-0">
         <div className="fr-col-12 fr-col-md-6">
-          <dt className="fr-text--sm fr-mb-0 text-(--text-mention-grey)">Simulations enregistrées en base</dt>
+          <dt className="fr-text--sm fr-mb-0 text-(--text-mention-grey)">
+            Simulations en base <BadgeSource source="base" />
+          </dt>
           <dd className="fr-h4 fr-mb-0" style={{ marginLeft: 0 }}>
             {enBase === null ? "…" : nombre(enBase)}
           </dd>
         </div>
         <div className="fr-col-12 fr-col-md-6">
-          <dt className="fr-text--sm fr-mb-0 text-(--text-mention-grey)">Visites avec un résultat (Matomo)</dt>
+          <dt className="fr-text--sm fr-mb-0 text-(--text-mention-grey)">
+            Visites avec un résultat <BadgeSource source="matomo" />
+          </dt>
           <dd className="fr-h4 fr-mb-0" style={{ marginLeft: 0 }}>
             {valeurMatomo}
           </dd>

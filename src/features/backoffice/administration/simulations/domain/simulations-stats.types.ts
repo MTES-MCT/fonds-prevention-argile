@@ -95,4 +95,6 @@ export interface SimulationsEligibiliteStats {
   /** Code absent ou inconnu : hors du tableau. */
   sansDepartement: number;
   evolution: { granularite: GranulariteVisites; points: PointEvolutionVerdicts[] };
+  /** Date ISO de la première simulation en base, tous filtres confondus ; `null` tant que la table est vide. */
+  collecteDepuis: string | null;
 }

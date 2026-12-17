@@ -9,6 +9,7 @@ import { BarresCard } from "./BarresCard";
 import { DepartementsSimulationsTable } from "./DepartementsSimulationsTable";
 import { EliminationParEtapeTable } from "./EliminationParEtapeTable";
 import { EvolutionVerdictsCard } from "./EvolutionVerdictsCard";
+import { OrigineDonnees } from "./OrigineDonnees";
 import { QualiteCollecteCard } from "./QualiteCollecteCard";
 import { getSimulationsEligibiliteStatsAction } from "@/features/backoffice/administration/simulations/actions/simulations-stats.actions";
 import type { SimulationsEligibiliteStats } from "@/features/backoffice/administration/simulations/domain/simulations-stats.types";
@@ -101,6 +102,10 @@ export default function SimulationsPanel() {
               </p>
             </div>
           </div>
+          <OrigineDonnees
+            collecteDepuis={loading ? undefined : stats?.collecteDepuis}
+            totalPeriode={loading ? undefined : chiffres?.total.valeur}
+          />
           <div className="fr-mb-4w">
             <FiltresTableauDeBord
               periodeId={periodeId}

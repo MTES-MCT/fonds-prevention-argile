@@ -234,6 +234,7 @@ export async function getSimulationsEligibiliteStats(
     annees,
     niveaux,
     personnes,
+    premiere,
     ...reponses
   ] = await Promise.all([
     simulationsEligibiliteRepo.compterVerdicts(filtres),
@@ -248,6 +249,7 @@ export async function getSimulationsEligibiliteStats(
     simulationsEligibiliteRepo.compterAnneesConstruction(de(EligibilityReason.CONSTRUCTION_RECENTE)),
     simulationsEligibiliteRepo.compterPar("niveaux", de(EligibilityReason.TROP_DE_NIVEAUX)),
     simulationsEligibiliteRepo.compterPar("personnes", de(EligibilityReason.REVENUS_TROP_ELEVES)),
+    simulationsEligibiliteRepo.dateDeLaPremiere(),
     ...QUESTIONS_SIMULATION.map((question) => simulationsEligibiliteRepo.compterPar(question.colonne, filtres)),
   ]);
 
@@ -259,5 +261,6 @@ export async function getSimulationsEligibiliteStats(
     reponses: QUESTIONS_SIMULATION.map((question, i) => calculerReponses(question, reponses[i])),
     ...calculerDepartements(parDepartement),
     evolution,
+    collecteDepuis: premiere?.toISOString() ?? null,
   };
 }
