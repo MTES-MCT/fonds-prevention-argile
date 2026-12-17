@@ -5,7 +5,7 @@
 ```
 Shapefile Georisques (source officielle)
         |
-        |--- ogr2ogr ---> PostgreSQL/PostGIS (121 399 polygones)
+        |--- ogr2ogr ---> PostgreSQL/PostGIS (121 399 zones)
         |                       |
         |                       |--> API /api/rga/alea?lat=X&lon=Y
         |                       |       "Ce batiment est en zone fort/moyen/faible ?"
@@ -21,8 +21,8 @@ Shapefile Georisques (source officielle)
 
 ## 1. La base de donnees (PostGIS)
 
-La table `rga_zones` contient les 121 399 polygones de zones d'alea argile de toute la France.
-Chaque polygone a un niveau : `fort`, `moyen` ou `faible`.
+La table `rga_zones` contient les 121 399 zones d'alea argile de toute la France, decoupees en
+309 552 morceaux (section 4). Chaque morceau a le niveau de sa zone : `fort`, `moyen` ou `faible`.
 
 Quand un utilisateur selectionne un batiment, le serveur prend ses coordonnees GPS
 et demande a PostGIS : "ce point tombe dans quel polygone ?"
@@ -57,19 +57,19 @@ Solution : on interroge la BDNB et PostGIS **en parallele**, puis on remplace le
 `aleaArgiles` de la BDNB par le resultat PostGIS quand il est disponible.
 Si PostGIS ne repond pas ou retourne `null`, on garde la valeur BDNB (fallback).
 
-## 4. La simplification des geometries
+## 4. Des contours non simplifiés, découpés en morceaux
 
-Les polygones bruts de Georisques sont tres detailles (precis au metre).
-En base, ca represente 430 Mo. Sur Scalingo, l'import direct fait exploser le disque
-a cause des logs de transaction (WAL) de PostgreSQL.
+Jusqu'en décembre 2026, la table chargée sur Scalingo était une version dont les contours avaient été
+simplifiés d'une dizaine de mètres (`ST_Simplify`), pour tenir dans le disque. L'effet avait été jugé
+nul. Il ne l'était pas : près d'une limite de zone, la base donnait un autre aléa que Géorisques, et que
+la carte affichée, générée depuis le fichier non simplifié (20 maisons sur les 13 581 de Châteauroux).
 
-On a simplifie les frontieres entre zones d'environ 10 metres (`ST_Simplify`).
-Ca reduit la taille a 162 Mo, sans perdre aucun des 121 399 polygones.
+L'import ne déplace donc plus aucun contour. Pour que les requêtes restent rapides, chaque zone est
+découpée en morceaux de 256 sommets au plus (`ST_Subdivide`) : la table porte 309 552 lignes pour
+121 399 zones, et pèse 472 Mo. Un morceau garde l'aléa de sa zone, et la réunion des morceaux redonne
+la zone. Voir [ADR-0060](../../../docs/adr/0060-zones-rga-sans-simplification.md).
 
-Impact : un batiment situe pile sur la frontiere entre deux zones, a 10m pres,
-pourrait theoriquement basculer. En pratique, ca n'a pas d'effet :
-on prend toujours l'alea le plus eleve, et la precision est largement
-suffisante pour determiner si un batiment est en zone fort, moyen ou faible.
+La précision reste celle de la source : Géorisques publie cette carte au 1/50 000.
 
 ## 5. Les fichiers cles dans le code
 
@@ -80,5 +80,6 @@ suffisante pour determiner si un batiment est en zone fort, moyen ou faible.
 | `src/shared/database/repositories/rga-zones.repository.ts` | Requete spatiale PostGIS (`ST_Intersects`)      |
 | `src/shared/services/bdnb/bdnb.service.ts`                 | Appel BDNB + override avec le resultat PostGIS  |
 | `scripts/import/rga-zones/import-rga-zones.ts`             | Script d'import du shapefile en local           |
+| `scripts/import/rga-zones/sql/`                            | Chargement a cote, echange et retour arriere    |
 | `scripts/import/rga-zones/README.md`                       | Procedures d'import local et Scalingo           |
 | `public/map/style-carte-argile.json`                       | Style MapLibre avec URL du PMTiles              |
