@@ -42,7 +42,7 @@ La résolution est une table fermée (`features/seo/services/image-partage.servi
 | Clé                                     | Utilisée par                     | Contenu                                 |
 | --------------------------------------- | -------------------------------- | --------------------------------------- |
 | `defaut`                                | accueil, pages sans image propre | Dessin de la maison, accroche du fonds  |
-| `signes-a-surveiller`                   | 8 pages « signes à surveiller »  | Photo de fissure en escalier            |
+| `signes-a-surveiller`                   | aucune page (pages retirées)     | Photo de fissure en escalier            |
 | `travaux-eligibles`                     | 9 pages « travaux éligibles »    | Dessin de la maison                     |
 | `kit-de-communication`                  | toutes les pages du kit          | Aperçu du kit                           |
 | `rga`                                   | `/rga`                           | Dessin de la maison                     |
