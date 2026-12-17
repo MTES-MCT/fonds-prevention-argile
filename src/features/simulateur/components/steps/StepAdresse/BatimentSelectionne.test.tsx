@@ -14,9 +14,13 @@ describe("BatimentSelectionne", () => {
     [
       "en zone moyenne",
       "moyen",
-      "Votre bâtiment est en zone d'aléa moyen, mais votre parcelle touche une zone d'aléa fort.",
+      "Votre bâtiment est en zone d'aléa moyen, mais votre parcelle est en partie en zone d'aléa fort.",
     ],
-    ["hors zone", null, "Votre bâtiment est hors zone d'exposition, mais votre parcelle touche une zone d'aléa fort."],
+    [
+      "hors zone",
+      null,
+      "Votre bâtiment est hors zone d'exposition, mais votre parcelle est en partie en zone d'aléa fort.",
+    ],
   ] as const)("nomme l'aléa du bâtiment (%s) et celui de la parcelle qui l'a relevé", (_cas, aleaAuPoint, phrase) => {
     render(
       <BatimentSelectionne batiment={batiment({ aleaReleveParParcelle: true, aleaAuPoint })} adresseRecherchee="" />

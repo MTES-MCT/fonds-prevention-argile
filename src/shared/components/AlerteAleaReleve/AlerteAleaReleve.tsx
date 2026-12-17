@@ -21,8 +21,8 @@ export function AlerteAleaReleve({ batiment, className = "" }: AlerteAleaReleveP
   return (
     <div className={`fr-alert fr-alert--info fr-alert--sm ${className}`}>
       <p>
-        Votre bâtiment est {ZONE_DU_BATIMENT[getRgaRiskLevel(batiment.aleaAuPoint ?? null)]}, mais votre parcelle touche
-        une zone d&apos;aléa {niveau}. Nous retenons la zone la plus exposée de la parcelle.
+        Votre bâtiment est {ZONE_DU_BATIMENT[getRgaRiskLevel(batiment.aleaAuPoint ?? null)]}, mais votre parcelle est en
+        partie en zone d&apos;aléa {niveau}. Nous retenons la zone la plus exposée de la parcelle.
       </p>
     </div>
   );
