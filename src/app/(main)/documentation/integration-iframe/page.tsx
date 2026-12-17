@@ -1,12 +1,14 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { isVulnerabiliteRgaActive } from "@/features/vulnerabilite-rga/domain/value-objects/vulnerabilite-disponibilite";
+import { construireMetadata } from "@/shared/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Documentation - Intégration iframe | Fonds prévention argile",
+export const metadata: Metadata = construireMetadata({
+  titre: "Documentation - Intégration iframe",
   description: "Guide d'intégration de notre simulateur d'éligibilité sur votre site partenaire",
+  chemin: "/documentation/integration-iframe",
   robots: "noindex, nofollow",
-};
+});
 
 export default function DocumentationIntegrationPage() {
   const iframeCode = `<iframe 

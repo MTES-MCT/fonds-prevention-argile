@@ -3,10 +3,14 @@ import {
   DEBITS,
   NOMBRE_MAX_COMPTEURS,
   adresseClient,
+  debitActionDepasse,
   limiterDebit,
   nombreDeCompteurs,
   reinitialiserDebits,
 } from "./limitation-debit";
+
+const enTetesAction = vi.hoisted(() => vi.fn());
+vi.mock("next/headers", () => ({ headers: enTetesAction }));
 
 const requete = (enTetes: Record<string, string> = {}) => new Request("https://fonds.test/api", { headers: enTetes });
 const depuis = (ip: string) => requete({ "x-real-ip": ip });
@@ -77,5 +81,26 @@ describe("adresseClient", () => {
 
   it("sans aucun en-tête (local) → un seul compteur commun", () => {
     expect(adresseClient(requete())).toBe("inconnue");
+  });
+});
+
+describe("debitActionDepasse", () => {
+  beforeEach(() => reinitialiserDebits());
+
+  it("laisse passer une action jusqu'au plafond, puis la signale", async () => {
+    enTetesAction.mockResolvedValue(new Headers({ "x-real-ip": "203.0.113.20" }));
+
+    for (let i = 0; i < DEBITS.ecriturePublique.max; i++) {
+      expect(await debitActionDepasse("ecriturePublique")).toBe(false);
+    }
+    expect(await debitActionDepasse("ecriturePublique")).toBe(true);
+  });
+
+  it("compte par adresse : un visiteur bloqué n'en bloque pas un autre", async () => {
+    enTetesAction.mockResolvedValue(new Headers({ "x-real-ip": "203.0.113.20" }));
+    for (let i = 0; i <= DEBITS.ecriturePublique.max; i++) await debitActionDepasse("ecriturePublique");
+
+    enTetesAction.mockResolvedValue(new Headers({ "x-real-ip": "203.0.113.21" }));
+    expect(await debitActionDepasse("ecriturePublique")).toBe(false);
   });
 });

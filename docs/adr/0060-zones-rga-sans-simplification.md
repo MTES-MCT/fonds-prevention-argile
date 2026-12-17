@@ -17,7 +17,7 @@ mètres (`ST_Simplify`). La documentation jugeait l'effet nul en pratique. Il ne
   zone forte en base s'écarte de celui de Géorisques jusqu'à 8,8 m ;
 - sur les 13 581 maisons de la commune, la zone lue au point diffère de celle de Géorisques pour 20
   d'entre elles : 7 en zone forte à tort, 13 que la zone forte manque ;
-- avec la règle de la parcelle (ADR-0057, en cours de revue), l'écart touche 47 des 24 004 parcelles
+- avec la règle de la parcelle (ADR-0057), l'écart touche 47 des 24 004 parcelles
   bâties de cinq communes des départements pilotes : 8 en zone forte à tort, 38 manquées.
 
 La carte était donc juste et le verdict faux. Les deux maisons ont été rejouées sur staging ; la

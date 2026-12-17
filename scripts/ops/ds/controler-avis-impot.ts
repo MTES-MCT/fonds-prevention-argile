@@ -139,6 +139,10 @@ async function main(): Promise<void> {
         for (const annotation of controle.annotations) {
           console.log(`      ${annotation.nom} : « ${afficherAnnotation(annotation)} »`);
         }
+        if (controle.zoneAleaEnAttente) {
+          console.log("      Zone d'aléa : en attente, cadastre ou PostGIS indisponible (contrôle non enregistré)");
+          compter("zone d'aléa en attente");
+        }
         compter(statut);
       }
     } catch (error) {

@@ -7,10 +7,7 @@ interface RepartitionReponseCardProps {
   loading: boolean;
 }
 
-/**
- * Carte "répartition des réponses" pour un critère de la grille de vulnérabilité —
- * une barre par réponse possible, triée par fréquence décroissante.
- */
+/** Carte « répartition des réponses » d'une question de simulateur : une barre par réponse, dans l'ordre reçu. */
 export function RepartitionReponseCard({ stats, loading }: RepartitionReponseCardProps) {
   if (loading) {
     return (

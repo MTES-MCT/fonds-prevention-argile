@@ -531,6 +531,7 @@ describe("runSyncBatch", () => {
       mockedControleAvisImpot.mockResolvedValue({
         entree: { issue: "ecrite", annotationsEcrites: ["avisImpot", "typeMenage"] },
         verdict: "a_verifier",
+        zoneAleaReleveeParParcelle: true,
       });
 
       const result = await runSyncBatch(SyncRunTrigger.CRON);
@@ -550,6 +551,8 @@ describe("runSyncBatch", () => {
             echecs: 0,
             echecsLienFpa: 0,
             adressesNonGeocodees: 0,
+            zonesAleaReleveesParParcelle: 1,
+            zonesAleaEnAttente: 0,
             verdicts: { coherent: 0, a_verifier: 1, non_verifiable: 0 },
             chorus: {
               lus: 0,
@@ -573,6 +576,7 @@ describe("runSyncBatch", () => {
       mockedControleAvisImpot.mockResolvedValue({
         entree: { issue: "inchangee", annotationsEcrites: [] },
         verdict: "coherent",
+        zoneAleaReleveeParParcelle: false,
       });
 
       await runSyncBatch(SyncRunTrigger.CRON);
@@ -582,6 +586,32 @@ describe("runSyncBatch", () => {
         issue: "inchangee",
         annotationsEcrites: [],
       });
+    });
+
+    it("trace une zone d'aléa en attente sur le parcours et la compte dans le run", async () => {
+      preparer([eligibilite], {
+        success: true,
+        data: { updated: false, oldStatus: DSStatus.EN_CONSTRUCTION, newStatus: DSStatus.EN_CONSTRUCTION },
+      });
+      mockedControleAvisImpot.mockResolvedValue({
+        entree: { issue: "ecrite", annotationsEcrites: ["avisImpot"], zoneAleaEnAttente: true },
+        verdict: "coherent",
+        zoneAleaReleveeParParcelle: false,
+      });
+
+      await runSyncBatch(SyncRunTrigger.CRON);
+
+      expect(mockedSyncRunRepo.addEntry.mock.calls[0][0].annotationsDn).toEqual({
+        issue: "ecrite",
+        annotationsEcrites: ["avisImpot"],
+        zoneAleaEnAttente: true,
+      });
+      expect(mockedSyncRunRepo.finalizeRun).toHaveBeenCalledWith(
+        "run-1",
+        expect.objectContaining({
+          bilanAnnotationsDn: expect.objectContaining({ zonesAleaEnAttente: 1, zonesAleaReleveesParParcelle: 0 }),
+        })
+      );
     });
 
     it("enregistre un bilan à zéro quand aucun contrôle n'a tourné", async () => {
@@ -770,8 +800,9 @@ describe("runSyncBatch", () => {
       preparer([{ id: "d1", step: Step.ELIGIBILITE, dsNumber: "123", dsDemarcheId: "146377" }]);
       mockedCompleterLienFpa.mockResolvedValue(true);
       mockedControleAvisImpot.mockResolvedValue({
-        entree: { issue: "ecrite", annotationsEcrites: ["avisImpot"] },
+        entree: { issue: "ecrite", annotationsEcrites: ["avisImpot"], zoneAleaEnAttente: true },
         verdict: "coherent",
+        zoneAleaReleveeParParcelle: false,
       });
 
       await runSyncBatch(SyncRunTrigger.CRON);
@@ -779,6 +810,7 @@ describe("runSyncBatch", () => {
       expect(mockedSyncRunRepo.addEntry.mock.calls[0][0].annotationsDn).toEqual({
         issue: "ecrite",
         annotationsEcrites: ["avisImpot", "lienFpa"],
+        zoneAleaEnAttente: true,
       });
     });
 

@@ -48,6 +48,18 @@ describe("BilanAnnotationsDnEncart", () => {
     expect(screen.getByText(/Cohérent 1 · À vérifier 1 · Non vérifiable 1/)).toBeTruthy();
   });
 
+  it("affiche les zones relevées par la parcelle et celles en attente, absentes des anciens runs", () => {
+    const { rerender } = render(
+      <BilanAnnotationsDnEncart bilan={{ ...BILAN, zonesAleaReleveesParParcelle: 2, zonesAleaEnAttente: 1 }} />
+    );
+
+    expect(screen.getByText(/Zones d'aléa relevées par la parcelle .* : 2/)).toBeTruthy();
+    expect(screen.getByText(/Zones d'aléa en attente .* : 1/)).toBeTruthy();
+
+    rerender(<BilanAnnotationsDnEncart bilan={BILAN} />);
+    expect(screen.queryByText(/Zones d'aléa/)).toBeNull();
+  });
+
   it("signale un run antérieur au bilan", () => {
     render(<BilanAnnotationsDnEncart bilan={null} />);
 
@@ -108,6 +120,14 @@ describe("AnnotationsDnBadges", () => {
 
     expect(screen.getByText("Lien carte")).toBeTruthy();
     expect(screen.getByText("Adresse non géocodée")).toBeTruthy();
+  });
+
+  it("signale une zone d'aléa en attente", () => {
+    render(
+      <AnnotationsDnBadges entree={{ issue: "ecrite", annotationsEcrites: ["avisImpot"], zoneAleaEnAttente: true }} />
+    );
+
+    expect(screen.getByText("Zone d'aléa en attente")).toBeTruthy();
   });
 
   it("affiche un tiret sans contrôle", () => {

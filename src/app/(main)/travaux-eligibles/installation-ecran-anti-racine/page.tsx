@@ -1,5 +1,12 @@
 import TravauxEligiblesTemplate from "../components/TravauxEligiblesTemplate";
 import content from "./content/content.json";
+import { metadataTravaux } from "../utils/metadata";
+
+export const metadata = metadataTravaux({
+  titre: "Installation d'un écran anti-racines",
+  texte: content.une_des_solutions[0],
+  chemin: content.pageLink,
+});
 
 export default function InstallationEcranAntiRacine() {
   return (

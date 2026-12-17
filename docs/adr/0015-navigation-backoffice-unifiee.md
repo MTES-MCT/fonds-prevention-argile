@@ -155,6 +155,20 @@ Règles dérivées :
 4. Tests table-driven : la rangée 2 n'apparaît pas pour `ADMINISTRATEUR` ni `ANALYSTE`
    national, apparaît pour `SUPER_ADMINISTRATEUR` / `ANALYSTE` départemental / AMO / AV.
 
+## Amendement — Menu « Outils » pour les onglets réservés (décembre 2026)
+
+Avec l'audit des pages, la rangée « Pilotage » du super-administrateur comptait douze onglets et passait à la ligne.
+Les autres rôles en voient six ou sept : le problème ne se posait que pour lui.
+
+Quatre onglets réservés au super-administrateur (Notes, Synchros, Diagnostics DN, Audit des pages) sont rangés dans
+un menu déroulant « Outils », en bout de rangée (`dansOutils` dans `admin-nav.config.ts`). « Agents », d'usage plus
+fréquent, reste à plat, juste après « Structures ». Le menu n'est
+rendu que s'il a au moins une entrée, donc pour lui seul ; son bouton est marqué courant quand la page ouverte y
+figure. Rien ne change pour les autres rôles, et la règle d'accès reste celle de chaque page.
+
+Écartés : trois menus déroulants pour toute la rangée (un clic de plus pour tous les agents), une troisième rangée
+(trop de hauteur sous l'en-tête) et un menu latéral (refonte de toutes les pages d'administration).
+
 ## Liens
 
 - Navigation : `src/shared/components/Header/Header.tsx`,

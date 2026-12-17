@@ -1,5 +1,12 @@
 import content from "./content/content.json";
 import { richTextParser } from "@/shared/utils";
+import { construireMetadata } from "@/shared/seo/metadata";
+
+export const metadata = construireMetadata({
+  titre: "Mentions légales",
+  description: "Éditeur, directeur de la publication, hébergeur et contact du site Fonds Prévention Argile.",
+  chemin: "/mentions-legales",
+});
 
 export default function MentionsLegales() {
   return (

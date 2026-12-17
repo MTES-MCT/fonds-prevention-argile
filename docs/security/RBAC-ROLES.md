@@ -241,24 +241,36 @@ page / Server Actions.
 > par les stats **nationales** de la Rangée 1 (Tableau de bord / Acquisition / Demandeurs),
 > désormais ouvertes aux agents AMO / Allers-Vers.
 
-| Rôle                     | Rangée 1 — Pilotage                                                                                     | Rangée 2 — Dossiers |
-| ------------------------ | ------------------------------------------------------------------------------------------------------- | ------------------- |
-| `SUPER_ADMINISTRATEUR`   | Tableau de bord, Acquisition, Demandeurs, Agents, Structures, Notes, Activité, Synchros, Diagnostics DN | Dossiers, Experts   |
-| `ADMINISTRATEUR`         | Tableau de bord, Acquisition, Demandeurs, Activité, Structures (experts en lecture)                     | —                   |
-| `ANALYSTE` national      | Tableau de bord, Acquisition, Demandeurs, Activité                                                      | —                   |
-| `ANALYSTE` départemental | Tableau de bord, Acquisition, Demandeurs, Activité                                                      | Dossiers, Experts   |
-| `AMO`                    | Tableau de bord, Acquisition, Demandeurs, Activité                                                      | Dossiers, Experts   |
-| `ALLERS_VERS`            | Tableau de bord, Acquisition, Demandeurs, Activité                                                      | Dossiers, Experts   |
-| `AMO_ET_ALLERS_VERS`     | Tableau de bord, Acquisition, Demandeurs, Activité                                                      | Dossiers, Experts   |
+| Rôle                     | Rangée 1 — Pilotage                                                                                                      | Rangée 2 — Dossiers |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| `SUPER_ADMINISTRATEUR`   | Tableau de bord, Acquisition, Demandeurs, Structures, Agents, Notes, Activité, Synchros, Diagnostics DN, Audit des pages | Dossiers, Experts   |
+| `ADMINISTRATEUR`         | Tableau de bord, Acquisition, Demandeurs, Activité, Structures (experts en lecture)                                      | —                   |
+| `ANALYSTE` national      | Tableau de bord, Acquisition, Demandeurs, Activité                                                                       | —                   |
+| `ANALYSTE` départemental | Tableau de bord, Acquisition, Demandeurs, Activité                                                                       | Dossiers, Experts   |
+| `AMO`                    | Tableau de bord, Acquisition, Demandeurs, Activité                                                                       | Dossiers, Experts   |
+| `ALLERS_VERS`            | Tableau de bord, Acquisition, Demandeurs, Activité                                                                       | Dossiers, Experts   |
+| `AMO_ET_ALLERS_VERS`     | Tableau de bord, Acquisition, Demandeurs, Activité                                                                       | Dossiers, Experts   |
 
+- Quatre onglets réservés au super-administrateur (Notes, Synchros, Diagnostics DN, Audit des pages) sont rangés
+  dans un menu déroulant « Outils », absent pour les autres rôles (ADR-0015 amendé) ; « Agents » reste à plat. Simple rangement :
+  l'accès reste gardé par chaque page.
 - `canAccessAdministration` = `SUPER_ADMINISTRATEUR` / `ADMINISTRATEUR` / `ANALYSTE` /
   **`AMO` / `ALLERS_VERS` / `AMO_ET_ALLERS_VERS`** (ADR-0017). Le filtrage par onglet de
   la rangée 1 reste celui de `ADMIN_NAV_TABS.minRoles` : les AMO/AV n'y voient que les
   quatre onglets stats (Tableau de bord, Acquisition, Demandeurs, Activité, ouvert comme
   Acquisition depuis #315), les onglets sensibles restant masqués.
+- **Audit des pages** (`/administration/audit-pages`, ADR-0058) est réservé au `SUPER_ADMINISTRATEUR` : la page teste
+  le rôle relu en base (`isSuperAdminRole`) avant de rendre l'outil. Aucune action serveur, aucune donnée protégée :
+  le navigateur relit des pages publiques **sans cookies** (`credentials: "omit"`), donc comme un visiteur anonyme,
+  et n'accepte que les chemins de sa liste.
 - **Satisfaction** (`/administration/satisfaction`, ADR-0055) est ouverte à tout agent (`checkAgentAccess`) pour ses
   agrégats : réponses et notes par sujet. Les **commentaires** des demandeurs, texte libre, ne sont chargés et
   rendus que pour l'`ADMINISTRATEUR` et le `SUPER_ADMINISTRATEUR` ; la page est rendue côté serveur, sans action.
+- **Simulations** (`/administration/simulations`, ADR-0059) est ouverte à tout agent (`checkAgentAccess`), comme les
+  onglets stats : agrégats d'une table anonyme, lus par `getSimulationsEligibiliteStatsAction` sous `STATS_READ`,
+  filtres validés par Zod. L'écriture de cette table est une action **publique** (`enregistrerSimulationAnonymeAction`),
+  appelée par le simulateur sans compte : charge validée par un schéma strict, verdict recalculé par le serveur,
+  plafond d'appels par adresse, et rien n'est renvoyé à l'appelant.
 - Un onglet peut en outre être masqué par **disponibilité de la feature**
   (`ADMIN_NAV_TABS.estDisponible`), indépendamment du rôle. Seul cas aujourd'hui :
   **Vulnérabilité** (`/administration/vulnerabilite`, agrégats anonymes, ouvert à tous les

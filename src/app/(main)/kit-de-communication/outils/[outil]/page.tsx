@@ -6,6 +6,8 @@ import { OUTILS_LIVRES, urlOutilKit } from "@/features/kit-communication/domain/
 import { trouverOutil } from "@/features/kit-communication/domain/outils-kit";
 
 import { CONTENUS_OUTILS } from "../content";
+import { construireMetadata } from "@/shared/seo/metadata";
+import { IMAGE_PARTAGE_KIT, descriptionPartageOutil } from "@/features/kit-communication/domain/image-partage-kit";
 
 interface OutilPageProps {
   params: Promise<{ outil: string }>;
@@ -22,8 +24,12 @@ export async function generateMetadata({ params }: OutilPageProps): Promise<Meta
   const catalogue = trouverOutil(outil);
   if (!catalogue) return {};
 
-  const title = `${catalogue.outil.title} – Kit de communication | Fonds Prévention Argile`;
-  return { title, description: catalogue.outil.text, alternates: { canonical: urlOutilKit(outil) } };
+  return construireMetadata({
+    titre: `${catalogue.outil.title} – Kit de communication`,
+    description: descriptionPartageOutil(catalogue.outil.text),
+    chemin: urlOutilKit(outil),
+    image: IMAGE_PARTAGE_KIT,
+  });
 }
 
 export default async function OutilPage({ params }: OutilPageProps) {

@@ -29,6 +29,7 @@ import SavoirSiConcerneSection from "@/app/(main)/(home)/components/SavoirSiConc
 import { richTextParser } from "@/shared/utils";
 import { CatnatTableCommune } from "../../components/catnat";
 import { getCatnatForCommuneAction } from "@/features/seo/catnat/actions/catnat.actions";
+import { construireMetadata, imagePartage } from "@/shared/seo/metadata";
 
 // Nombre de communes à afficher
 const NB_COMMUNES_A_AFFICHER = 8;
@@ -71,15 +72,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const placeholders = createCommunePlaceholders(commune, departement);
   const content = hydrateTemplate(templateContent, placeholders);
 
-  return {
-    title: content.meta.title,
+  const chemin = `/rga/commune/${commune.slug}`;
+  return construireMetadata({
+    titre: content.meta.title,
     description: content.meta.description,
-    openGraph: {
-      title: content.meta.title,
-      description: content.meta.description,
-      type: "website",
-    },
-  };
+    chemin,
+    image: imagePartage(`rga/commune/${commune.slug}`, `Retrait-gonflement des argiles à ${commune.nom}`),
+  });
 }
 
 /**

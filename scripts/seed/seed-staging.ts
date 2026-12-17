@@ -6,19 +6,21 @@
  * triple refuse l'exécution si `NEXT_PUBLIC_APP_ENV=production` ou si l'URL DB
  * semble pointer la prod.
  *
- * Pipeline (7 étapes, ~30s en local) :
- *   1. safety   — vérifs env + DB URL
- *   2. ref-data — bail si rga_zones ou catastrophes_naturelles est vide
- *   3. agents   — fixtures d'agents + SEED_AGENTS_SUPERADMINS + SEED_AGENTS_HYBRIDES
- *   4. amo-av   — fixtures AMO + Allers-vers (alias SEED_STRUCTURES_EMAIL posés après parcours)
- *   5. experts  — structures expert de test, seules : jouable sur une base restaurée
- *   6. parcours — joue les SQL de sql/fake-parcours/00 → 15
- *   7. verify   — joue 99-verification.sql
+ * Pipeline (8 étapes, ~30s en local) :
+ *   1. safety      — vérifs env + DB URL
+ *   2. ref-data    — bail si rga_zones ou catastrophes_naturelles est vide
+ *   3. agents      — fixtures d'agents + SEED_AGENTS_SUPERADMINS + SEED_AGENTS_HYBRIDES
+ *   4. amo-av      — fixtures AMO + Allers-vers (alias SEED_STRUCTURES_EMAIL posés après parcours)
+ *   5. experts     — structures expert de test, seules : jouable sur une base restaurée
+ *   6. simulations — simulations d'éligibilité anonymes, seules : jouable sur une base restaurée
+ *   7. parcours    — joue les SQL de sql/fake-parcours/00 → 15
+ *   8. verify      — joue 99-verification.sql
  *
  * Usage :
  *   pnpm seed:staging
  *   pnpm seed:staging --steps=agents,amo-av
  *   pnpm seed:staging --steps=experts         # experts de test sur une base restaurée (pnpm db:restore)
+ *   pnpm seed:staging --steps=simulations     # onglet « Simulations » rempli, sur une base restaurée aussi
  *   pnpm seed:staging --dry-run
  *   pnpm seed:staging --yes-staging         # requis quand APP_ENV=staging
  *   pnpm seed:staging --yes-staging --purge-fc   # + supprime les comptes de test FranceConnect
@@ -45,7 +47,7 @@ config({ path: ".env.local" });
 // référencent un AMO `dedd84de-…` créé par amo-av), et agents APRÈS parcours
 // (parcours/13 fait DELETE+INSERT sur les AMOs `99999999*` que les agents
 // référencent — un agents avant parcours verrait ses FK reset à NULL).
-const ALL_STEPS = ["safety", "ref-data", "amo-av", "experts", "parcours", "agents", "verify"] as const;
+const ALL_STEPS = ["safety", "ref-data", "amo-av", "experts", "simulations", "parcours", "agents", "verify"] as const;
 type Step = (typeof ALL_STEPS)[number];
 
 const FAKE_PARCOURS_FILES = [
@@ -365,6 +367,18 @@ async function runExpertsStep(dryRun: boolean): Promise<void> {
   await runSqlFile("experts/seed-experts.sql", dryRun);
 }
 
+// Table anonyme, sans lien avec le reste : seules les lignes du seed sont remplacées.
+async function runSimulationsStep(dryRun: boolean): Promise<void> {
+  console.log("→ simulations");
+  await runSqlFile("simulations/seed-simulations-eligibilite.sql", dryRun);
+  if (dryRun) return;
+
+  const [bilan] = await rawClient<{ total: number; eligibles: number }[]>`
+    SELECT count(*)::int AS total, (count(*) FILTER (WHERE eligible))::int AS eligibles FROM simulations_eligibilite
+  `;
+  if (bilan) console.log(`  · ${bilan.total} simulations en base, dont ${bilan.eligibles} éligibles`);
+}
+
 async function runParcoursStep(dryRun: boolean): Promise<void> {
   console.log(`→ parcours (${FAKE_PARCOURS_FILES.length} fichiers)`);
   for (const f of FAKE_PARCOURS_FILES) {
@@ -424,6 +438,7 @@ async function main(): Promise<void> {
   if (args.steps.includes("ref-data") && !args.dryRun) await assertRefDataPresent();
   if (args.steps.includes("amo-av")) await runAmoAvStep(args.dryRun);
   if (args.steps.includes("experts")) await runExpertsStep(args.dryRun);
+  if (args.steps.includes("simulations")) await runSimulationsStep(args.dryRun);
   if (args.steps.includes("parcours")) await runParcoursStep(args.dryRun);
   // Après parcours : 07 et 13 suppriment puis réinsèrent les structures « seed test ».
   if (args.steps.includes("amo-av") || args.steps.includes("parcours")) {

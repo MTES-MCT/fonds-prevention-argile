@@ -558,19 +558,32 @@ modifier après le préremplissage (`localiserMaison`, `services/adresse-maison.
 | Annotation                                               | Type DN          | Valeur                                                                |
 | -------------------------------------------------------- | ---------------- | --------------------------------------------------------------------- |
 | Lien vers google map pour voir la maison…                | texte court      | Street View `…map_action=pano&viewpoint=<lat>,<lon>`, sinon l'adresse |
-| Vérification de la zone d'aléa avec l'adresse renseignée | liste déroulante | `Fort`, `Moyen`, `Faible`, `Hors zone` (polygones RGA 2026 importés)  |
+| Vérification de la zone d'aléa avec l'adresse renseignée | liste déroulante | `Fort`, `Moyen`, `Faible`, `Hors zone` : la plus forte de la parcelle |
 
 - **Géocodage BAN dans la commune déclarée** (filtre sur son code INSEE), retenu seulement au
   numéro de rue et avec un score d'au moins 0,6 (`pointFiable`). Le lien et la zone partent du
   même point : la DDT voit en Street View la maison qui a servi au calcul.
+- **La zone est celle de la parcelle**, pas du seul point : la plus contraignante des zones RGA 2026
+  qui recouvrent la parcelle cadastrale contenant le point (`releverAlea`, ADR-0057). C'est la règle
+  du simulateur : la DDT lit la zone qui a fondé l'éligibilité. Sans parcelle sous le point, la zone
+  du point est écrite : la réponse est définitive.
+- **Cadastre ou PostGIS en panne : la zone attend** (`zoneEnAttente`). La zone lue au point pourrait
+  encore monter : elle n'est pas écrite, les autres annotations le sont, et le contrôle **n'est pas
+  enregistré** en base, pour que le CRON suivant le refasse. Seule la zone change alors, les autres
+  annotations étant déjà à jour. Exception : une zone forte au point est écrite, la parcelle ne pouvant
+  rien y ajouter. Une panne longue fait refaire le contrôle à chaque passage, jusqu'à la décision DDT.
 - **Sans point sûr**, le lien retombe sur une recherche Google de l'adresse en texte, et **aucune
   zone n'est écrite** : la liste n'a pas d'option « inconnue », et « Hors zone » serait faux. Le cas
   est compté dans le bilan (« Adresse non géocodée »).
-- **Une panne n'est jamais « Hors zone »** : `getAleaByCoordinates` renvoie `null` dans les deux
-  cas, le service appelle donc le dépôt, qui lève sur une erreur.
+- **Une panne n'est jamais « Hors zone »** : `getAleaByCoordinates` rend un aléa nul dans les deux
+  cas, le service appelle donc `releverAlea`, qui lève si PostGIS ne répond pas et dit d'où vient
+  l'aléa (`origine` : parcelle, point sans parcelle, point faute de cadastre).
+- Une **BAN en panne** reste comptée comme une adresse non géocodée : le contrôle est enregistré, et
+  la zone attend la prochaine modification des champs.
 - Le géocodage n'a lieu que si l'une des deux annotations est répertoriée pour la démarche, et
-  seulement quand un contrôle tourne. L'adresse part vers l'API publique BAN, déjà utilisée par
-  le simulateur ; elle n'est ni stockée ni journalisée.
+  seulement quand un contrôle tourne. L'adresse part vers l'API publique BAN et le point vers
+  l'API Carto de l'IGN, toutes deux déjà utilisées par le simulateur ; ni l'une ni l'autre n'est
+  stockée ou journalisée.
 
 > Outils : `pnpm ds:inspecter-avis-impot --dossier=<n>` (lecture, valeurs masquées),
 > `pnpm ds:controler-avis-impot --dossier=<n> | --tous [--apply]` (dry-run par défaut, rattrapage :
@@ -1386,35 +1399,35 @@ Service : `src/features/parcours/dossiers-ds/services/parcours-sync-batch.servic
 
 **`sync_runs`** — un enregistrement par run.
 
-| Colonne                  | Type                                                                                                                                                                |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                     | uuid                                                                                                                                                                |
-| `started_at`             | timestamp                                                                                                                                                           |
-| `finished_at`            | timestamp (null = en cours)                                                                                                                                         |
-| `status`                 | `success` \| `partial` \| `error` \| `null`                                                                                                                         |
-| `triggered_by`           | `cron` \| `manual`                                                                                                                                                  |
-| `total_parcours_scanned` | int                                                                                                                                                                 |
-| `total_parcours_updated` | int                                                                                                                                                                 |
-| `total_errors`           | int                                                                                                                                                                 |
-| `error_summary`          | text (20 premières erreurs concat)                                                                                                                                  |
-| `bilan_annotations_dn`   | jsonb : compteurs du contrôle (issues, verdicts, annotations écrites, adresses non géocodées), du lien FPA et du suivi Chorus (§ 5) ; null pour les runs antérieurs |
+| Colonne                  | Type                                                                                                                                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`                     | uuid                                                                                                                                                                                                                     |
+| `started_at`             | timestamp                                                                                                                                                                                                                |
+| `finished_at`            | timestamp (null = en cours)                                                                                                                                                                                              |
+| `status`                 | `success` \| `partial` \| `error` \| `null`                                                                                                                                                                              |
+| `triggered_by`           | `cron` \| `manual`                                                                                                                                                                                                       |
+| `total_parcours_scanned` | int                                                                                                                                                                                                                      |
+| `total_parcours_updated` | int                                                                                                                                                                                                                      |
+| `total_errors`           | int                                                                                                                                                                                                                      |
+| `error_summary`          | text (20 premières erreurs concat)                                                                                                                                                                                       |
+| `bilan_annotations_dn`   | jsonb : compteurs du contrôle (issues, verdicts, annotations écrites, adresses non géocodées, zones d'aléa relevées par la parcelle ou en attente), du lien FPA et du suivi Chorus (§ 5) ; null pour les runs antérieurs |
 
 **`sync_run_entries`** — une entrée par parcours **modifié**, en erreur, dont l'avis d'imposition a été **contrôlé**, dont un lien FPA a été complété (ou a échoué) ou dont une valeur Chorus a été reportée (ou a échoué) durant un run. Les autres parcours ne génèrent **pas** d'entrée pour ne pas alourdir la table.
 
-| Colonne             | Type                                                                                                                      |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `id`                | uuid                                                                                                                      |
-| `sync_run_id`       | FK → sync_runs (cascade)                                                                                                  |
-| `parcours_id`       | FK → parcours_prevention (cascade)                                                                                        |
-| `step_before`       | step enum (nullable)                                                                                                      |
-| `step_after`        | step enum (nullable)                                                                                                      |
-| `status_before`     | status enum (nullable)                                                                                                    |
-| `status_after`      | status enum (nullable)                                                                                                    |
-| `ds_status_changes` | jsonb : `[{ step, oldDsStatus, newDsStatus }]`                                                                            |
-| `step_advanced`     | boolean                                                                                                                   |
-| `error`             | text (nullable)                                                                                                           |
-| `annotations_dn`    | jsonb : `{ issue, annotationsEcrites, echecLienFpa?, adresseNonGeocodee?, chorusReporte?, echecChorus? }`, noms seulement |
-| `created_at`        | timestamp                                                                                                                 |
+| Colonne             | Type                                                                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                | uuid                                                                                                                                          |
+| `sync_run_id`       | FK → sync_runs (cascade)                                                                                                                      |
+| `parcours_id`       | FK → parcours_prevention (cascade)                                                                                                            |
+| `step_before`       | step enum (nullable)                                                                                                                          |
+| `step_after`        | step enum (nullable)                                                                                                                          |
+| `status_before`     | status enum (nullable)                                                                                                                        |
+| `status_after`      | status enum (nullable)                                                                                                                        |
+| `ds_status_changes` | jsonb : `[{ step, oldDsStatus, newDsStatus }]`                                                                                                |
+| `step_advanced`     | boolean                                                                                                                                       |
+| `error`             | text (nullable)                                                                                                                               |
+| `annotations_dn`    | jsonb : `{ issue, annotationsEcrites, echecLienFpa?, adresseNonGeocodee?, zoneAleaEnAttente?, chorusReporte?, echecChorus? }`, noms seulement |
+| `created_at`        | timestamp                                                                                                                                     |
 
 ### 4.3 Configuration GitHub Actions
 
@@ -1471,7 +1484,9 @@ URL : `/administration/synchronisations` (réservée `SUPER_ADMINISTRATEUR`).
 **Bilan des annotations DN** (§ 2.6.3). La liste porte une colonne « Annotations DN »
 (« 4 contrôlés · 3 mis à jour · 2 liens FPA complétés »), le détail un encart de synthèse et une
 colonne de badges (annotations écrites, « À jour », « Échec », « Échec du lien FPA », « Adresse non
-géocodée »). Un lien FPA
+géocodée », « Zone d'aléa en attente »). L'encart compte aussi les zones d'aléa **relevées par la
+parcelle** au-dessus du point et celles **en attente** faute de cadastre (ADR-0057) ; la première
+n'est comptée qu'au niveau du run, comme le verdict, jamais sur la ligne d'un parcours. Un lien FPA
 complété sans contrôle de l'avis laisse l'issue à `null` : il n'est pas compté comme un contrôle.
 Le suivi Chorus (§ 2.6.4) s'y ajoute : une ligne « Suivi Chorus » (dossiers lus ; par valeur, reportés / inchangés / absents de DN ; échecs) et des badges « Chorus : tiers fournisseur / N° d'EJ / montant » par parcours dont une valeur a changé. Trois règles :
 
@@ -1873,6 +1888,7 @@ retrouvé déposé.
 | Champ « état de la maison » (id par démarche)  | `dossiers-ds/domain/value-objects/ds-champ-etat-maison.ts` (`getChampEtatMaisonEligibilite`)                                                 |
 | Contrôle de l'avis d'imposition (ADR-0043)     | `dossiers-ds/domain/avis-impot/`, `services/controle-avis-impot.service.ts`, `mappers/avis-impot.mapper.ts`                                  |
 | Lien Google Maps et zone d'aléa de la maison   | `dossiers-ds/domain/adresse-maison/`, `services/adresse-maison.service.ts` (`localiserMaison`)                                               |
+| Aléa le plus fort de la parcelle (ADR-0057)    | `shared/services/rga/rga-alea.service.ts` (`releverAlea`), `shared/adapters/cadastre/`                                                       |
 | Tranche de revenus et taux de subvention       | `dossiers-ds/domain/tranche-revenu/` (`calculerTrancheDossier`, `TAUX_SUBVENTION`)                                                           |
 | Résolution du permalien parcours espace agent  | `backoffice/espace-agent/dossiers/services/admin-url-resolver.service.ts`                                                                    |
 | Verdict d'éligibilité d'une simulation         | `src/features/simulateur/domain/services/eligibilite-archivage.service.ts` (partagé demandeur + agent)                                       |

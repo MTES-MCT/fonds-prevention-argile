@@ -5,6 +5,7 @@ import {
   type BdnbBatimentGroupeComplet,
   type BdnbAleaArgile,
 } from "@/shared/adapters/bdnb";
+import type { GeometrieParcelle } from "@/shared/adapters/cadastre";
 
 /**
  * Données bâtiment enrichies pour l'application
@@ -51,6 +52,22 @@ export interface BuildingData {
    * (cf. checkZoneForte) : l'aléa est réellement inconnu, pas négatif.
    */
   aleaIndetermine?: boolean;
+
+  /** true si l'aléa retenu est celui de la parcelle, plus fort que celui du point cliqué (ADR-0057). */
+  aleaReleveParParcelle?: boolean;
+
+  /** Aléa sous le point cliqué seul, pour dire à l'usager d'où part le relèvement. */
+  aleaAuPoint?: BdnbAleaArgile;
+
+  /** Contour de la parcelle qui a servi au calcul de l'aléa, pour la carte ; jamais enregistré. */
+  contourParcelle?: GeometrieParcelle | null;
+}
+
+interface AleaRga2026 {
+  alea: BdnbAleaArgile;
+  releveParParcelle: boolean;
+  aleaAuPoint: BdnbAleaArgile;
+  contourParcelle: GeometrieParcelle | null;
 }
 
 /**
@@ -79,25 +96,22 @@ export async function getBuildingDataByRnbId(
     batiment = null;
   }
 
-  let aleaDetermine: BdnbAleaArgile = null;
-  let aleaIndetermine = false;
-  try {
-    aleaDetermine = await fetchRga2026Alea(coordinates.lat, coordinates.lon);
-  } catch {
-    aleaIndetermine = true;
-  }
+  const aleaDetermine = await fetchRga2026Alea(coordinates.lat, coordinates.lon).catch(() => null);
 
   if (batiment) {
     const buildingData = transformBdnbToBuilding(batiment, rnbId, coordinates);
     // Override alea avec les données RGA 2026 (PostGIS) si le calcul a réussi ; sinon on
     // garde l'alea déjà porté par BDNB plutôt que de l'écraser par une valeur inconnue.
-    if (!aleaIndetermine) {
-      buildingData.aleaArgiles = aleaDetermine;
+    if (aleaDetermine) {
+      buildingData.aleaArgiles = aleaDetermine.alea;
+      buildingData.aleaReleveParParcelle = aleaDetermine.releveParParcelle;
+      buildingData.aleaAuPoint = aleaDetermine.aleaAuPoint;
+      buildingData.contourParcelle = aleaDetermine.contourParcelle;
     }
     return buildingData;
   }
 
-  return buildDonneesIndisponibles(rnbId, coordinates, aleaDetermine, aleaIndetermine);
+  return buildDonneesIndisponibles(rnbId, coordinates, aleaDetermine);
 }
 
 /**
@@ -107,29 +121,23 @@ export async function getBuildingDataByRnbId(
  * d'aléa, à partir des coordonnées de l'adresse déjà recherchée.
  */
 export async function getBuildingDataFallback(coordinates: { lat: number; lon: number }): Promise<BuildingData> {
-  let aleaDetermine: BdnbAleaArgile = null;
-  let aleaIndetermine = false;
-  try {
-    aleaDetermine = await fetchRga2026Alea(coordinates.lat, coordinates.lon);
-  } catch {
-    aleaIndetermine = true;
-  }
+  const aleaDetermine = await fetchRga2026Alea(coordinates.lat, coordinates.lon).catch(() => null);
 
-  return buildDonneesIndisponibles("", coordinates, aleaDetermine, aleaIndetermine);
+  return buildDonneesIndisponibles("", coordinates, aleaDetermine);
 }
 
 function buildDonneesIndisponibles(
   rnbId: string,
   coordinates: { lat: number; lon: number },
-  aleaArgiles: BdnbAleaArgile,
-  aleaIndetermine: boolean
+  // null : l'aléa n'a pas pu être déterminé, ce qui n'est pas « hors zone ».
+  aleaDetermine: AleaRga2026 | null
 ): BuildingData {
   return {
     rnbId,
     batimentGroupeId: "",
     lat: coordinates.lat,
     lon: coordinates.lon,
-    aleaArgiles,
+    aleaArgiles: aleaDetermine?.alea ?? null,
     anneeConstruction: null,
     nombreNiveaux: null,
     surfaceHabitable: null,
@@ -141,7 +149,10 @@ function buildDonneesIndisponibles(
     etiquetteGes: null,
     raw: null,
     donneesIndisponibles: true,
-    aleaIndetermine,
+    aleaIndetermine: aleaDetermine === null,
+    aleaReleveParParcelle: aleaDetermine?.releveParParcelle,
+    aleaAuPoint: aleaDetermine?.aleaAuPoint,
+    contourParcelle: aleaDetermine?.contourParcelle,
   };
 }
 
@@ -193,13 +204,26 @@ function transformBdnbToBuilding(
  * Lève une exception en cas d'échec (réseau, HTTP) : à l'appelant de distinguer un aléa
  * réellement "null" (hors zone) d'un aléa qu'on n'a simplement pas pu déterminer.
  */
-async function fetchRga2026Alea(lat: number, lon: number): Promise<BdnbAleaArgile> {
+async function fetchRga2026Alea(lat: number, lon: number): Promise<AleaRga2026> {
   const response = await fetch(`/api/rga/alea?lat=${lat}&lon=${lon}`);
   if (!response.ok) {
     throw new Error(`Erreur API RGA (alea): ${response.status}`);
   }
   const data = await response.json();
-  return data.alea ?? null;
+  const alea: BdnbAleaArgile = data.alea ?? null;
+  return {
+    alea,
+    releveParParcelle: data.aleaAuPoint !== undefined && alea !== data.aleaAuPoint,
+    aleaAuPoint: data.aleaAuPoint ?? null,
+    contourParcelle: estContourParcelle(data.contourParcelle) ? data.contourParcelle : null,
+  };
+}
+
+// La carte ne reçoit qu'un polygone : toute autre réponse la laisserait sans couche, sans erreur.
+function estContourParcelle(valeur: unknown): valeur is GeometrieParcelle {
+  if (typeof valeur !== "object" || valeur === null) return false;
+  const { type, coordinates } = valeur as { type?: unknown; coordinates?: unknown };
+  return (type === "Polygon" || type === "MultiPolygon") && Array.isArray(coordinates);
 }
 
 /**

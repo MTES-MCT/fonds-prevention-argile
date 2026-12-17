@@ -3,10 +3,15 @@ import Link from "next/link";
 import { FormulaireAvis } from "@/features/avis/components/FormulaireAvis";
 import { titreAvis } from "@/features/avis/domain/value-objects/avis";
 import { lienAvisSchema } from "@/features/avis/domain/value-objects/avis.schema";
+import { construireMetadata } from "@/shared/seo/metadata";
 
 export const metadata: Metadata = {
-  title: "Votre avis | Fonds Prévention Argile",
-  robots: "noindex, nofollow",
+  ...construireMetadata({
+    titre: "Votre avis",
+    description: "Donnez votre avis sur le Fonds Prévention Argile en quelques secondes.",
+    chemin: "/avis",
+    robots: "noindex, nofollow",
+  }),
   // L'URL porte l'identifiant du parcours : il ne doit pas partir vers un site tiers.
   referrer: "no-referrer",
 };

@@ -6,17 +6,14 @@ import Link from "next/link";
 import SavoirSiConcerneSection from "@/app/(main)/(home)/components/SavoirSiConcerneSection";
 
 import content from "./content/content.json";
+import { construireMetadata } from "@/shared/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Carte d'exposition RGA 2026 | Fonds Prévention Argile",
+export const metadata: Metadata = construireMetadata({
+  titre: "Carte d'exposition RGA 2026",
   description:
     "L'arrêté du 9 janvier 2026 met à jour la carte des zones exposées aux RGA et étend le nombre de logements éligibles.",
-  openGraph: {
-    title: "Carte d'exposition RGA 2026 | Fonds Prévention Argile",
-    description: "L'arrêté du 9 janvier 2026 met à jour la carte des zones exposées aux RGA et étend le nombre de logments éligibles.",
-    type: "website",
-  },
-};
+  chemin: "/carte-exposition-2026",
+});
 
 export default function CarteExposition2026Page() {
   return (
