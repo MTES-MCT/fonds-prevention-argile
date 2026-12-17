@@ -102,6 +102,7 @@ const STATS: SimulationsEligibiliteStats = {
   ],
   sansDepartement: 12,
   evolution: { granularite: "day", points: [] },
+  collecteDepuis: "2026-12-10T12:00:00.000Z",
 };
 
 describe("SimulationsPanel", () => {
@@ -153,6 +154,44 @@ describe("SimulationsPanel", () => {
     expect(within(revenus).getByText("600")).toBeInTheDocument();
     expect(within(revenus).getByText("12,5 %")).toBeInTheDocument();
     expect(within(revenus).getByText("33 %")).toBeInTheDocument();
+  });
+
+  it("dit d'où viennent les chiffres et depuis quand la base est alimentée", async () => {
+    render(<SimulationsPanel />);
+
+    const origine = screen.getByRole("heading", { name: "D'où viennent les chiffres" }).parentElement!;
+    expect(await within(origine).findByText(/enregistrée depuis le 10 décembre 2026/)).toBeInTheDocument();
+    expect(within(origine).getByText("Base de données")).toBeInTheDocument();
+    expect(within(origine).getByText("Matomo")).toBeInTheDocument();
+    expect(screen.queryByText("Aucune simulation enregistrée pour l'instant")).not.toBeInTheDocument();
+  });
+
+  it("base vide : annonce que les statistiques viendront avec les simulations", async () => {
+    lireStats.mockResolvedValue({
+      success: true,
+      data: {
+        ...STATS,
+        chiffres: { ...STATS.chiffres, total: { valeur: 0, variation: null } },
+        collecteDepuis: null,
+      },
+    });
+
+    render(<SimulationsPanel />);
+
+    expect(await screen.findByText("Aucune simulation enregistrée pour l'instant")).toBeInTheDocument();
+    expect(screen.getByText(/se rempliront au fil des simulations/)).toBeInTheDocument();
+  });
+
+  it("base alimentée mais période vide : le dit sans annoncer une base vide", async () => {
+    lireStats.mockResolvedValue({
+      success: true,
+      data: { ...STATS, chiffres: { ...STATS.chiffres, total: { valeur: 0, variation: null } } },
+    });
+
+    render(<SimulationsPanel />);
+
+    expect(await screen.findByText(/Aucune simulation enregistrée sur cette période/)).toBeInTheDocument();
+    expect(screen.queryByText("Aucune simulation enregistrée pour l'instant")).not.toBeInTheDocument();
   });
 
   it("rapproche la base et Matomo dans la carte de qualité", async () => {

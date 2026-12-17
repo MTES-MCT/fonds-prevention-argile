@@ -71,8 +71,8 @@ moyenne est en zone forte.
 ### Négatives / Risques
 
 - **La carte peut contredire le badge** : bâtiment sur fond orange, badge « aléa fort ». L'écran
-  d'adresse le dit en une ligne (`aleaReleveParParcelle`), et le contour dessiné montre la parcelle
-  qui atteint la zone.
+  d'adresse des deux simulateurs l'explique dans une alerte qui nomme la zone du bâtiment et celle de
+  la parcelle (`AlerteAleaReleve`), et le contour dessiné montre la parcelle qui atteint la zone.
 - **Grande parcelle** : une maison peut être loin de la zone forte qui touche son terrain (10 % des
   parcelles relevées dépassent 3 300 m²). Assumé.
 - **Une seule parcelle** : celle sous le point. Une propriété faite de plusieurs parcelles n'est pas
