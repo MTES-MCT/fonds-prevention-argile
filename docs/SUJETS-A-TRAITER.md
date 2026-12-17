@@ -308,7 +308,6 @@ la PR qui a posé l'inventaire ; chacune se corrige seule une fois la définitio
   adresse verrouillée n'a pas de bâtiment sélectionné sur la carte, donc ni contour ni bouton.
 - **Les parcelles voisines ne sont pas dessinées** : la carte ne montre que celle du bâtiment cliqué,
   pas le découpage du cadastre autour.
-- **Le simulateur de vulnérabilité** (`AleaBadgeDisplay`) applique la règle sans afficher la mention.
 
 ### Maison cadastrée à part de son terrain
 
