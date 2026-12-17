@@ -48,6 +48,30 @@ describe("enregistrerSimulationAnonyme", () => {
     expect(JSON.stringify(ligne())).not.toContain("21000");
   });
 
+  it("garde la commune quand elle est bien dans le département déclaré", async () => {
+    await enregistrerSimulationAnonyme(
+      { ...complete, codeCommune: "36044", nomCommune: "Châteauroux" },
+      { connecte: false }
+    );
+
+    expect(ligne()).toMatchObject({ codeDepartement: "36", codeCommune: "36044", nomCommune: "Châteauroux" });
+  });
+
+  it.each([
+    ["d'un autre département", { codeCommune: "59350", nomCommune: "Lille" }],
+    ["sans département", { codeDepartement: undefined, codeCommune: "36044", nomCommune: "Châteauroux" }],
+  ])("n'enregistre pas une commune %s", async (_cas, champs) => {
+    await enregistrerSimulationAnonyme({ ...complete, typeLogement: "appartement", ...champs }, { connecte: false });
+
+    expect(ligne()).toMatchObject({ codeCommune: null, nomCommune: null });
+  });
+
+  it("sans commune : la simulation est enregistrée au département", async () => {
+    await enregistrerSimulationAnonyme(complete, { connecte: false });
+
+    expect(ligne()).toMatchObject({ codeDepartement: "36", codeCommune: null, nomCommune: null });
+  });
+
   it("donne la zone d'aléa pour raison quand elle n'est pas forte", async () => {
     await enregistrerSimulationAnonyme(
       { codeDepartement: "36", typeLogement: "maison", zoneExposition: "moyen" },
