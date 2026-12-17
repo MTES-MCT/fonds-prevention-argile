@@ -102,7 +102,7 @@ export const REGISTRE_ROUTES: Record<string, DeclarationRoute> = {
     protection: "publique",
     debit: "lecture",
     justification:
-      "Donnée géographique publique : niveau d'aléa argile pour un point, utilisé par le simulateur anonyme.",
+      "Donnée géographique publique : aléa argile de la parcelle sous un point, utilisé par le simulateur anonyme.",
   },
   "api/webhooks/brevo › POST": {
     protection: "secret",
@@ -116,5 +116,11 @@ export const REGISTRE_ROUTES: Record<string, DeclarationRoute> = {
     protection: "secret",
     debit: { aucun: "Refusée dès la première instruction sans le secret, comparé en temps constant." },
     justification: "Test d'accessibilité du webhook, sous le même secret.",
+  },
+  "og/[...image] › GET": {
+    protection: "publique",
+    debit: "lecture",
+    justification:
+      "Image d'aperçu des liens partagés : table fermée de rubriques et de territoires, un chemin inconnu répond 404 sans rien rendre.",
   },
 };

@@ -481,8 +481,22 @@
     {
       "idx": 68,
       "version": "7",
-      "when": 1797519859731,
-      "tag": "0068_cooing_wrecker",
+      "when": 1797334949107,
+      "tag": "0068_simulations_eligibilite",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1797522766714,
+      "tag": "0069_simulations_eligibilite_commune",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1797525614041,
+      "tag": "0070_vulnerabilite_etat_maison",
       "breakpoints": true
     }
   ]

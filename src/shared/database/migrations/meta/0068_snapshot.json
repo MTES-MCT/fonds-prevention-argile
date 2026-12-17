@@ -1,5 +1,5 @@
 {
-  "id": "e944ca14-af27-4d11-83ee-865f84b9a9bd",
+  "id": "f2599031-e105-4d8f-ac1c-232a7f633853",
   "prevId": "8fa480b9-cd4e-4541-8cf3-fd0cc484f708",
   "version": "7",
   "dialect": "postgresql",
@@ -3063,12 +3063,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "etat_maison": {
-          "name": "etat_maison",
-          "type": "varchar(32)",
-          "primaryKey": false,
-          "notNull": false
-        },
         "pente_terrain": {
           "name": "pente_terrain",
           "type": "varchar(32)",
@@ -3154,6 +3148,173 @@
         },
         "vulnerabilite_simulations_code_departement_idx": {
           "name": "vulnerabilite_simulations_code_departement_idx",
+          "columns": [
+            {
+              "expression": "code_departement",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.simulations_eligibilite": {
+      "name": "simulations_eligibilite",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "code_departement": {
+          "name": "code_departement",
+          "type": "varchar(3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "partenaire": {
+          "name": "partenaire",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "connecte": {
+          "name": "connecte",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "eligible": {
+          "name": "eligible",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "raison": {
+          "name": "raison",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "etape_sortie": {
+          "name": "etape_sortie",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type_logement": {
+          "name": "type_logement",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "zone_exposition": {
+          "name": "zone_exposition",
+          "type": "varchar(8)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "annee_construction": {
+          "name": "annee_construction",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "niveaux": {
+          "name": "niveaux",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "etat_maison": {
+          "name": "etat_maison",
+          "type": "varchar(24)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mitoyen": {
+          "name": "mitoyen",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "indemnise": {
+          "name": "indemnise",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "demande_catnat_en_cours": {
+          "name": "demande_catnat_en_cours",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "assure": {
+          "name": "assure",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "proprietaire_occupant": {
+          "name": "proprietaire_occupant",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tranche_revenu": {
+          "name": "tranche_revenu",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "personnes": {
+          "name": "personnes",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "simulations_eligibilite_created_at_idx": {
+          "name": "simulations_eligibilite_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "simulations_eligibilite_code_departement_idx": {
+          "name": "simulations_eligibilite_code_departement_idx",
           "columns": [
             {
               "expression": "code_departement",

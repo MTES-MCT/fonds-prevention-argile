@@ -33,6 +33,36 @@ describe("getBuildingDataByRnbId", () => {
     expect(result.anneeConstruction).toBe(1980);
   });
 
+  it.each([
+    ["plus fort que celui du point cliqué", { alea: "fort", aleaAuPoint: "moyen" }, true],
+    ["le même que celui du point cliqué", { alea: "fort", aleaAuPoint: "fort" }, false],
+    ["hors zone comme le point", { alea: null, aleaAuPoint: null }, false],
+  ])("signale un aléa de parcelle %s", async (_cas, reponse, releve) => {
+    vi.mocked(bdnbAdapter.fetchBatimentConstructionByRnbId).mockResolvedValue([]);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve(reponse) }));
+
+    const result = await getBuildingDataByRnbId("rnb1", COORDONNEES);
+
+    expect(result.aleaArgiles).toBe(reponse.alea);
+    expect(result.aleaReleveParParcelle).toBe(releve);
+    expect(result.aleaAuPoint).toBe(reponse.aleaAuPoint);
+  });
+
+  it.each([
+    ["un polygone", { type: "Polygon", coordinates: [[[1.8, 46.5]]] }, true],
+    ["aucune parcelle", null, false],
+    ["autre chose qu'un polygone", { type: "Point", coordinates: [1.8, 46.5] }, false],
+    ["une réponse sans contour", undefined, false],
+  ])("ne garde le contour de la parcelle que si c'est %s", async (_cas, contourParcelle, garde) => {
+    vi.mocked(bdnbAdapter.fetchBatimentConstructionByRnbId).mockResolvedValue([]);
+    const reponse = { alea: "fort", aleaAuPoint: "moyen", contourParcelle };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve(reponse) }));
+
+    const result = await getBuildingDataByRnbId("rnb1", COORDONNEES);
+
+    expect(result.contourParcelle).toEqual(garde ? contourParcelle : null);
+  });
+
   it("garde l'aléa BDNB si seul le calcul interne échoue", async () => {
     vi.mocked(bdnbAdapter.fetchBatimentConstructionByRnbId).mockResolvedValue([
       { batiment_groupe_id: "bg1", rnb_id: "rnb1" },

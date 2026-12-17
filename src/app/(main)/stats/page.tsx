@@ -3,15 +3,17 @@ import Link from "next/link";
 import { getPublicStatsCards, getPublicStatsEvolution } from "@/features/public-stats/services/public-stats.service";
 import { StatCard } from "./components/StatCard";
 import { StatsEvolutionCharts } from "./components/StatsEvolutionCharts";
+import { construireMetadata } from "@/shared/seo/metadata";
 
 // Pas d'ISR : sans segment dynamique, Next prérendrait la page au build, où ni la BDD ni Matomo
 // ne répondent. Le cache horaire est porté par `unstable_cache` côté service.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Statistiques | Fonds Prévention Argile",
+export const metadata: Metadata = construireMetadata({
+  titre: "Statistiques",
   description: "Chiffres clés du fonds de prévention argile depuis son lancement.",
-};
+  chemin: "/stats",
+});
 
 export default async function StatsPage() {
   const [cards, evolution] = await Promise.all([getPublicStatsCards(), getPublicStatsEvolution()]);

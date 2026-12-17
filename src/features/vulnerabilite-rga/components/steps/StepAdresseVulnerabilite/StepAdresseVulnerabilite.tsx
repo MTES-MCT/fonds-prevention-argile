@@ -15,6 +15,7 @@ import { lireAdresseChoisie, useAdresseChoisieStore } from "@/shared/stores";
 import { useAdresseTransmise } from "@/shared/hooks/useAdresseTransmise";
 import { RgaMapContainer } from "@/features/rga-map";
 import { getRgaRiskLevel, type BuildingData } from "@/shared/services/bdnb";
+import { AlerteAleaReleve } from "@/shared/components/AlerteAleaReleve/AlerteAleaReleve";
 import { VulnerabiliteLayout } from "../../shared/VulnerabiliteLayout";
 import { useVulnerabiliteContext } from "../../shared/VulnerabiliteContext";
 import { NavigationButtons } from "../../shared/NavigationButtons";
@@ -278,13 +279,16 @@ export function StepAdresseVulnerabilite({
           />
 
           {buildingData && !aleaIndetermine && (
-            <AleaBadgeDisplay
-              // L'adresse BAN recherchée reste figée après le premier clic : c'est celle du
-              // bâtiment cliqué (rafraîchie à chaque clic, comme l'aléa) qui doit s'afficher —
-              // même repli que handleSubmit.
-              adresse={buildingData.adresse || selectedAddress.properties.label}
-              aleaRga={getRgaRiskLevel(buildingData.aleaArgiles)}
-            />
+            <>
+              <AleaBadgeDisplay
+                // L'adresse BAN recherchée reste figée après le premier clic : c'est celle du
+                // bâtiment cliqué (rafraîchie à chaque clic, comme l'aléa) qui doit s'afficher —
+                // même repli que handleSubmit.
+                adresse={buildingData.adresse || selectedAddress.properties.label}
+                aleaRga={getRgaRiskLevel(buildingData.aleaArgiles)}
+              />
+              <AlerteAleaReleve batiment={buildingData} className="fr-mt-1w fr-mx-1w" />
+            </>
           )}
 
           {aleaIndetermine && (

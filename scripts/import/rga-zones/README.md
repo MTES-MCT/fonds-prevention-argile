@@ -5,7 +5,14 @@ Import des polygones d'alea retrait-gonflement des argiles dans PostGIS pour req
 Source : [Georisques - Carte d'exposition RGA 2026](https://www.georisques.gouv.fr/donnees/bases-de-donnees/retrait-gonflement-des-argiles-version-2026)
 
 Le shapefile Georisques utilise un champ `niveau` numerique (1=Faible, 2=Moyen, 3=Fort).
-Le script d'import convertit automatiquement en texte (`faible`, `moyen`, `fort`) dans la colonne `alea`.
+Le script d'import convertit automatiquement en texte (`faible`, `moyen`, `fort`) dans la colonne `alea`,
+et s'arrête sur toute autre valeur.
+
+Les contours ne sont **jamais simplifiés** : la zone d'aléa décide de l'éligibilité d'une maison, et une
+simplification à une dizaine de mètres a donné des verdicts faux près des limites de zone
+([ADR-0060](../../../docs/adr/0060-zones-rga-sans-simplification.md)). Chaque zone est découpée en
+morceaux de 256 sommets au plus, sans déplacer aucun contour : `rga_zones` porte une ligne par morceau
+(309 552 pour 121 399 zones).
 
 ## Prerequis
 
@@ -30,7 +37,7 @@ ls /tmp/rga-2025/AleaRG_2025_Fxx_L93.shp
 pnpm db:start
 pnpm db:migrate
 
-# Importer le shapefile (121k polygones, ~2 min)
+# Importer le shapefile (121 399 zones, environ 3 min)
 pnpm rga:import /tmp/rga-2025/AleaRG_2025_Fxx_L93.shp
 
 # Tester l'API (demarrer le serveur avant avec pnpm start:dev)
@@ -38,131 +45,36 @@ curl "http://localhost:3000/api/rga/alea?lat=44.2&lon=0.62"
 # -> {"alea":"moyen"}
 ```
 
+Le script affiche la base visée avant de commencer. Il enchaîne :
+
+1. l'import du shapefile dans une table de travail (`rga_zones_import`), reprojeté en WGS84 ;
+2. la réparation des polygones que la reprojection rend invalides (295 sur le fichier 2025, tous valides
+   en Lambert 93) ;
+3. la découpe de chaque zone en morceaux (`rga_zones_morceaux`) ;
+4. le contrôle de la couverture : chaque zone a ses morceaux, et la somme de leurs surfaces redonne la
+   sienne ;
+5. le chargement de `rga_zones_nouvelle`, ses index et ses contrôles (`sql/1-…` et `sql/2-…`) ;
+6. l'échange avec `rga_zones` en une transaction (`sql/3-…`), puis la suppression des tables de travail.
+
+`rga_zones` reste servie pendant tout l'import, et n'est pas touchée si un contrôle échoue.
+
 ## Import sur Scalingo (staging / production)
 
-Les geometries MultiPolygon RGA sont volumineuses (~430 Mo en base). Un import direct
-via `ogr2ogr` sur Scalingo echoue car PostgreSQL genere des WAL (Write-Ahead Logs)
-qui, combines aux donnees, depassent le quota disque (10-20 Go selon le plan).
+La table se prépare en local, s'exporte dans un fichier, puis se charge **à côté** de la table en
+service avant d'être échangée avec elle : le site ne voit jamais de table vide, et l'ancienne table
+reste disponible pour un retour arrière.
 
-La methode fiable : importer en local, simplifier les geometries (~160 Mo),
-exporter en SQL et restaurer via db-tunnel.
+La procédure pas à pas, avec chaque commande, sa sortie attendue et les mesures relevées sur staging,
+est dans [docs/ops/import-rga-zones.md](../../../docs/ops/import-rga-zones.md). Elle joue, dans l'ordre :
 
-Dans les commandes `scalingo` ci-dessous, `<app-name>` et `<region>` dependent de l'environnement
-(cf. [docs/ops/scalingo.md](../../../docs/ops/scalingo.md)) : `fonds-argile-staging` et `osc-fr1`
-en staging, `fonds-argile` et `osc-secnum-fr1` en production. Une commande prod avec `osc-fr1` echoue.
+| Fichier                          | Rôle                                                                |
+| -------------------------------- | ------------------------------------------------------------------- |
+| `sql/1-creer-table-nouvelle.sql` | crée `rga_zones_nouvelle`, vide, à la structure de la migration     |
+| `sql/2-indexer-et-controler.sql` | pose les index, refuse une table vide, un aléa inconnu, un invalide |
+| `sql/3-echanger-tables.sql`      | échange les deux tables en une transaction                          |
+| `sql/retour-arriere.sql`         | remet l'ancienne table en service, tant qu'elle n'est pas supprimée |
 
-### Etape 1 : Importer en local
-
-Si ce n'est pas deja fait :
-
-```bash
-pnpm db:start && pnpm db:migrate
-pnpm rga:import /tmp/rga-2025/AleaRG_2025_Fxx_L93.shp
-```
-
-### Etape 2 : Simplifier les geometries
-
-La simplification (`ST_Simplify` avec tolerance 0.0001 ~ 10m) reduit la taille de 430 Mo a 162 Mo.
-`COALESCE` preserve la geometrie originale pour les micro-zones que la simplification ferait disparaitre.
-Les 121 399 polygones sont conserves, sans perte.
-
-```bash
-PGPASSWORD=fonds_argile_password psql -h localhost -p 5433 -U fonds_argile_user -d fonds_argile -c "
-DROP TABLE IF EXISTS rga_zones_light;
-CREATE TABLE rga_zones_light AS
-SELECT id, alea, COALESCE(ST_Simplify(geom, 0.0001), geom) AS geom FROM rga_zones;
-"
-```
-
-Verifier :
-
-```bash
-PGPASSWORD=fonds_argile_password psql -h localhost -p 5433 -U fonds_argile_user -d fonds_argile -c "
-SELECT pg_size_pretty(pg_total_relation_size('rga_zones_light')), (SELECT COUNT(*) FROM rga_zones_light) as total;
-"
-# -> 162 MB | 121399
-```
-
-### Etape 3 : Exporter en SQL
-
-```bash
-PGPASSWORD=fonds_argile_password pg_dump -h localhost -p 5433 -U fonds_argile_user -d fonds_argile -t rga_zones_light --no-owner --no-acl --data-only -f /tmp/rga_zones_light.sql
-
-# Corriger les incompatibilites de version PostgreSQL (PG17 local vs PG16 Scalingo)
-sed -i '' '/transaction_timeout/d' /tmp/rga_zones_light.sql
-
-# Renommer la table dans le dump pour cibler rga_zones
-sed -i '' 's/rga_zones_light/rga_zones/g' /tmp/rga_zones_light.sql
-```
-
-### Etape 4 : Configurer la cle SSH (une seule fois)
-
-```bash
-# Verifier si une cle existe
-ls ~/.ssh/id_ed25519.pub
-
-# Si non, en generer une
-ssh-keygen -t ed25519 -C "ton-email@beta.gouv.fr"
-
-# Ajouter a Scalingo
-scalingo keys-add "Mon Mac" ~/.ssh/id_ed25519.pub
-```
-
-### Etape 5 : Ouvrir le db-tunnel
-
-Dans un terminal dedie (reste ouvert pendant l'import) :
-
-```bash
-scalingo -a <app-name> -region <region> db-tunnel SCALINGO_POSTGRESQL_URL -p 10000 -i ~/.ssh/id_ed25519
-```
-
-Attendre le message :
-
-```
-Building tunnel to ...
-You can access your database on:
-127.0.0.1:10000
-```
-
-### Etape 6 : Recuperer les credentials
-
-```bash
-scalingo -a <app-name> -region <region> env | grep SCALINGO_POSTGRESQL_URL
-# -> postgres://USER:PASSWORD@host:port/DBNAME
-# Noter USER, PASSWORD et DBNAME
-```
-
-### Etape 7 : Importer sur Scalingo
-
-Dans un autre terminal :
-
-```bash
-# Vider la table
-PGPASSWORD=<password> psql -h localhost -p 10000 -U <user> -d <dbname> -c "TRUNCATE TABLE rga_zones RESTART IDENTITY;"
-
-# Importer le dump SQL
-PGPASSWORD=<password> psql -h localhost -p 10000 -U <user> -d <dbname> -f /tmp/rga_zones_light.sql
-# Attendre "COPY 121399"
-```
-
-### Etape 8 : Verifier
-
-```bash
-# Compter par alea
-PGPASSWORD=<password> psql -h localhost -p 10000 -U <user> -d <dbname> -c "SELECT alea, COUNT(*) FROM rga_zones GROUP BY alea;"
-# -> fort: 22269, moyen: 64039, faible: 35091
-
-# Tester l'API (staging ; en production : https://fonds-prevention-argile.beta.gouv.fr)
-curl "https://staging.fonds-prevention-argile.beta.gouv.fr/api/rga/alea?lat=44.2&lon=0.62"
-# -> {"alea":"moyen"}
-
-curl "https://staging.fonds-prevention-argile.beta.gouv.fr/api/rga/alea?lat=48.86&lon=2.35"
-# -> {"alea":null}  (Paris, hors zones RGA)
-```
-
-### Etape 9 : Fermer le tunnel
-
-Ctrl+C dans le terminal du tunnel.
+Toujours répéter sur staging avant la production.
 
 ## Mise a jour de la carte visuelle (PMTiles)
 
@@ -203,14 +115,15 @@ par la commande `ogr2ogr` ci-dessus (mapping depuis `niveau` 1/2/3).
 
 ## Troubleshooting
 
-### "No space left on device" lors de l'import direct (ogr2ogr)
+### "No space left on device" pendant le chargement
 
-Les geometries MultiPolygon RGA sont volumineuses. Lors d'un COPY, PostgreSQL genere des WAL
-proportionnels aux donnees. Avec 430 Mo de geometries, les WAL + donnees depassent facilement
-10-20 Go de quota disque Scalingo.
+Le chargement écrit autant de journaux de transaction (WAL) que de données : 458 Mo mesurés en local
+pour la table de 472 Mo, auxquels s'ajoute l'ancienne table tant qu'elle n'est pas supprimée. Sur
+staging, le disque est resté à 2,08 Go sur 10 Go au plus fort.
 
-**Solution** : utiliser la methode pg_dump decrite ci-dessus (simplification + export SQL).
-Les geometries simplifiees (162 Mo) + WAL tiennent dans le quota.
+Si le disque sature : supprimer la table incomplète (`DROP TABLE rga_zones_nouvelle;`), le site
+continue de lire l'ancienne. Ne **pas** revenir à une simplification des contours pour gagner de la
+place (ADR-0060) : agrandir le disque de la base.
 
 ### Tunnel db-tunnel qui tombe
 
@@ -222,17 +135,6 @@ scalingo -a <app-name> -region <region> db-tunnel SCALINGO_POSTGRESQL_URL -p 100
 ```
 
 Si la DB ne revient pas, un changement de plan (upgrade puis downgrade) force un restart.
-
-### "transaction_timeout" lors du pg_restore
-
-Incompatibilite PostgreSQL 17 (local) vs 16 (Scalingo). Le dump contient un
-`SET transaction_timeout = 0` que PG16 ne connait pas.
-
-**Solution** : retirer la ligne du dump avant import :
-
-```bash
-sed -i '' '/transaction_timeout/d' /tmp/rga_zones_light.sql
-```
 
 ### "VACUUM cannot run inside a transaction block"
 
@@ -248,6 +150,9 @@ PGPASSWORD=<password> psql -h localhost -p 10000 -U <user> -d <dbname> -c "VACUU
 - Le shapefile est en Lambert 93 (EPSG:2154), `ogr2ogr` le reprojette en WGS84 (EPSG:4326)
 - Le champ `niveau` numerique (1/2/3) est converti en texte (`faible`/`moyen`/`fort`) lors de l'import
 - L'index spatial GIST garantit des requetes < 10ms
-- La simplification `ST_Simplify(geom, 0.0001)` reduit la precision d'environ 10m, suffisant pour du point-in-polygon sur des batiments
-- `COALESCE(ST_Simplify(...), geom)` preserve les micro-zones que la simplification ferait disparaitre
+- Une ligne de `rga_zones` est un morceau de zone, pas une zone : un point ou une parcelle peut toucher
+  plusieurs lignes de la même zone, les requêtes retiennent l'aléa le plus fort
+- La table n'a aucun polygone invalide : `ST_Subdivide` les refuse, le script les répare avant la découpe
+- La précision reste celle de Géorisques (carte au 1/50 000) : ne pas déplacer les contours ne les rend
+  pas plus justes que la source
 - Si la table `rga_zones` est vide ou absente, l'API retourne `null` et le fallback BDNB s'applique

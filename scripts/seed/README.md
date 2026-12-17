@@ -11,21 +11,22 @@ Outils pour bootstrap une base **de zéro** avec des données de test cohérente
 pnpm seed:staging
 ```
 
-Pipeline en 7 étapes, ~30s en local. Résultat : agents de test + AMO/AV de test + experts de test + ~230 users + parcours à tous les stades.
+Pipeline en 8 étapes, ~30s en local. Résultat : agents de test + AMO/AV de test + experts de test + 6 000 simulations d'éligibilité anonymes + ~230 users + parcours à tous les stades.
 
 ## Pipeline
 
-Le script `seed-staging.ts` enchaîne 7 étapes. Chacune est lançable séparément via `--steps`, sauf `safety`, qui s'exécute **toujours** : l'exclure laissait les autres étapes écrire sans aucun contrôle.
+Le script `seed-staging.ts` enchaîne 8 étapes. Chacune est lançable séparément via `--steps`, sauf `safety`, qui s'exécute **toujours** : l'exclure laissait les autres étapes écrire sans aucun contrôle.
 
-| #   | Step       | Quoi                                                                                                                                                             | Idempotent                                |
-| --- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| 1   | `safety`   | Vérifie `NEXT_PUBLIC_APP_ENV` + heuristique `DATABASE_URL`                                                                                                       | —                                         |
-| 2   | `ref-data` | Vérifie que `rga_zones` et `catastrophes_naturelles` sont non-vides (sinon bail)                                                                                 | —                                         |
-| 3   | `amo-av`   | AMO + Allers-vers de test (`sql/amo-av/seed-amo-av-fixtures.sql`) ; une entreprise AMO et Aller-vers partage une structure, comme en production                  | ✅ `ON CONFLICT`                          |
-| 4   | `experts`  | Structures expert de test (`sql/experts/seed-experts.sql`). Ne touche rien d'autre : jouable seule sur une base restaurée (`pnpm db:restore`)                    | ✅ `DELETE FROM experts` en tête          |
-| 5   | `parcours` | Joue 17 fichiers SQL de `sql/fake-parcours/00-init.sql` à `16-chronologie-dossiers.sql`, tous sauf `06-test-aucun-amo.sql` (scénario manuel)                     | ✅ via `00-init.sql` qui TRUNCATE en tête |
-| 6   | `agents`   | Fixtures d'agents (`sql/agents/…`) + `SEED_AGENTS_SUPERADMINS` + `SEED_AGENTS_HYBRIDES`, après `parcours` (dont le fichier 13 recrée les AMO qu'ils référencent) | ✅ `ON CONFLICT (email) DO UPDATE`        |
-| 7   | `verify`   | Joue `sql/fake-parcours/99-verification.sql` (counts attendus, appariement 1:1 des hybrides, agents sans structure habilitée, hybrides sans leurs deux rôles)    | —                                         |
+| #   | Step          | Quoi                                                                                                                                                                                                                   | Idempotent                                               |
+| --- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| 1   | `safety`      | Vérifie `NEXT_PUBLIC_APP_ENV` + heuristique `DATABASE_URL`                                                                                                                                                             | —                                                        |
+| 2   | `ref-data`    | Vérifie que `rga_zones` et `catastrophes_naturelles` sont non-vides (sinon bail)                                                                                                                                       | —                                                        |
+| 3   | `amo-av`      | AMO + Allers-vers de test (`sql/amo-av/seed-amo-av-fixtures.sql`) ; une entreprise AMO et Aller-vers partage une structure, comme en production                                                                        | ✅ `ON CONFLICT`                                         |
+| 4   | `experts`     | Structures expert de test (`sql/experts/seed-experts.sql`). Ne touche rien d'autre : jouable seule sur une base restaurée (`pnpm db:restore`)                                                                          | ✅ `DELETE FROM experts` en tête                         |
+| 5   | `simulations` | 6 000 simulations d'éligibilité anonymes sur 400 jours (`sql/simulations/seed-simulations-eligibilite.sql`), tous motifs d'inéligibilité représentés. Ne touche que cette table : jouable seule sur une base restaurée | ✅ `DELETE` de ses propres lignes (préfixe d'id) en tête |
+| 6   | `parcours`    | Joue 17 fichiers SQL de `sql/fake-parcours/00-init.sql` à `16-chronologie-dossiers.sql`, tous sauf `06-test-aucun-amo.sql` (scénario manuel)                                                                           | ✅ via `00-init.sql` qui TRUNCATE en tête                |
+| 7   | `agents`      | Fixtures d'agents (`sql/agents/…`) + `SEED_AGENTS_SUPERADMINS` + `SEED_AGENTS_HYBRIDES`, après `parcours` (dont le fichier 13 recrée les AMO qu'ils référencent)                                                       | ✅ `ON CONFLICT (email) DO UPDATE`                       |
+| 8   | `verify`      | Joue `sql/fake-parcours/99-verification.sql` (counts attendus, appariement 1:1 des hybrides, agents sans structure habilitée, hybrides sans leurs deux rôles)                                                          | —                                                        |
 
 ## Pré-requis (étape `ref-data`)
 
@@ -54,6 +55,9 @@ pnpm seed:staging --steps=parcours
 
 # Experts de test sur une base restaurée de la production, qui n'en a aucun
 pnpm seed:staging --steps=experts
+
+# Onglet « Simulations » de l'administration rempli, sans toucher au reste
+pnpm seed:staging --steps=simulations
 
 # Mode dry-run (log les étapes sans exécuter le SQL)
 pnpm seed:staging --dry-run
@@ -211,6 +215,8 @@ sql/
 │   └── aligner-identite-structures.sql # identité des structures reprise des lignes d'habilitation
 ├── experts/                         # Structures expert (ADR-0052, ADR-0053)
 │   └── seed-experts.sql                # 4 experts de test, dont un désactivé
+├── simulations/                     # Simulations d'éligibilité anonymes (ADR-0059)
+│   └── seed-simulations-eligibilite.sql # 6 000 lignes sur 400 jours, tous les motifs d'inéligibilité
 └── fake-parcours/                   # 18 fichiers SQL, 17 joués par l'étape parcours
     ├── 00-init.sql                  # TRUNCATE des tables touchées
     ├── 01-users.sql                 # 43 users (parcours AMO)

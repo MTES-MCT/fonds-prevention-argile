@@ -36,6 +36,10 @@ export interface ControleAvisImpotDossier {
   annotations: AnnotationInstruction[];
   /** Annotations effectivement envoyées à DN par cet appel. */
   annotationsEcrites: AnnotationDn[];
+  /** Zone d'aléa répertoriée mais pas établie (cadastre ou PostGIS indisponible) : le contrôle est à refaire. */
+  zoneAleaEnAttente: boolean;
+  /** Zone d'aléa répertoriée et relevée par la parcelle au-dessus de celle du point (ADR-0057). */
+  zoneAleaReleveeParParcelle: boolean;
   issue: IssueAnnotationControle;
 }
 
@@ -142,6 +146,7 @@ export async function controlerEtAnnoterAvisImpot(
   // Géocodage seulement si l'une des deux annotations l'utilise : c'est un appel BAN par contrôle.
   const localisation = ids.lienCarte || ids.zoneAlea ? await localiserMaison(donnees.adresseMaison) : null;
   const annotations = annotationsInstruction(donnees.demarcheNumero, texte, tranche, localisation);
+  const zoneSuivie = Boolean(ids.zoneAlea) && localisation !== null;
   const controle = {
     numero,
     resultat,
@@ -150,6 +155,8 @@ export async function controlerEtAnnoterAvisImpot(
     texte,
     annotations,
     annotationsEcrites: [] as AnnotationDn[],
+    zoneAleaEnAttente: zoneSuivie && localisation.zoneEnAttente,
+    zoneAleaReleveeParParcelle: zoneSuivie && localisation.zoneReleveeParParcelle,
     champsModifiesAt: donnees.champsModifiesAt,
   };
 
@@ -178,7 +185,7 @@ export interface DossierApresSync {
 
 /**
  * Contrôle, écrit l'annotation et enregistre le verdict en base. Rien n'est enregistré sans
- * écriture effective (ou déjà à jour), pour qu'un échec soit retenté au passage suivant.
+ * écriture effective (ou déjà à jour), ni avec une zone d'aléa en attente, pour retenter au passage suivant.
  */
 export async function controlerEtEnregistrerAvisImpot(params: {
   dossierId: string;
@@ -191,7 +198,8 @@ export async function controlerEtEnregistrerAvisImpot(params: {
     appliquer: params.appliquer,
     maintenant,
   });
-  if (controle && params.appliquer && (controle.issue === "ecrite" || controle.issue === "inchangee")) {
+  const abouti = controle?.issue === "ecrite" || controle?.issue === "inchangee";
+  if (controle && params.appliquer && abouti && !controle.zoneAleaEnAttente) {
     await enregistrerControleAvisImpot(params.dossierId, {
       statut: statutAnnotationControle(controle.resultat),
       controleAt: maintenant,
@@ -204,6 +212,8 @@ export async function controlerEtEnregistrerAvisImpot(params: {
 export interface ResultatAnnotationsApresSync {
   entree: AnnotationsDnEntree;
   verdict: VerdictControleDn;
+  /** Compté au niveau du run seulement, comme le verdict : jamais rattaché à un parcours. */
+  zoneAleaReleveeParParcelle: boolean;
 }
 
 /**
@@ -239,7 +249,9 @@ export async function controlerAvisImpotApresSync(params: {
       issue: controle.issue,
       annotationsEcrites: controle.annotationsEcrites,
       ...(adresseNonGeocodee && { adresseNonGeocodee }),
+      ...(controle.zoneAleaEnAttente && { zoneAleaEnAttente: true }),
     },
     verdict: statutAnnotationControle(controle.resultat),
+    zoneAleaReleveeParParcelle: controle.zoneAleaReleveeParParcelle,
   };
 }

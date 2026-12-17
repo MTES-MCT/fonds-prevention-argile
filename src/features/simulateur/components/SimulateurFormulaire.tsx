@@ -7,6 +7,8 @@ import { useMatomo } from "@/shared/components/Matomo/useMatomo";
 import { useAuth } from "@/features/auth/client";
 import { migrateSimulationDataToDatabase } from "@/features/parcours/core/actions/parcours-simulateur-rga-migration.actions";
 import { encryptRGAData } from "../actions/encrypt-rga-data.actions";
+import { enregistrerSimulationAnonymeAction } from "../actions/enregistrer-simulation-anonyme.actions";
+import { toSimulationAnonymePayload } from "../domain/value-objects/simulation-anonyme-payload";
 import { resolvePartner } from "@/shared/domain/partners";
 
 // Steps
@@ -64,6 +66,8 @@ export function SimulateurFormulaire({ partner: partnerProp = null }: Simulateur
 
   const editMode = useSimulateurStore(selectEditMode);
   const { customResultComponent, onSave } = useSimulateurContext();
+  // Écrans de correction et wizard des agents : pas des simulations de visiteurs (ADR-0059).
+  const horsStatistiques = editMode || Boolean(onSave) || Boolean(customResultComponent);
   const { trackEvent } = useMatomo();
   const { isAuthenticated } = useAuth();
   const previousStepRef = useRef<SimulateurStep | null>(null);
@@ -134,13 +138,17 @@ export function SimulateurFormulaire({ partner: partnerProp = null }: Simulateur
       } else {
         trackEvent(MATOMO_EVENTS.SIMULATEUR_RESULT_NON_ELIGIBLE, undefined, customDimensions);
       }
+      if (!horsStatistiques) {
+        // Sans attendre : l'enregistrement ne doit ni retarder ni faire échouer l'affichage du résultat.
+        enregistrerSimulationAnonymeAction(toSimulationAnonymePayload(currentAnswers, partner)).catch(() => {});
+      }
     } else if (currentStep !== SimulateurStep.INTRO) {
       const eventName = SIMULATEUR_STEP_EVENTS[currentStep];
       if (eventName) {
         trackEvent(eventName, undefined, customDimensions);
       }
     }
-  }, [currentStep, isEligible, trackEvent]);
+  }, [currentStep, isEligible, trackEvent, horsStatistiques, partner]);
 
   // Wrapper pour start avec tracking
   const handleStart = () => {

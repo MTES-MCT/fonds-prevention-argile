@@ -52,6 +52,8 @@ export const SOURCE_IDS = {
   rnbPoints: "rnb-points",
   rnbFormes: "rnb-formes",
   argile: "argile",
+  /** Ajoutée par le code (useRgaParcelle), pas par le style. */
+  parcelle: "parcelle",
 } as const;
 
 /**
@@ -61,6 +63,8 @@ export const LAYER_IDS = {
   rnbPoints: "points RNB",
   rnbFormes: "formes RNB",
   zonesArgile: "zones argile",
+  /** Ajoutée par le code (useRgaParcelle), pas par le style. */
+  contourParcelle: "contour parcelle",
 } as const;
 
 /**
@@ -82,6 +86,11 @@ export const ALEA_COLORS = {
   faible: "#F8F775",
   nul: "transparent",
 } as const;
+
+/**
+ * Trait du contour de la parcelle : bleu France du DSFR, que maplibre ne peut pas lire d'un token CSS.
+ */
+export const CONTOUR_PARCELLE = { couleur: "#000091", epaisseur: 2.5, tirets: [2, 1.5] } as const;
 
 /**
  * URL de l'icône marqueur

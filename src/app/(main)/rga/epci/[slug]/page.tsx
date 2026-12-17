@@ -29,6 +29,7 @@ import SavoirSiConcerneSection from "@/app/(main)/(home)/components/SavoirSiConc
 import richTextParser from "@/shared/utils/richTextParser.utils";
 import { EpcisMemeDepartement } from "../../components/epci/EpcisMemeDepartement";
 import { CatnatSummary } from "../../components/catnat";
+import { construireMetadata, imagePartage } from "@/shared/seo/metadata";
 
 // Nombre de communes à afficher
 const NB_COMMUNES_A_AFFICHER = 8;
@@ -72,15 +73,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const placeholders = createEpciPlaceholders(epci, departement);
   const content = hydrateTemplate(templateContent, placeholders);
 
-  return {
-    title: content.meta.title,
+  const chemin = `/rga/epci/${epci.slug}`;
+  return construireMetadata({
+    titre: content.meta.title,
     description: content.meta.description,
-    openGraph: {
-      title: content.meta.title,
-      description: content.meta.description,
-      type: "website",
-    },
-  };
+    chemin,
+    image: imagePartage(`rga/epci/${epci.slug}`, `Retrait-gonflement des argiles : ${epci.nom}`),
+  });
 }
 
 /**

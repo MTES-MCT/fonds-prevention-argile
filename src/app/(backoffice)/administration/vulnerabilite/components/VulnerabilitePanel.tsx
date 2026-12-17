@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { AdminBreadcrumb } from "../../shared/components/AdminBreadcrumb";
 import { DashboardStatCard } from "@/app/(backoffice)/administration/tableau-de-bord/shared/DashboardStatCard";
 import DetailEtapesFunnel from "@/app/(backoffice)/administration/acquisition/components/simulateur/DetailEtapesFunnel";
-import { RepartitionReponseCard } from "./RepartitionReponseCard";
+import { RepartitionReponseCard } from "../../shared/components/RepartitionReponseCard";
 import { EvolutionSimulationsCard } from "./EvolutionSimulationsCard";
 import { SimulationsParDepartementCard } from "./SimulationsParDepartementCard";
 import {

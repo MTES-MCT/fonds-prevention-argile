@@ -236,6 +236,18 @@ Table anonyme par construction : aucun lien vers un compte, seul le département
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------- |
 | `id`, `created_at`, `code_departement`, `alea_rga`, `etat_maison`, `pente_terrain`, `reseaux_enterres`, `gravier_proprete`, `gouttieres`, `recuperateur_eau`, `arbre_proximite`, `arbre_essence`, `haies`, `vegetation_pied_facade`, `mitoyennete`, `ensoleillement` | Non personnel | Conservées        |
 
+### `simulations_eligibilite`
+
+Aucun lien vers un compte, ni adresse, et le revenu saisi n'est pas enregistré, seulement sa tranche (ADR-0059).
+`connecte` dit qu'une session existait, sans la désigner. La commune de l'adresse est gardée depuis décembre 2026 : dans
+une petite commune, croisée avec l'année de construction, la taille du foyer et la tranche de revenus, elle peut suffire à
+reconnaître un ménage. Son détail n'est restitué qu'aux administrateurs.
+
+| Colonnes                                                                                                                                                                                                                                                                                                        | Nature            | À la restauration                                                       |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------- |
+| `id`, `created_at`, `code_departement`, `partenaire`, `connecte`, `eligible`, `raison`, `etape_sortie`, `type_logement`, `zone_exposition`, `annee_construction`, `niveaux`, `etat_maison`, `mitoyen`, `indemnise`, `demande_catnat_en_cours`, `assure`, `proprietaire_occupant`, `tranche_revenu`, `personnes` | Non personnel     | Conservées                                                              |
+| `code_commune`, `nom_commune`                                                                                                                                                                                                                                                                                   | Quasi-identifiant | Conservées : code géographique, comme dans les simulations des parcours |
+
 ### `avis`
 
 Avis de satisfaction : rattaché à un parcours pour une étape, anonyme pour un simulateur. Le commentaire est un texte
@@ -281,6 +293,6 @@ libre saisi par le demandeur.
 
 ## Hors du schéma Drizzle
 
-Présentes dans un dump, sans donnée personnelle : `rga_zones_import` (table de travail de l'import
-des zones), les tables de PostGIS (`spatial_ref_sys`, vues `geometry_columns` et
+Présentes dans un dump, sans donnée personnelle : `rga_zones_import`, `rga_zones_morceaux`,
+`rga_zones_nouvelle` et `rga_zones_ancienne` (tables de travail de l'import des zones, ADR-0060), les tables de PostGIS (`spatial_ref_sys`, vues `geometry_columns` et
 `geography_columns`) et `drizzle.__drizzle_migrations` (historique des migrations).

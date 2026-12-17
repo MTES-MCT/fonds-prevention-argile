@@ -37,6 +37,7 @@ const SURFACES_NON_THEMEES = [
   "CategorieBadge.tsx", // texte sur une couleur de catégorie
   "AleaBadgeDisplay.tsx",
   "NombreDemandesParEtape.tsx", // palette de graphique
+  "image-og.tsx", // image de partage rendue par Satori, hors navigateur : aucune variable CSS
 ];
 
 function listerComposants(dossier: string): string[] {

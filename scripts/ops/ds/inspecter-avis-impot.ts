@@ -122,7 +122,9 @@ async function afficherLocalisation(donnees: DonneesAvisImpotDossier): Promise<v
   const forme = localisation.point ? "Street View au point géocodé" : "recherche de l'adresse en texte";
   const lien = !localisation.lienCarte ? "aucun" : AFFICHER_VALEURS ? localisation.lienCarte : forme;
   console.log(`Adresse : ${localisation.point ? "géocodée" : "non géocodée"}`);
-  console.log(`      Zone d'aléa                    ${localisation.zoneAlea ?? "non écrite"}`);
+  console.log(
+    `      Zone d'aléa                    ${localisation.zoneAlea ?? (localisation.zoneEnAttente ? "en attente (cadastre indisponible)" : "non écrite")}`
+  );
   console.log(`      Lien carte                     ${lien}`);
 }
 

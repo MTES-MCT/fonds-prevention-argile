@@ -1,5 +1,13 @@
 import content from "./content/content.json";
 import { richTextParser } from "@/shared/utils";
+import { construireMetadata } from "@/shared/seo/metadata";
+
+export const metadata = construireMetadata({
+  titre: "Conditions générales d'utilisation",
+  description:
+    "Conditions d'utilisation du service Fonds Prévention Argile : fonctionnalités, accès et responsabilités.",
+  chemin: "/cgu",
+});
 
 export default function Cgu() {
   return (

@@ -163,6 +163,39 @@ alimentant les diagnostics du super-administrateur.
 [STATISTIQUES.md § Écarts connus](stats/STATISTIQUES.md#9-écarts-connus). Chacun attend un arbitrage
 produit : le code est simple une fois la définition choisie.
 
+### Simulations d'éligibilité : pas d'historique avant la table, pas de purge
+
+- **Constat** : l'onglet Simulations lit `simulations_eligibilite`, qui démarre à son déploiement (ADR-0059).
+  Les motifs d'inéligibilité des mois précédents ne s'y trouveront jamais.
+- **Piste non mesurée** : estimer le passé par les étapes Matomo (`simulateur_step_*`), une sortie à l'étape
+  adresse valant « logement, département ou zone », une sortie à l'étape revenus « revenus ». Approximation :
+  Matomo compte des visites et ne distingue pas les trois motifs de l'étape adresse.
+- **Préalable** : quelques semaines de table, pour comparer la répartition par étape de sortie à celle de
+  Matomo sur la même période et savoir si l'estimation vaut d'être affichée.
+- **À décider aussi** : une durée de conservation. La table grossit d'environ 14 000 lignes par mois, sans
+  purge ; rien d'urgent, les agrégats se calculent en SQL sur deux index.
+
+### Simulations d'éligibilité : conservation de la commune et information des visiteurs
+
+- **Constat** : depuis décembre 2026, chaque simulation enregistrée garde la commune de l'adresse (ADR-0059). Croisée
+  avec les réponses, elle peut désigner un foyer dans une petite commune : la table n'est plus anonyme au sens strict.
+- **Reste à faire** : fixer une durée de conservation (purge, ou effacement de la commune passé un délai), et dire dans
+  la politique de confidentialité que le simulateur enregistre la commune et les réponses.
+- **Préalable** : avis de la personne référente RGPD du programme.
+
+### Simulations d'éligibilité : abandons en cours de route, écart au plafond de revenus
+
+- **Constat** : l'onglet Simulations ne compte que les simulations arrivées à un résultat. Un visiteur qui
+  ferme le simulateur avant n'y figure pas, et pour les revenus seule la taille du foyer est connue.
+- **Piste, abandons** : afficher par question les visites arrivées (évènements Matomo `simulateur_step_*`,
+  envoyés à l'arrivée sur l'étape) à côté des éliminations de la table ; l'écart estime les abandons.
+  Ordre de grandeur seulement : Matomo compte des visites, la table des résultats.
+- **Piste, revenus** : enregistrer l'écart au plafond en tranches (moins de 10 % au-dessus, 10 à 30 %, plus),
+  calculé par le serveur avant de jeter le revenu, pour savoir combien de foyers un relèvement rattraperait.
+- **Préalable** : pour les abandons, quelques semaines de table à comparer à Matomo. Pour les revenus, un
+  arbitrage : la table ne garde aujourd'hui que la tranche (ADR-0059), et la colonne ne vaudrait que pour
+  les simulations futures.
+
 ### Lenteurs Matomo : ce qui reste après les rapports par dimension
 
 - **Constat** (mesuré le 2026-11-16, amendements d'ADR-0033) : `VisitsSummary.get` en `period=range`, qui
@@ -278,6 +311,86 @@ la PR qui a posé l'inventaire ; chacune se corrige seule une fois la définitio
   septembre 2026, voir FLOW-AND-SYNC § 2.8) ; à repasser en SQL si ce nombre grossit.
 - **Tests du Tableau de bord** : les requêtes SQL (prédicats département, dossiers DN) et le cache Next sont mockés ; un test
   d'intégration sur la base locale attraperait ce que les mocks ne voient pas.
+
+---
+
+## Zones d'aléa RGA
+
+### Une panne PostGIS s'affiche « hors zone » dans le simulateur
+
+- **Constat** : `getAleaByCoordinates` (`shared/services/rga/rga-alea.service.ts`) attrape une erreur
+  PostGIS et rend un aléa nul, que `/api/rga/alea` renvoie en HTTP 200. Le simulateur ne distingue pas
+  ce cas d'une maison hors zone : pendant une panne, une maison en zone forte est déclarée non éligible.
+- **Préalable** : décider de ce que voit le demandeur quand l'aléa n'a pas pu être lu (message d'erreur
+  et nouvel essai, plutôt qu'un verdict).
+- **Référence** : [ADR-0060](adr/0060-zones-rga-sans-simplification.md), relevé pendant sa revue.
+
+### Les verdicts calculés sur la table simplifiée ne sont pas recalculés
+
+- **Constat** : jusqu'au réimport d'ADR-0060, la zone lue en base pouvait différer de celle de
+  Géorisques près d'une limite de zone (20 maisons sur 13 581 à Châteauroux). Les simulations
+  enregistrées et l'annotation « zone d'aléa » écrite dans Démarches Numériques gardent l'ancienne
+  valeur ; l'annotation n'est réécrite que si les champs du dossier bougent.
+- **Préalable** : le réimport en production, puis un comptage des dossiers dont la zone change.
+- **À faire** : selon le nombre, relancer `pnpm ds:controler-avis-impot --tous` et prévenir les
+  structures des dossiers concernés.
+- **Référence** : [ADR-0060](adr/0060-zones-rga-sans-simplification.md).
+
+### La carte d'aléa s'arrête au zoom 12
+
+- **Constat** : les tuiles sont générées jusqu'au zoom 12 (`tippecanoe -z12`) et étirées au-delà, alors
+  que le simulateur affiche la carte au zoom 17. Le tracé reste proche du fichier de Géorisques, mais il
+  est arrondi à l'échelle de la tuile.
+- **Préalable** : mesurer la taille du fichier PMTiles à un zoom maximal plus élevé.
+- **Référence** : `scripts/import/rga-zones/README.md`, section PMTiles.
+
+---
+
+## Zone d'exposition à la parcelle (ADR-0057)
+
+### Recalculer les dossiers refusés pour zone non forte
+
+- **Constat** : la règle ne s'applique qu'aux simulations faites après son déploiement. Un demandeur
+  archivé pour « zone non forte » dont la parcelle touche une zone forte reste archivé, et sa
+  simulation garde l'ancienne zone.
+- **Préalable** : compter ces dossiers en production (simulations non éligibles enregistrées depuis
+  ADR-0034, coordonnées exactes), puis une décision métier : les reprendre d'office, ou seulement
+  quand le demandeur ou son conseiller corrige la simulation.
+- **À faire** : un script `fix:` en dry-run qui rejoue `releverAlea` sur leurs coordonnées et liste
+  ceux qui changent de zone.
+
+### Ce que l'écran ne montre pas encore
+
+- **Le contour de la parcelle manque sur une adresse verrouillée** : une simulation reprise avec son
+  adresse verrouillée n'a pas de bâtiment sélectionné sur la carte, donc ni contour ni bouton.
+- **Les parcelles voisines ne sont pas dessinées** : la carte ne montre que celle du bâtiment cliqué,
+  pas le découpage du cadastre autour.
+
+### Maison cadastrée à part de son terrain
+
+- **Constat** : la règle ne lit que la parcelle sous le point cliqué. Relevé en recette le 16 décembre
+  2026 à Blanzat (63) : une maison cadastrée sur sa seule emprise (19 m², à 20 m de la zone forte)
+  sort hors zone, alors que le terrain qui l'entoure, une autre parcelle de 1 012 m², est à 35 % en
+  zone forte. La carte ne dessine que la parcelle du bâtiment cliqué : le demandeur voit le contour
+  s'arrêter aux murs, sans savoir que le terrain autour est une autre parcelle.
+- **Pourquoi c'est reporté** : la bonne notion est l'unité foncière (parcelles contiguës d'un même
+  propriétaire), qui n'est pas une donnée ouverte simple à interroger. Les deux contournements créent
+  leurs propres erreurs : étendre aux parcelles voisines relève l'aléa à cause du terrain du voisin
+  dans un centre-bourg fait de petites parcelles accolées, et un rayon autour du bâtiment a déjà été
+  écarté (ADR-0057, option C).
+- **Préalable** : mesurer la fréquence (maisons hors zone forte dont la parcelle fait moins de 50 m²
+  et touche une parcelle en zone forte, sur les cinq communes de l'ADR), puis un arbitrage métier :
+  garder la parcelle seule, ou définir une règle pour ces maisons.
+
+### Mesurer les replis sur le point
+
+- **Constat** : quand l'API Carto ne répond pas en 3 s, le simulateur rend l'aléa du point sans que
+  l'usager le sache, et le même logement peut recevoir deux zones à deux moments. Chaque repli écrit
+  `[rga-alea] Aléa à la parcelle indisponible` dans les logs serveur ; côté contrôle DN, le bilan des
+  synchros compte les zones d'aléa en attente.
+- **Préalable** : quelques semaines de logs et de bilans en production pour connaître la fréquence.
+- **À faire** : si elle n'est pas négligeable, repli sur le WFS de la Géoplateforme
+  (`CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle`, même donnée, testé le 10 décembre 2026).
 
 ---
 
@@ -613,3 +726,15 @@ de retard au plus et vise le matin, l'après-déjeuner et la fin de journée.
 **Préalable** : mesurer le retard sur un mois de runs, puis choisir entre décaler les créneaux,
 changer de déclencheur (Scalingo Scheduler, écarté au §6.5 pour un retard alors jugé sans effet) ou
 corriger seulement la doc.
+
+### Aperçus de partage : sitemap incomplet, visuel inutilisé, adresse de base de staging
+
+Relevé à l'audit Open Graph du 15 décembre 2026 ([`OPENGRAPH.md`](seo/OPENGRAPH.md)).
+
+- Le sitemap ne liste ni `/stats`, ni `/trouver-mon-conseiller-local`, ni `/carte-exposition-2026`, toutes indexables.
+- Les gabarits restent à passer en revue avec le bloc « Référencement » de `/administration/audit-pages` (il avait
+  relevé cinq `h1` sur les pages « signes à surveiller », retirées depuis : voir le `README.md` de leur dossier).
+- `public/images/home/meta-cover.png` est une capture de l'ancien site, sans aucun usage dans le code : à supprimer.
+- `NEXT_PUBLIC_BASE_URL` n'est documentée nulle part ni confirmée sur staging ; sans elle, les aperçus de staging
+  pointent vers l'image et le canonique de la production. **Préalable** : vérifier la valeur dans l'environnement de
+  build de staging.
