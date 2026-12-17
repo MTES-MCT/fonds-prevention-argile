@@ -88,7 +88,8 @@ moyenne est en zone forte.
 - **Polygones invalides** : 833 des 121 399 polygones de `rga_zones` s'auto-intersectent depuis la
   simplification de l'import, et GEOS lève dessus dès qu'on les croise avec un polygone. La requête
   passe donc par `ST_DWithin(geom, parcelle, 0)`, calculé par PostGIS sans GEOS (résultat identique au
-  calcul sur polygones réparés, vérifié sur 731 parcelles ; environ 5 ms par parcelle).
+  calcul sur polygones réparés, vérifié sur 731 parcelles ; environ 5 ms par parcelle). ADR-0060
+  réimporte la table sans simplification ni polygone invalide ; `ST_DWithin` est conservé.
 - Les coordonnées du logement partent vers l'IGN, en `POST` pour rester hors des URL. Elles partaient
   déjà vers la BAN et la BDNB.
 

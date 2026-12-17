@@ -9,12 +9,12 @@ Auditeur : Samir + Claude
 > comme « acceptée » une vulnérabilité corrigée depuis. Les entrées périmées portent un
 > encart le signalant.
 >
-> **État courant (8 décembre 2026) — cinq avis acceptés** : `picomatch` <=4.0.7 (High, outillage de
+> **État courant (17 décembre 2026) — cinq avis acceptés** : `picomatch` <=4.0.7 (High, outillage de
 > test seulement, aucun correctif publié), `uuid` <11.1.1 (Moderate, runtime, transitif via `exceljs`),
 > `minimatch` (deux avis Moderate, transitif via `exceljs` et l'outillage, correctifs en 11.x : deux
 > majors au-dessus de l'override) et `glob` <=14.0.5 (Moderate, même chaîne `exceljs`). Tout le reste
 > est corrigé à la source. Voir
-> [Refresh — décembre 2026](#refresh--décembre-2026-branche-chorebump-deps-securite-dec).
+> [Refresh — décembre 2026](#refresh--décembre-2026-branche-fixrga-zones-sans-simplification).
 >
 > Depuis novembre 2026, l'audit tourne chaque lundi en CI et une PR qui introduit une faille High est
 > refusée : voir [CONTROLES-CI.md](CONTROLES-CI.md), qui dit aussi où déclarer une faille acceptée.
@@ -600,6 +600,34 @@ Deux avis Moderate sont apparus depuis le refresh précédent, sur la chaîne d�
 | `glob` <=14.0.5       | Moderate | runtime | `exceljs > archiver > archiver-utils > glob` | `GHSA-c6wh-w8c3-cv3g` : un motif `ignore` absolu est ignoré quand `root` ou `cwd` contient des accolades. `exceljs` n'appelle `archiver` que pour zipper le classeur en mémoire, sans motif venu d'un utilisateur. Correctif en 14.0.6, contre 7.2.3 installé |
 
 `picomatch`, `uuid` et le premier avis `minimatch` restent acceptés, sans changement.
+
+## Refresh — décembre 2026 (branche `fix/rga-zones-sans-simplification`)
+
+`pnpm audit` du 17 décembre relevait deux avis publiés les 15 et 16 décembre : un Critical sur `vite`,
+outillage de test seulement, et un Moderate sur `semver`, en production. Les deux sont corrigés à la
+source : `pnpm audit` et `pnpm audit --prod` retombent à 4 Moderate, `pnpm audit --audit-level=high`
+repasse. Vérification : `pnpm validate` et `pnpm build`.
+
+### Corrigées à la source
+
+| Paquet                     | Avant   | Après   | Avis éliminés                                                                                                                                  |
+| -------------------------- | ------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vite` (devDep + override) | `7.3.7` | `7.3.8` | 1 Critical (`GHSA-p4f5-76q4-ffq7`) : exécution de code à distance sur un serveur de développement exposé au réseau. Devdep, via `vitest`       |
+| `semver@6` (override)      | `6.3.1` | `6.3.2` | 1 Moderate (`GHSA-rfgr-cjwv-66j6`, ReDoS à l'analyse d'une plage), en production : `next > styled-jsx > @babel/core`                           |
+| `semver@7` (override)      | `7.8.5` | `7.8.6` | Le même avis sur la ligne 7.x, en production : `next > sharp > semver` ; aussi dans l'outillage (`eslint-config-next > … > typescript-estree`) |
+
+`vite` n'était pas atteignable : il ne sert ici qu'à Vitest, et `pnpm test:ui` écoute sur `localhost`.
+`semver` non plus : `sharp` n'analyse que la plage `engines.node` de son propre `package.json`, Babel que
+ses cibles de compilation, jamais une entrée externe. Les trois versions corrigées datent de novembre,
+hors fenêtre `minimumReleaseAge`.
+
+> **Deux lignes majeures, deux règles.** Un override `semver` sans sélecteur imposerait la 7.x à
+> `@babel/core`, qui demande la 6.x. Les clés `semver@6` et `semver@7` relèvent chaque ligne dans sa plage.
+
+### Reste accepté (`pnpm audit`, 4 avis, plus `picomatch` ignoré)
+
+`picomatch`, `uuid`, les deux avis `minimatch` et `glob` restent acceptés, sans changement : voir le
+refresh précédent.
 
 ## Prochaine revue
 

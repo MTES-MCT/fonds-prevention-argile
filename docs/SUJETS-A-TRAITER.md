@@ -314,6 +314,38 @@ la PR qui a posé l'inventaire ; chacune se corrige seule une fois la définitio
 
 ---
 
+## Zones d'aléa RGA
+
+### Une panne PostGIS s'affiche « hors zone » dans le simulateur
+
+- **Constat** : `getAleaByCoordinates` (`shared/services/rga/rga-alea.service.ts`) attrape une erreur
+  PostGIS et rend un aléa nul, que `/api/rga/alea` renvoie en HTTP 200. Le simulateur ne distingue pas
+  ce cas d'une maison hors zone : pendant une panne, une maison en zone forte est déclarée non éligible.
+- **Préalable** : décider de ce que voit le demandeur quand l'aléa n'a pas pu être lu (message d'erreur
+  et nouvel essai, plutôt qu'un verdict).
+- **Référence** : [ADR-0060](adr/0060-zones-rga-sans-simplification.md), relevé pendant sa revue.
+
+### Les verdicts calculés sur la table simplifiée ne sont pas recalculés
+
+- **Constat** : jusqu'au réimport d'ADR-0060, la zone lue en base pouvait différer de celle de
+  Géorisques près d'une limite de zone (20 maisons sur 13 581 à Châteauroux). Les simulations
+  enregistrées et l'annotation « zone d'aléa » écrite dans Démarches Numériques gardent l'ancienne
+  valeur ; l'annotation n'est réécrite que si les champs du dossier bougent.
+- **Préalable** : le réimport en production, puis un comptage des dossiers dont la zone change.
+- **À faire** : selon le nombre, relancer `pnpm ds:controler-avis-impot --tous` et prévenir les
+  structures des dossiers concernés.
+- **Référence** : [ADR-0060](adr/0060-zones-rga-sans-simplification.md).
+
+### La carte d'aléa s'arrête au zoom 12
+
+- **Constat** : les tuiles sont générées jusqu'au zoom 12 (`tippecanoe -z12`) et étirées au-delà, alors
+  que le simulateur affiche la carte au zoom 17. Le tracé reste proche du fichier de Géorisques, mais il
+  est arrondi à l'échelle de la tuile.
+- **Préalable** : mesurer la taille du fichier PMTiles à un zoom maximal plus élevé.
+- **Référence** : `scripts/import/rga-zones/README.md`, section PMTiles.
+
+---
+
 ## Zone d'exposition à la parcelle (ADR-0057)
 
 ### Recalculer les dossiers refusés pour zone non forte
@@ -326,14 +358,6 @@ la PR qui a posé l'inventaire ; chacune se corrige seule une fois la définitio
   quand le demandeur ou son conseiller corrige la simulation.
 - **À faire** : un script `fix:` en dry-run qui rejoue `releverAlea` sur leurs coordonnées et liste
   ceux qui changent de zone.
-
-### Réparer les 833 polygones invalides de `rga_zones`
-
-- **Constat** : la requête à la parcelle les contourne par `ST_DWithin` (gotcha de `CLAUDE.md`),
-  mais toute autre requête polygone contre polygone lèvera dessus.
-- **Préalable** : aucun. `ST_MakeValid` sur la table prend plus de dix minutes en local : à faire à
-  l'import suivant (nouvelle carte Géorisques), en ajoutant l'étape à
-  `scripts/import/rga-zones/README.md`, pas par une migration au déploiement.
 
 ### Ce que l'écran ne montre pas encore
 

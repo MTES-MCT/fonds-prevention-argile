@@ -293,6 +293,6 @@ libre saisi par le demandeur.
 
 ## Hors du schéma Drizzle
 
-Présentes dans un dump, sans donnée personnelle : `rga_zones_import` (table de travail de l'import
-des zones), les tables de PostGIS (`spatial_ref_sys`, vues `geometry_columns` et
+Présentes dans un dump, sans donnée personnelle : `rga_zones_import`, `rga_zones_morceaux`,
+`rga_zones_nouvelle` et `rga_zones_ancienne` (tables de travail de l'import des zones, ADR-0060), les tables de PostGIS (`spatial_ref_sys`, vues `geometry_columns` et
 `geography_columns`) et `drizzle.__drizzle_migrations` (historique des migrations).

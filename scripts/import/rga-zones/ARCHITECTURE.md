@@ -5,7 +5,7 @@
 ```
 Shapefile Georisques (source officielle)
         |
-        |--- ogr2ogr ---> PostgreSQL/PostGIS (121 399 polygones)
+        |--- ogr2ogr ---> PostgreSQL/PostGIS (121 399 zones)
         |                       |
         |                       |--> API /api/rga/alea?lat=X&lon=Y
         |                       |       "Quelle est la zone la plus forte de la parcelle
@@ -22,8 +22,8 @@ Shapefile Georisques (source officielle)
 
 ## 1. La base de donnees (PostGIS)
 
-La table `rga_zones` contient les 121 399 polygones de zones d'alea argile de toute la France.
-Chaque polygone a un niveau : `fort`, `moyen` ou `faible`.
+La table `rga_zones` contient les 121 399 zones d'alea argile de toute la France, decoupees en
+309 552 morceaux (section 4). Chaque morceau a le niveau de sa zone : `fort`, `moyen` ou `faible`.
 
 Quand un utilisateur selectionne un batiment, le serveur prend ses coordonnees GPS,
 demande a l'IGN (API Carto, module cadastre) le contour de la parcelle qui contient ce point,
@@ -40,12 +40,11 @@ a l'usager que sa parcelle a releve l'alea.
 
 Temps de reponse : environ 5 ms cote PostGIS (index spatial GIST), plus 0,1 s pour l'appel a l'IGN.
 
-**Polygones invalides.** 833 des 121 399 polygones s'auto-intersectent depuis la simplification
-(section 4). Un point contre un polygone ne pose pas de probleme, mais GEOS leve une
-`TopologyException` des qu'on croise ces zones avec un autre polygone (`ST_Intersects`,
-`ST_Intersection`). La requete a la parcelle passe donc par `ST_DWithin(geom, parcelle, 0)`,
-que PostGIS calcule sans GEOS. Les reparer en base (`ST_MakeValid`) prend plus de dix minutes :
-a faire au prochain import plutot que par une migration.
+**Polygones invalides.** La table simplifiée d'avant décembre 2026 en portait 833, sur lesquels GEOS
+lève une `TopologyException` dès qu'on les croise avec un autre polygone (`ST_Intersects`,
+`ST_Intersection`). La requête à la parcelle passe donc par `ST_DWithin(geom, parcelle, 0)`, que
+PostGIS calcule sans GEOS. La table importée sans simplification (section 4) n'en a plus aucun ;
+`ST_DWithin` est conservé, il donne le même résultat.
 
 ## 2. La carte visuelle (PMTiles)
 
@@ -71,20 +70,19 @@ Solution : on interroge la BDNB et PostGIS **en parallele**, puis on remplace le
 `aleaArgiles` de la BDNB par le resultat PostGIS quand il est disponible.
 Si PostGIS ne repond pas ou retourne `null`, on garde la valeur BDNB (fallback).
 
-## 4. La simplification des geometries
+## 4. Des contours non simplifiés, découpés en morceaux
 
-Les polygones bruts de Georisques sont tres detailles (precis au metre).
-En base, ca represente 430 Mo. Sur Scalingo, l'import direct fait exploser le disque
-a cause des logs de transaction (WAL) de PostgreSQL.
+Jusqu'en décembre 2026, la table chargée sur Scalingo était une version dont les contours avaient été
+simplifiés d'une dizaine de mètres (`ST_Simplify`), pour tenir dans le disque. L'effet avait été jugé
+nul. Il ne l'était pas : près d'une limite de zone, la base donnait un autre aléa que Géorisques, et que
+la carte affichée, générée depuis le fichier non simplifié (20 maisons sur les 13 581 de Châteauroux).
 
-On a simplifie les frontieres entre zones d'environ 10 metres (`ST_Simplify`).
-Ca reduit la taille a 162 Mo, sans perdre aucun des 121 399 polygones.
+L'import ne déplace donc plus aucun contour. Pour que les requêtes restent rapides, chaque zone est
+découpée en morceaux de 256 sommets au plus (`ST_Subdivide`) : la table porte 309 552 lignes pour
+121 399 zones, et pèse environ 500 Mo. Un morceau garde l'aléa de sa zone, et la réunion des morceaux redonne
+la zone. Voir [ADR-0060](../../../docs/adr/0060-zones-rga-sans-simplification.md).
 
-Impact : une frontiere entre deux zones peut etre decalee d'une dizaine de metres.
-Depuis ADR-0057 l'alea est lu sur toute la parcelle et non plus sous un point :
-une parcelle proche d'une frontiere peut donc etre lue a cheval, ou ne plus l'etre,
-a cause de ce decalage. La carte d'origine est etablie au 1/50 000 : l'ecart reste
-tres en dessous de sa precision.
+La précision reste celle de la source : Géorisques publie cette carte au 1/50 000.
 
 ## 5. Les fichiers cles dans le code
 
@@ -96,5 +94,7 @@ tres en dessous de sa precision.
 | `src/shared/database/repositories/rga-zones.repository.ts` | Requetes spatiales PostGIS (point et parcelle)  |
 | `src/shared/services/bdnb/bdnb.service.ts`                 | Appel BDNB + override avec le resultat PostGIS  |
 | `scripts/import/rga-zones/import-rga-zones.ts`             | Script d'import du shapefile en local           |
-| `scripts/import/rga-zones/README.md`                       | Procedures d'import local et Scalingo           |
+| `scripts/import/rga-zones/sql/`                            | Chargement a cote, echange et retour arriere    |
+| `scripts/import/rga-zones/README.md`                       | Import local, carte PMTiles                     |
+| `docs/ops/import-rga-zones.md`                             | Procedure de reimport sur Scalingo              |
 | `public/map/style-carte-argile.json`                       | Style MapLibre avec URL du PMTiles              |

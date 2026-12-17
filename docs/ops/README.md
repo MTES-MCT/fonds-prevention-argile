@@ -18,6 +18,7 @@ d'architecture.
 | Tester les webhooks Brevo                                                       | [`webhooks-brevo.md`](./webhooks-brevo.md)                           |
 | Importer ou réimporter des structures, rôle par rôle (AMO, Aller-vers, experts) | [`import-structures.md`](./import-structures.md)                     |
 | Relancer l'import des arrêtés de catastrophe naturelle, lire son bilan          | [`import-catnat.md`](./import-catnat.md)                             |
+| Réimporter les zones d'aléa RGA sur staging ou en production                    | [`import-rga-zones.md`](./import-rga-zones.md)                       |
 | Changer tous les secrets, chaque trimestre : la liste à cocher                  | [`rotation-secrets.md`](./rotation-secrets.md)                       |
 | Vérifier un secret après l'avoir changé : commandes et pièges                   | [`rotation-secrets-detail.md`](./rotation-secrets-detail.md)         |
 | Réagir à une fuite de secrets (hébergeur, fournisseur, départ d'une personne)   | [`incidents/secrets-compromis.md`](./incidents/secrets-compromis.md) |
