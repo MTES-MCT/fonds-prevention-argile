@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
-import { getSimulationsEligibiliteStatsAction } from "@/features/backoffice/administration/simulations/actions/simulations-stats.actions";
+import {
+  getSimulationsEligibiliteStatsAction,
+  getSimulationsParCommuneAction,
+} from "@/features/backoffice/administration/simulations/actions/simulations-stats.actions";
 import type { SimulationsEligibiliteStats } from "@/features/backoffice/administration/simulations/domain/simulations-stats.types";
 import {
   getDepartementsDisponiblesAction,
@@ -10,6 +13,7 @@ import SimulationsPanel from "./SimulationsPanel";
 
 vi.mock("@/features/backoffice/administration/simulations/actions/simulations-stats.actions", () => ({
   getSimulationsEligibiliteStatsAction: vi.fn(),
+  getSimulationsParCommuneAction: vi.fn(),
 }));
 vi.mock("@/features/backoffice/administration/tableau-de-bord/actions/tableau-de-bord.actions", () => ({
   getDepartementsDisponiblesAction: vi.fn(),
@@ -21,6 +25,7 @@ vi.mock("./EvolutionVerdictsCard", () => ({ EvolutionVerdictsCard: () => null })
 
 const lireStats = vi.mocked(getSimulationsEligibiliteStatsAction);
 const lireMatomo = vi.mocked(getMatomoSimulationsStatsAction);
+const lireCommunes = vi.mocked(getSimulationsParCommuneAction);
 
 const STATS: SimulationsEligibiliteStats = {
   chiffres: {
@@ -110,6 +115,23 @@ describe("SimulationsPanel", () => {
     vi.clearAllMocks();
     vi.mocked(getDepartementsDisponiblesAction).mockResolvedValue({ success: true, data: [] });
     lireStats.mockResolvedValue({ success: true, data: STATS });
+    lireCommunes.mockResolvedValue({
+      success: true,
+      data: {
+        communes: [
+          {
+            codeCommune: "36044",
+            nomCommune: "Châteauroux",
+            codeDepartement: "36",
+            simulations: 10,
+            eligibles: 4,
+            tauxEligibilite: 40,
+            premierMotif: "Hors zone d'aléa fort",
+          },
+        ],
+        sansCommune: 3,
+      },
+    });
     lireMatomo.mockResolvedValue({
       success: true,
       data: { simulationsMatomo: { valeur: 1300, variation: null } },
@@ -192,6 +214,31 @@ describe("SimulationsPanel", () => {
 
     expect(await screen.findByText(/Aucune simulation enregistrée sur cette période/)).toBeInTheDocument();
     expect(screen.queryByText("Aucune simulation enregistrée pour l'instant")).not.toBeInTheDocument();
+  });
+
+  it("sans le droit : ni tableau par commune, ni appel à son action", async () => {
+    render(<SimulationsPanel />);
+
+    await screen.findByText("Simulations enregistrées");
+    expect(screen.queryByRole("heading", { name: /Simulations par commune/ })).not.toBeInTheDocument();
+    expect(lireCommunes).not.toHaveBeenCalled();
+  });
+
+  it("administrateur : affiche le tableau par commune et les simulations sans commune", async () => {
+    render(<SimulationsPanel peutVoirCommunes />);
+
+    const ligne = await screen.findByRole("row", { name: /Châteauroux \(36\)/ });
+    expect(within(ligne).getByText("40 %")).toBeInTheDocument();
+    expect(within(ligne).getByText("Hors zone d'aléa fort")).toBeInTheDocument();
+    expect(screen.getByText(/3 simulations sans commune/)).toBeInTheDocument();
+  });
+
+  it("administrateur : une lecture refusée s'affiche à la place du tableau", async () => {
+    lireCommunes.mockResolvedValue({ success: false, error: "Le détail par commune est réservé aux administrateurs" });
+
+    render(<SimulationsPanel peutVoirCommunes />);
+
+    expect(await screen.findByText("Le détail par commune est réservé aux administrateurs")).toBeInTheDocument();
   });
 
   it("rapproche la base et Matomo dans la carte de qualité", async () => {
