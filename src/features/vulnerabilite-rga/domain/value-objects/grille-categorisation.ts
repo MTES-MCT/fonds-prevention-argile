@@ -1,5 +1,6 @@
 import type {
   ReponseAleaRga,
+  ReponseEtatMaison,
   ReponsePenteTerrain,
   ReponseReseauxEnterres,
   ReponseGravierProprete,
@@ -102,6 +103,18 @@ export const ALEA_RGA_LABELS: Record<ReponseAleaRga, string> = {
 export const ALEA_RGA_CRITERE_ID = "aleaRga";
 
 export const CRITERES_CONFIG: CritereConfig[] = [
+  // --- maison ---
+  {
+    // Un symptôme, pas un facteur de vulnérabilité : question de contexte, filtrable en stats.
+    id: "etat_maison",
+    reponses: [
+      { reponse: "saine", label: "Saine", categorie: "sans_objet" },
+      { reponse: "tres_peu_endommagee", label: "Très peu endommagée", categorie: "sans_objet" },
+      { reponse: "endommagee", label: "Endommagée", categorie: "sans_objet" },
+      { reponse: "tres_endommagee", label: "Très endommagée", categorie: "sans_objet" },
+    ] satisfies ReponseConfig<ReponseEtatMaison>[],
+  },
+
   // --- eaux ---
   {
     id: "pente_terrain",
@@ -214,6 +227,7 @@ export const CRITERES_CONFIG: CritereConfig[] = [
       },
       { reponse: "ne_sais_pas", label: "Je ne sais pas", categorie: "a_verifier" },
       { reponse: "eloignees_peu_denses", label: "Éloignée des fondations et peu dense", categorie: "bonne_pratique" },
+      { reponse: "aucune", label: "Pas de haie", categorie: "bonne_pratique" },
     ] satisfies ReponseConfig<ReponseHaies>[],
   },
   {
@@ -244,10 +258,10 @@ export const CRITERES_CONFIG: CritereConfig[] = [
   {
     id: "ensoleillement",
     reponses: [
-      { reponse: "fort_sud", label: "Très ensoleillé, exposition sud sans protection", categorie: "vigilance" },
+      { reponse: "fort_sud", label: "Oui, exposée au sud sans protection", categorie: "vigilance" },
       {
         reponse: "faible_ombrage",
-        label: "Peu ensoleillé, ombragé une bonne partie de la journée",
+        label: "Non, ombragée une bonne partie de la journée",
         categorie: "bonne_pratique",
       },
     ] satisfies ReponseConfig<ReponseEnsoleillement>[],

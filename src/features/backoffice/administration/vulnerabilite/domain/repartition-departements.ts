@@ -13,6 +13,7 @@ interface SimulationLocalisee {
   codeDepartement: string | null;
   aleaRga: string | null;
   mitoyennete: string | null;
+  etatMaison?: string | null;
 }
 
 export function compterParDepartement(simulations: SimulationLocalisee[]): VulnerabiliteDepartementsStats {
@@ -31,6 +32,7 @@ export function compterParDepartement(simulations: SimulationLocalisee[]): Vulne
       codeDepartement: code,
       aleaRga: (s.aleaRga ?? undefined) as ReponseAleaRga | undefined,
       mitoyennete: s.mitoyennete ?? undefined,
+      etatMaison: s.etatMaison ?? undefined,
     });
     if (eligible) eligiblesFonds++;
   }

@@ -15,6 +15,7 @@ import { getClientEnv } from "@/shared/config/env.config";
 import {
   StepIntro,
   StepAdresseVulnerabilite,
+  StepEtatMaisonVulnerabilite,
   StepPenteTerrain,
   StepReseauxEnterres,
   StepGravierProprete,
@@ -171,6 +172,9 @@ function FormulaireInterne({ agent }: { agent?: ContexteAgentVulnerabilite }) {
 
     case VulnerabiliteStep.ADRESSE:
       return <StepAdresseVulnerabilite {...stepProps} initialValue={answers.adresse} />;
+
+    case VulnerabiliteStep.ETAT_MAISON:
+      return <StepEtatMaisonVulnerabilite {...stepProps} initialValue={answers.maison?.etat_maison} />;
 
     case VulnerabiliteStep.PENTE_TERRAIN:
       return <StepPenteTerrain {...stepProps} initialValue={answers.eaux?.pente_terrain} />;

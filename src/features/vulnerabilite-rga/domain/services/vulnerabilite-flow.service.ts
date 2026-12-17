@@ -15,6 +15,7 @@ function mergeAnswers(
 ): PartialVulnerabiliteReponses {
   return {
     adresse: updates.adresse ?? current.adresse,
+    maison: { ...current.maison, ...updates.maison },
     eaux: { ...current.eaux, ...updates.eaux },
     vegetation: { ...current.vegetation, ...updates.vegetation },
     divers: { ...current.divers, ...updates.divers },
@@ -23,9 +24,10 @@ function mergeAnswers(
 
 /** Section + clé(s) à effacer quand on quitte une étape par le bouton retour. */
 const STEP_SPECIFIC_KEYS: Partial<
-  Record<VulnerabiliteStep, { section: "adresse" | "eaux" | "vegetation" | "divers"; keys?: string[] }>
+  Record<VulnerabiliteStep, { section: "adresse" | "maison" | "eaux" | "vegetation" | "divers"; keys?: string[] }>
 > = {
   [VulnerabiliteStep.ADRESSE]: { section: "adresse" },
+  [VulnerabiliteStep.ETAT_MAISON]: { section: "maison", keys: ["etat_maison"] },
   [VulnerabiliteStep.PENTE_TERRAIN]: { section: "eaux", keys: ["pente_terrain"] },
   [VulnerabiliteStep.RESEAUX_ENTERRES]: { section: "eaux", keys: ["reseaux_enterres"] },
   [VulnerabiliteStep.GRAVIER_PROPRETE]: { section: "eaux", keys: ["gravier_proprete"] },

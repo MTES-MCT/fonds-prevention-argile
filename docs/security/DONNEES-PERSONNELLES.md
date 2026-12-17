@@ -232,9 +232,9 @@ Experts RGA validés par la DHUP, sans compte (ADR-0052). Absente d'un dump ant�
 
 Table anonyme par construction : aucun lien vers un compte, seul le département est gardé (ADR-0031).
 
-| Colonnes                                                                                                                                                                                                                                              | Nature        | À la restauration |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------- |
-| `id`, `created_at`, `code_departement`, `alea_rga`, `pente_terrain`, `reseaux_enterres`, `gravier_proprete`, `gouttieres`, `recuperateur_eau`, `arbre_proximite`, `arbre_essence`, `haies`, `vegetation_pied_facade`, `mitoyennete`, `ensoleillement` | Non personnel | Conservées        |
+| Colonnes                                                                                                                                                                                                                                                             | Nature        | À la restauration |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------- |
+| `id`, `created_at`, `code_departement`, `alea_rga`, `etat_maison`, `pente_terrain`, `reseaux_enterres`, `gravier_proprete`, `gouttieres`, `recuperateur_eau`, `arbre_proximite`, `arbre_essence`, `haies`, `vegetation_pied_facade`, `mitoyennete`, `ensoleillement` | Non personnel | Conservées        |
 
 ### `avis`
 

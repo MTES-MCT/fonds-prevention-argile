@@ -23,6 +23,7 @@ export const MATOMO_EVENTS = {
   // (préfixe vulnerabilite_) pour pouvoir filtrer proprement les rapports Matomo par simulateur.
   VULNERABILITE_START: "vulnerabilite_start",
   VULNERABILITE_STEP_ADRESSE: "vulnerabilite_step_adresse",
+  VULNERABILITE_STEP_ETAT_MAISON: "vulnerabilite_step_etat_maison",
   VULNERABILITE_STEP_PENTE_TERRAIN: "vulnerabilite_step_pente_terrain",
   VULNERABILITE_STEP_RESEAUX_ENTERRES: "vulnerabilite_step_reseaux_enterres",
   VULNERABILITE_STEP_GRAVIER_PROPRETE: "vulnerabilite_step_gravier_proprete",

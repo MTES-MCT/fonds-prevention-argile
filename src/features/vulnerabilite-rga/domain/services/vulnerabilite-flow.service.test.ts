@@ -23,8 +23,12 @@ describe("VulnerabiliteFlowService", () => {
         aleaRga: "moyen",
       },
     });
-    expect(state.currentStep).toBe(VulnerabiliteStep.PENTE_TERRAIN);
+    expect(state.currentStep).toBe(VulnerabiliteStep.ETAT_MAISON);
     expect(state.answers.adresse?.aleaRga).toBe("moyen");
+
+    state = VulnerabiliteFlowService.submitAnswer(state, { maison: { etat_maison: "endommagee" } });
+    expect(state.currentStep).toBe(VulnerabiliteStep.PENTE_TERRAIN);
+    expect(state.answers.maison?.etat_maison).toBe("endommagee");
   });
 
   it("submitAnswer() enregistre l'essence avec la proximité, puis passe aux haies", () => {
@@ -78,6 +82,9 @@ describe("VulnerabiliteFlowService", () => {
         aleaRga: "moyen",
       },
     });
+    expect(state.currentStep).toBe(VulnerabiliteStep.ETAT_MAISON);
+
+    state = VulnerabiliteFlowService.submitAnswer(state, { maison: { etat_maison: "saine" } });
     expect(state.currentStep).toBe(VulnerabiliteStep.PENTE_TERRAIN);
 
     state = VulnerabiliteFlowService.submitAnswer(state, { eaux: { pente_terrain: "vers_facade" } });
@@ -93,8 +100,9 @@ describe("VulnerabiliteFlowService", () => {
 
     // On revient encore : cette fois on quitte PENTE_TERRAIN, sa réponse doit être effacée.
     state = VulnerabiliteFlowService.goBack(state);
-    expect(state.currentStep).toBe(VulnerabiliteStep.ADRESSE);
+    expect(state.currentStep).toBe(VulnerabiliteStep.ETAT_MAISON);
     expect(state.answers.eaux?.pente_terrain).toBeUndefined();
+    expect(state.answers.maison?.etat_maison).toBe("saine");
     expect(state.answers.adresse?.label).toBe("1 rue Test");
   });
 

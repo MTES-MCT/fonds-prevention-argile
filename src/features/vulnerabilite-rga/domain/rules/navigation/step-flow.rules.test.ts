@@ -9,7 +9,8 @@ describe("getNextStep", () => {
 
   it("avance étape par étape", () => {
     expect(getNextStep(VulnerabiliteStep.INTRO)).toBe(VulnerabiliteStep.ADRESSE);
-    expect(getNextStep(VulnerabiliteStep.ADRESSE)).toBe(VulnerabiliteStep.PENTE_TERRAIN);
+    expect(getNextStep(VulnerabiliteStep.ADRESSE)).toBe(VulnerabiliteStep.ETAT_MAISON);
+    expect(getNextStep(VulnerabiliteStep.ETAT_MAISON)).toBe(VulnerabiliteStep.PENTE_TERRAIN);
     expect(getNextStep(VulnerabiliteStep.ENSOLEILLEMENT)).toBe(VulnerabiliteStep.RESULTAT);
   });
 

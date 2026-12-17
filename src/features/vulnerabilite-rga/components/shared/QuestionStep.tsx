@@ -80,7 +80,7 @@ interface QuestionStepProps<TValue extends string> {
   /** Id du critère dans la grille de catégorisation (ex: "pente_terrain") — sert à afficher la catégorie de la réponse sélectionnée. */
   critereId: string;
   title: string;
-  illustration: ReactNode;
+  illustration?: ReactNode;
   /** Explication pédagogique en un paragraphe : de quoi il s'agit + impact sur le RGA. */
   description: string;
   options: QuestionOption<TValue>[];
@@ -121,7 +121,7 @@ export function QuestionStep<TValue extends string>({
 }: QuestionStepProps<TValue>) {
   return (
     <VulnerabiliteLayout title={title} currentStep={numeroEtape} totalSteps={totalEtapes}>
-      <div className="fr-mb-3w flex justify-center">{illustration}</div>
+      {illustration && <div className="fr-mb-3w flex justify-center">{illustration}</div>}
 
       <p className="fr-mb-3w">{description}</p>
 

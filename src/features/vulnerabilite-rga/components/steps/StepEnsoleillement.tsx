@@ -32,12 +32,12 @@ export function StepEnsoleillement({
     <QuestionStep<ReponseEnsoleillement>
       fieldsetName="ensoleillement"
       critereId="ensoleillement"
-      title="Quelle est l'exposition de la maison au soleil ?"
+      title="Avez-vous une façade très ensoleillée ?"
       illustration={<Image src={schemaEnsoleillement} alt="" className="w-full h-auto" />}
       description="Une façade très ensoleillée, notamment exposée au sud, s'assèche plus vite en été, ce qui accentue le retrait argileux à cet endroit précis."
       options={[
-        { value: "fort_sud", label: "Très ensoleillée, exposition sud sans protection" },
-        { value: "faible_ombrage", label: "Peu ensoleillée, ombragée une bonne partie de la journée" },
+        { value: "fort_sud", label: "Oui, exposée au sud sans protection" },
+        { value: "faible_ombrage", label: "Non, ombragée une bonne partie de la journée" },
       ]}
       selected={selected}
       onSelect={setSelected}

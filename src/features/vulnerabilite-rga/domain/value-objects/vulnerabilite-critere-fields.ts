@@ -8,6 +8,7 @@ import type { PartialVulnerabiliteReponses, ReponseAleaRga } from "../types/vuln
  */
 export const CRITERE_FIELDS: { critereId: string; field: string }[] = [
   { critereId: "aleaRga", field: "aleaRga" },
+  { critereId: "etat_maison", field: "etatMaison" },
   { critereId: "pente_terrain", field: "penteTerrain" },
   { critereId: "reseaux_enterres", field: "reseauxEnterres" },
   { critereId: "gravier_proprete", field: "gravierProprete" },
@@ -29,6 +30,7 @@ export type ReponsesParCritere = Record<string, string | undefined>;
 export function toReponsesParCritere(answers: PartialVulnerabiliteReponses): ReponsesParCritere {
   return {
     aleaRga: answers.adresse?.aleaRga,
+    etat_maison: answers.maison?.etat_maison,
     pente_terrain: answers.eaux?.pente_terrain,
     reseaux_enterres: answers.eaux?.reseaux_enterres,
     gravier_proprete: answers.eaux?.gravier_proprete,
@@ -57,6 +59,7 @@ export function reponsesDepuisColonnes(ligne: object): ReponsesParCritere {
 /** Libellés des questions, indépendants des textes UI du simulateur (intro/bullets). */
 export const QUESTION_LABELS: Record<string, string> = {
   aleaRga: "Aléa RGA (sol)",
+  etat_maison: "État de la maison",
   pente_terrain: "Pente du terrain",
   reseaux_enterres: "Réseaux enterrés",
   gravier_proprete: "Gravier de propreté",
